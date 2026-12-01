@@ -24,22 +24,13 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg,
-    rgba(124, 140, 255, 0.4) 0%,
-    rgba(124, 140, 255, 0.7) 50%,
-    rgba(255, 93, 115, 0.6) 100%
-  );
+  background: rgba(124, 140, 255, 0.4);
   border-radius: 3px;
   transition: all 0.3s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg,
-    rgba(124, 140, 255, 0.8) 0%,
-    rgba(124, 140, 255, 1) 50%,
-    rgba(255, 93, 115, 0.9) 100%
-  );
-  box-shadow: 0 0 8px rgba(124, 140, 255, 0.5);
+  background: rgba(124, 140, 255, 0.8);
 }
 
 /* ============================================
@@ -52,18 +43,11 @@
 }
 
 .app-content::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg,
-    rgba(124, 140, 255, 0.3) 0%,
-    rgba(124, 140, 255, 0.6) 100%
-  );
+  background: rgba(124, 140, 255, 0.3);
 }
 
 .app-content::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg,
-    rgba(124, 140, 255, 0.7) 0%,
-    rgba(124, 140, 255, 0.9) 100%
-  );
-  box-shadow: 0 0 10px rgba(124, 140, 255, 0.6);
+  background: rgba(124, 140, 255, 0.7);
 }
 
 /* Plan List Container - Blue to pink gradient */
@@ -78,22 +62,14 @@
 }
 
 .plan-list-container::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg,
-    #7c8cff 0%,
-    #ff5d73 100%
-  );
+  background: #7c8cff;
   border-radius: 3px;
   border: 1px solid rgba(20, 24, 33, 0.3);
   transition: all 0.3s ease;
 }
 
 .plan-list-container::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg,
-    #2ee6b8 0%,
-    #7c8cff 50%,
-    #ff5d73 100%
-  );
-  box-shadow: 0 0 12px rgba(124, 140, 255, 0.6);
+  background: #2ee6b8;
   border: 1px solid rgba(124, 140, 255, 0.3);
 }
 
@@ -115,7 +91,6 @@
 
 .step-body::-webkit-scrollbar-thumb:hover {
   background: rgba(124, 140, 255, 0.7);
-  box-shadow: 0 0 8px rgba(124, 140, 255, 0.4);
 }
 
 /* Music Selection Content - Cyan to blue gradient */
@@ -130,20 +105,13 @@
 }
 
 .music-selection-content::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg,
-    #2ee6b8 0%,
-    #7c8cff 100%
-  );
+  background: #2ee6b8;
   border-radius: 3px;
   transition: all 0.3s ease;
 }
 
 .music-selection-content::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg,
-    #2ee6b8 0%,
-    #ff5d73 100%
-  );
-  box-shadow: 0 0 12px rgba(46, 230, 184, 0.6);
+  background: #2ee6b8;
 }
 
 /* Genre Popover - Pink theme */
@@ -158,17 +126,13 @@
 }
 
 .genre-popover-content::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg,
-    rgba(255, 93, 115, 0.6) 0%,
-    rgba(255, 93, 115, 0.9) 100%
-  );
+  background: rgba(255, 93, 115, 0.6);
   border-radius: 3px;
   transition: all 0.3s ease;
 }
 
 .genre-popover-content::-webkit-scrollbar-thumb:hover {
   background: #ff5d73;
-  box-shadow: 0 0 12px rgba(255, 93, 115, 0.7);
 }
 
 /* Mood Popover - Cyan theme */
@@ -183,17 +147,13 @@
 }
 
 .mood-popover-content::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg,
-    rgba(46, 230, 184, 0.6) 0%,
-    rgba(46, 230, 184, 0.9) 100%
-  );
+  background: rgba(46, 230, 184, 0.6);
   border-radius: 3px;
   transition: all 0.3s ease;
 }
 
 .mood-popover-content::-webkit-scrollbar-thumb:hover {
   background: #2ee6b8;
-  box-shadow: 0 0 12px rgba(46, 230, 184, 0.7);
 }
 
 /* History Content - Blue theme */
@@ -208,17 +168,13 @@
 }
 
 .history-content::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg,
-    rgba(124, 140, 255, 0.6) 0%,
-    rgba(124, 140, 255, 0.9) 100%
-  );
+  background: rgba(124, 140, 255, 0.6);
   border-radius: 3px;
   transition: all 0.3s ease;
 }
 
 .history-content::-webkit-scrollbar-thumb:hover {
   background: #7c8cff;
-  box-shadow: 0 0 10px rgba(124, 140, 255, 0.7);
 }
 
 /* YouTube Search Dropdown - Pink theme */
@@ -233,17 +189,13 @@
 }
 
 .youtube-search-dropdown::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg,
-    rgba(255, 93, 115, 0.7) 0%,
-    #ff5d73 100%
-  );
+  background: rgba(255, 93, 115, 0.7);
   border-radius: 3px;
   transition: all 0.3s ease;
 }
 
 .youtube-search-dropdown::-webkit-scrollbar-thumb:hover {
   background: #ff5d73;
-  box-shadow: 0 0 12px rgba(255, 93, 115, 0.8);
 }
 
 /* Music Tooltip - Pink theme */
@@ -258,17 +210,13 @@
 }
 
 .music-tooltip::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg,
-    rgba(255, 93, 115, 0.7) 0%,
-    #ff5d73 100%
-  );
+  background: rgba(255, 93, 115, 0.7);
   border-radius: 3px;
   transition: all 0.3s ease;
 }
 
 .music-tooltip::-webkit-scrollbar-thumb:hover {
   background: #ff5d73;
-  box-shadow: 0 0 10px rgba(255, 93, 115, 0.8);
 }
 
 /* Admin Dashboard - Activity List */
@@ -282,17 +230,13 @@
 }
 
 .activity-list::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg,
-    rgba(124, 140, 255, 0.6) 0%,
-    rgba(124, 140, 255, 0.9) 100%
-  );
+  background: rgba(124, 140, 255, 0.6);
   border-radius: 999px;
   transition: all 0.3s ease;
 }
 
 .activity-list::-webkit-scrollbar-thumb:hover {
   background: #7c8cff;
-  box-shadow: 0 0 10px rgba(124, 140, 255, 0.6);
 }
 
 /* Admin Dashboard - Table Container */
@@ -306,17 +250,13 @@
 }
 
 .table-container::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg,
-    rgba(124, 140, 255, 0.6) 0%,
-    rgba(124, 140, 255, 0.9) 100%
-  );
+  background: rgba(124, 140, 255, 0.6);
   border-radius: 999px;
   transition: all 0.3s ease;
 }
 
 .table-container::-webkit-scrollbar-thumb:hover {
   background: #7c8cff;
-  box-shadow: 0 0 10px rgba(124, 140, 255, 0.6);
 }
 
 /* ============================================

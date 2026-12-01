@@ -1,7 +1,5 @@
 /* Favorites Component Imports */
-
 /* Buttons, badges, and controls */
 @import './favorites/favorites-buttons.css';
-
 /* Favorited item states and metadata */
 @import './favorites/favorites-items.css';

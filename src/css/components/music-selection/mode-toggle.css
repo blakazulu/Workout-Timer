@@ -56,16 +56,12 @@
 }
 
 .mode-toggle-btn.active {
-  background: linear-gradient(135deg, rgba(46, 230, 184, 0.2), rgba(124, 140, 255, 0.2));
+  background: rgba(46, 230, 184, 0.2);
   border: 1px solid rgba(46, 230, 184, 0.4);
-  box-shadow: 0 0 20px rgba(46, 230, 184, 0.3),
-  inset 0 1px 0 rgba(46, 230, 184, 0.2);
   color: #2ee6b8;
-  text-shadow: 0 0 10px rgba(46, 230, 184, 0.6);
 }
 
 .mode-toggle-btn.active svg {
-  filter: drop-shadow(0 0 6px rgba(46, 230, 184, 0.6));
 }
 
 /* Music Mode Content */

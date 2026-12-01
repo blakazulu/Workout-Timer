@@ -1,23 +1,18 @@
 @reference "../global.css";
-
 /* ============================================
    RUNNING SCREEN (Pulse): phase, ring dial, next-up
    ============================================ */
-
 .timer-display {
   @apply flex flex-col flex-1;
   min-height: 0;
 }
-
 .timer-display.hidden {
   @apply hidden;
 }
-
 .run-head {
   @apply flex items-center justify-between;
   font-size: 14px;
 }
-
 .phase-tag {
   color: var(--pulse-accent);
   font-size: 14px;
@@ -26,19 +21,16 @@
   text-transform: uppercase;
   transition: color 0.3s;
 }
-
 .run-progress {
   color: var(--pulse-muted);
   font-variant-numeric: tabular-nums;
 }
-
 /* Detailed segment text stays available to screen readers and tests, shown via #runProgress */
 .rep-counter {
   @apply absolute w-px h-px overflow-hidden;
   clip-path: inset(50%);
   white-space: nowrap;
 }
-
 /* Ring dial: sized by the smaller of width and remaining height */
 .dial {
   @apply relative mx-auto;
@@ -47,22 +39,18 @@
   margin-top: clamp(12px, 4dvh, 36px);
   width: min(300px, 78vw, 42dvh);
 }
-
 .dial-svg {
   @apply w-full h-full;
   transform: rotate(-90deg);
 }
-
 .dial-svg circle {
   fill: none;
   stroke-linecap: round;
   stroke-width: 14;
 }
-
 .dial-track {
   stroke: var(--pulse-surface-2);
 }
-
 /* pathLength="1": dashoffset 0 = full ring, 1 = empty. JS sets --dial-progress (0..1 elapsed). */
 .dial-progress {
   stroke: var(--pulse-accent);
@@ -70,15 +58,12 @@
   stroke-dashoffset: var(--dial-progress, 0);
   transition: stroke-dashoffset 1s linear, stroke 0.3s;
 }
-
 .dial-progress.no-transition {
   transition: stroke 0.3s;
 }
-
 .dial-center {
   @apply absolute inset-0 grid place-content-center text-center;
 }
-
 .timer-value {
   font-size: clamp(64px, 26vw, 104px);
   font-variant-numeric: tabular-nums;
@@ -86,34 +71,28 @@
   letter-spacing: -0.04em;
   line-height: 1;
 }
-
 /* Last seconds: a small beat on every tick */
 .timer-display.alert .timer-value {
   animation: timerBeat 0.5s var(--pulse-ease);
 }
-
 @keyframes timerBeat {
   from {
     transform: scale(1.06);
   }
 }
-
 body.is-paused .timer-value {
   opacity: 0.45;
 }
-
 .timer-next {
   @apply text-center m-0;
   color: var(--pulse-muted);
   font-size: 15px;
   min-height: 1.4em;
 }
-
 .timer-next b {
   color: var(--pulse-text);
   font-weight: 600;
 }
-
 .gesture-hint {
   @apply text-center;
   color: var(--pulse-muted);
@@ -122,36 +101,29 @@ body.is-paused .timer-value {
   opacity: 0.7;
   padding-top: 12px;
 }
-
 @media (hover: hover) and (pointer: fine) {
   .gesture-hint {
     @apply hidden;
   }
 }
-
 /* ========================================
    SEGMENT TIMELINE (plan mode): previous / current / next
    ======================================== */
-
 .segment-timeline {
   @apply flex flex-col;
   gap: 6px;
   margin-top: 14px;
 }
-
 .segment-timeline.hidden {
   @apply hidden;
 }
-
 /* Quick Start: the "Next:" line says it all; built plans show the segment list instead */
 .timer-display:not(.is-plan-run) .segment-timeline {
   @apply hidden;
 }
-
 .timer-display.is-plan-run .timer-next {
   @apply hidden;
 }
-
 .segment-item {
   @apply flex items-center relative;
   background: transparent;
@@ -162,7 +134,6 @@ body.is-paused .timer-value {
   padding: 8px 12px;
   transition: opacity 0.3s, background-color 0.3s;
 }
-
 .segment-item .segment-icon {
   @apply flex items-center justify-center flex-none;
   background: var(--pulse-surface-2);
@@ -170,61 +141,50 @@ body.is-paused .timer-value {
   height: 34px;
   width: 34px;
 }
-
 .segment-item .segment-icon .svg-icon {
   filter: brightness(0) invert(1);
   height: 18px;
   opacity: 0.7;
   width: 18px;
 }
-
 .segment-info {
   @apply flex flex-1 items-baseline justify-between min-w-0;
   gap: 8px;
 }
-
 .segment-item .segment-name {
   @apply truncate;
   color: var(--pulse-text);
   font-size: 14px;
 }
-
 .segment-item .segment-duration {
   color: var(--pulse-muted);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
-
 .segment-item.active {
   background: var(--pulse-surface);
   border-color: var(--pulse-line);
   opacity: 1;
 }
-
 .segment-item.active .segment-icon {
   background: color-mix(in oklab, var(--pulse-accent) 22%, transparent);
 }
-
 .segment-item.active .segment-icon .svg-icon {
   opacity: 1;
 }
-
 .segment-item.active .segment-name {
   font-weight: 650;
 }
-
 /* Short screens: drop the previous slot to keep the dial large */
 @media (max-height: 700px) {
   #segmentPrevious {
     @apply hidden;
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .dial-progress {
     transition: none;
   }
-
   .timer-display.alert .timer-value {
     animation: none;
   }

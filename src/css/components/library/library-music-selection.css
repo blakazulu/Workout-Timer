@@ -2,7 +2,7 @@
 
 .music-selection-header {
   align-items: flex-start;
-  background: linear-gradient(135deg, rgba(46, 230, 184, 0.08), rgba(124, 140, 255, 0.08));
+  background: rgba(46, 230, 184, 0.08);
   border-bottom: 1px solid rgba(46, 230, 184, 0.2);
   display: flex;
   gap: 12px;
@@ -17,7 +17,6 @@
   font-weight: 700;
   letter-spacing: 2px;
   margin: 0 0 4px 0;
-  text-shadow: 0 0 12px rgba(46, 230, 184, 0.6);
 }
 
 .music-selection-subtitle {
@@ -45,7 +44,6 @@
 
 .music-selection-back:hover {
   background: rgba(46, 230, 184, 0.2);
-  box-shadow: 0 0 15px rgba(46, 230, 184, 0.4);
   transform: translateX(-3px) scale(1.1);
 }
 
@@ -66,7 +64,6 @@
 
 .music-selection-close:hover {
   background: rgba(46, 230, 184, 0.2);
-  box-shadow: 0 0 15px rgba(46, 230, 184, 0.4);
   transform: rotate(90deg) scale(1.1);
 }
 

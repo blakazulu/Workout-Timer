@@ -17,7 +17,6 @@
 
 /* No neon: glows and gradient text are dropped inside these panels */
 :is(.plan-selector-popover, .plan-builder-popover, .music-library-popover, .mood-popover, .genre-popover, .music-selection-popover, .delete-confirmation-modal) * {
-  text-shadow: none !important;
 }
 
 :is(.plan-selector-popover, .plan-builder-popover, .music-library-popover, .mood-popover, .genre-popover, .music-selection-popover) :is(h2, h3, h4) {
@@ -129,4 +128,47 @@
   background: var(--pulse-surface-2) !important;
   border: 0 !important;
   box-shadow: none !important;
+}
+
+/* Plan selector cards and the builder's add button: Pulse surfaces, sentence case */
+.plan-card {
+  background: var(--pulse-surface) !important;
+  border: 1px solid var(--pulse-line) !important;
+  box-shadow: none !important;
+}
+
+.plan-card.active {
+  background: var(--pulse-surface-2) !important;
+  border-color: var(--pulse-work) !important;
+}
+
+.add-segment-btn {
+  background: var(--pulse-surface-2) !important;
+  border: 1px solid var(--pulse-work) !important;
+  border-radius: var(--pulse-radius-sm);
+  color: var(--pulse-work) !important;
+  font-family: var(--font-family-base) !important;
+  font-size: var(--font-size-md);
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+.add-segment-btn:hover {
+  background: var(--pulse-surface) !important;
+}
+
+/* Quick Start card (simple mode): Pulse surface, teal edge when it is the active plan */
+.quick-start-card,
+.quick-start-card:hover {
+  background: var(--pulse-surface) !important;
+  border: 1px solid var(--pulse-line) !important;
+  box-shadow: none !important;
+}
+
+.quick-start-card:hover {
+  border-color: var(--pulse-rest) !important;
+}
+
+.quick-start-card.active {
+  border-color: var(--pulse-work) !important;
 }

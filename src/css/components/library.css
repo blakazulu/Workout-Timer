@@ -1,10 +1,7 @@
 /* Library Component Imports */
-
 /* Popover base styles */
 @import './library/library-popovers.css';
-
 /* History button, tabs, and content */
 @import './library/library-history.css';
-
 /* Music selection items and content */
 @import './library/library-music-selection.css';

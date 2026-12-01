@@ -7,8 +7,6 @@
   background: rgba(20, 24, 33, 0.98);
   border-color: rgba(255, 93, 115, 0.5);
   border-radius: var(--radius-lg);
-  box-shadow: 0 0 40px rgba(255, 93, 115, 0.3),
-  0 8px 32px rgba(0, 0, 0, 0.8);
 }
 
 .youtube-search-dropdown.hidden {
@@ -29,7 +27,6 @@
 
 .search-dropdown-header svg {
   @apply flex-shrink-0 w-4 h-4;
-  filter: drop-shadow(0 0 6px rgba(255, 93, 115, 0.6));
 }
 
 /* Dropdown Items */
@@ -45,7 +42,7 @@
 
 .search-dropdown-item::before {
   @apply absolute left-0 top-0 bottom-0 w-0.5 opacity-0 transition-opacity duration-200;
-  background: linear-gradient(90deg, #ff5d73, #7c8cff);
+  background: #ff5d73;
   content: '';
 }
 
@@ -55,7 +52,7 @@
 
 .search-dropdown-item:hover,
 .search-dropdown-item.selected {
-  background: linear-gradient(90deg, rgba(255, 93, 115, 0.12), rgba(124, 140, 255, 0.12));
+  background: rgba(255, 93, 115, 0.12);
 }
 
 .search-dropdown-item:active {
@@ -69,7 +66,6 @@
 
 .search-dropdown-item-icon svg {
   @apply w-[18px] h-[18px];
-  filter: drop-shadow(0 0 4px rgba(255, 93, 115, 0.5));
 }
 
 .search-dropdown-item-thumbnail {
@@ -81,7 +77,6 @@
 .search-dropdown-item:hover .search-dropdown-item-thumbnail {
   @apply scale-105;
   border-color: rgba(255, 93, 115, 0.6);
-  box-shadow: 0 0 15px rgba(255, 93, 115, 0.4);
 }
 
 .search-dropdown-item-content {
@@ -98,7 +93,6 @@
 .search-dropdown-item:hover .search-dropdown-item-title,
 .search-dropdown-item.selected .search-dropdown-item-title {
   @apply text-white;
-  text-shadow: 0 0 8px rgba(46, 230, 184, 0.6);
 }
 
 .search-dropdown-item-description {
@@ -110,13 +104,11 @@
   @apply absolute bottom-2 right-9 text-[13px] font-semibold;
   color: #7c8cff;
   font-family: var(--font-family-display);
-  text-shadow: 0 0 8px rgba(124, 140, 255, 0.5);
 }
 
 .search-dropdown-item:hover .search-dropdown-item-duration,
 .search-dropdown-item.selected .search-dropdown-item-duration {
   color: #ff5d73;
-  text-shadow: 0 0 12px rgba(255, 93, 115, 0.6);
 }
 
 .search-dropdown-item-action {
@@ -155,13 +147,11 @@
   border-color: rgba(255, 93, 115, 0.2);
   border-right-color: #7c8cff;
   border-top-color: #ff5d73;
-  box-shadow: 0 0 20px rgba(255, 93, 115, 0.4);
 }
 
 .search-dropdown-loading span {
   @apply text-sm font-semibold tracking-wider;
   font-family: var(--font-family-base);
-  text-shadow: 0 0 10px rgba(255, 93, 115, 0.5);
 }
 
 /* Mobile Responsive */

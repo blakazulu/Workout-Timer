@@ -18,8 +18,6 @@
   border-color: rgba(46, 230, 184, 0.2);
   border-right-color: #ff5d73;
   border-top-color: #2ee6b8;
-  box-shadow: 0 0 30px rgba(46, 230, 184, 0.5),
-  inset 0 0 20px rgba(46, 230, 184, 0.2);
 }
 
 .loading-text {
@@ -28,7 +26,6 @@
   font-family: var(--font-family-base);
   font-size: var(--font-size-md);
   letter-spacing: var(--letter-spacing-wide);
-  text-shadow: 0 0 20px rgba(46, 230, 184, 0.5);
 }
 
 @keyframes spin {
@@ -41,7 +38,7 @@
 .update-overlay {
   @apply fixed top-0 left-0 w-full h-full z-[99999] flex flex-col items-center justify-center;
   backdrop-filter: blur(20px);
-  background: linear-gradient(135deg, rgba(0, 0, 0, 0.98), rgba(10, 10, 20, 0.98));
+  background: rgba(0, 0, 0, 0.98);
   gap: var(--spacing-xl);
 }
 
@@ -52,29 +49,25 @@
 .update-icon {
   @apply w-[140px] h-[140px];
   animation: updatePulse 2s ease-in-out infinite;
-  filter: drop-shadow(0 0 30px rgba(46, 230, 184, 0.6));
   margin-bottom: var(--spacing-md);
 }
 
 @keyframes updatePulse {
   0%, 100% {
     transform: scale(1) rotate(0deg);
-    filter: drop-shadow(0 0 30px rgba(46, 230, 184, 0.6));
   }
   50% {
     transform: scale(1.08) rotate(180deg);
-    filter: drop-shadow(0 0 50px rgba(255, 93, 115, 0.8));
   }
 }
 
 .update-title {
   @apply text-center text-[42px] font-black tracking-[8px];
-  background: linear-gradient(135deg, #2ee6b8 0%, #ff5d73 50%, #7c8cff 100%);
+  background: #2ee6b8;
   -webkit-background-clip: text;
   background-clip: text;
   font-family: var(--font-family-display);
   -webkit-text-fill-color: transparent;
-  text-shadow: 0 0 40px rgba(46, 230, 184, 0.5);
 }
 
 .update-version-info {
@@ -93,7 +86,6 @@
   @apply text-[32px];
   animation: arrowPulse 1.5s ease-in-out infinite;
   color: #2ee6b8;
-  text-shadow: 0 0 20px rgba(46, 230, 184, 0.8);
 }
 
 @keyframes arrowPulse {
@@ -113,16 +105,12 @@
   font-family: var(--font-family-display);
   font-size: 32px;
   font-weight: var(--font-weight-black);
-  text-shadow: 0 0 30px rgba(46, 230, 184, 1);
 }
 
 @keyframes newVersionGlow {
   0%, 100% {
-    text-shadow: 0 0 20px rgba(46, 230, 184, 0.8);
   }
   50% {
-    text-shadow: 0 0 40px rgba(46, 230, 184, 1),
-    0 0 60px rgba(255, 93, 115, 0.6);
   }
 }
 
@@ -147,9 +135,8 @@
 
 .update-step.active {
   animation: stepActivate 0.6s ease forwards;
-  background: linear-gradient(90deg, rgba(46, 230, 184, 0.15), rgba(124, 140, 255, 0.15));
+  background: rgba(46, 230, 184, 0.15);
   border-color: rgba(46, 230, 184, 0.5);
-  box-shadow: 0 0 30px rgba(46, 230, 184, 0.3);
   color: #2ee6b8;
 }
 
@@ -184,7 +171,6 @@
   animation: iconSpin 1s linear infinite;
   border-color: #2ee6b8;
   border-top-color: #ff5d73;
-  box-shadow: 0 0 15px rgba(46, 230, 184, 0.6);
 }
 
 .update-step.completed .update-step-icon::after {
@@ -232,8 +218,6 @@
   border-radius: 50%;
   border-right-color: #ff5d73;
   border-top-color: #2ee6b8;
-  box-shadow: 0 0 40px rgba(46, 230, 184, 0.6),
-  inset 0 0 25px rgba(46, 230, 184, 0.3);
   height: 70px;
   margin-top: var(--spacing-lg);
   width: 70px;

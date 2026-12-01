@@ -18,7 +18,6 @@
 .history-item-favorite-icon {
   @apply flex items-center;
   color: #ff5d73;
-  filter: drop-shadow(0 0 4px rgba(255, 93, 115, 0.6));
 }
 
 .history-item-favorite-icon svg {

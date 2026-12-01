@@ -21,7 +21,6 @@
 .music-favorite-btn:hover {
   @apply scale-115;
   color: rgba(255, 255, 255, 0.9);
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.4));
 }
 
 .music-favorite-btn:active {
@@ -41,12 +40,10 @@
 }
 
 .music-favorite-btn.favorited:hover {
-  filter: drop-shadow(0 0 12px rgba(255, 105, 180, 0.8));
 }
 
 .music-favorite-btn.favorited i {
   color: #ff69b4;
-  filter: drop-shadow(0 0 8px rgba(255, 105, 180, 0.6));
 }
 
 @keyframes favoriteAdded {
@@ -69,12 +66,9 @@
   @apply absolute -left-1.5 -top-1.5 z-[1] min-w-[18px] text-center;
   @apply px-[5px] py-0.5 rounded-[10px] border border-solid;
   @apply text-[10px] font-bold text-white transition-all duration-300;
-  background: linear-gradient(135deg, #ff5d73, #7c8cff);
+  background: #ff5d73;
   border-color: rgba(255, 255, 255, 0.3);
-  box-shadow: 0 0 15px rgba(255, 93, 115, 0.6),
-  inset 0 1px 0 rgba(255, 255, 255, 0.3);
   font-family: var(--font-family-display);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
 }
 
 .favorites-badge.hidden {
@@ -83,19 +77,15 @@
 
 .btn-history:hover .favorites-badge {
   @apply scale-110;
-  box-shadow: 0 0 25px rgba(255, 93, 115, 0.8),
-  inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 /* Favorites Tab Styling */
 .history-tab i {
   @apply mr-1.5 transition-[filter] duration-200;
-  filter: drop-shadow(0 0 4px currentColor);
 }
 
 .history-tab.active i {
   animation: heartBeat 1.5s ease-in-out infinite;
-  filter: drop-shadow(0 0 8px currentColor);
 }
 
 @keyframes heartBeat {
@@ -135,11 +125,9 @@
 
 .history-action-btn:hover {
   @apply -translate-y-0.5;
-  background: linear-gradient(135deg, rgba(124, 140, 255, 0.25), rgba(46, 230, 184, 0.2));
+  background: rgba(124, 140, 255, 0.25);
   border-color: rgba(124, 140, 255, 0.6);
-  box-shadow: 0 0 20px rgba(124, 140, 255, 0.4);
   color: #2ee6b8;
-  text-shadow: 0 0 8px rgba(46, 230, 184, 0.6);
 }
 
 .history-action-btn:active {
@@ -148,26 +136,24 @@
 
 .history-action-btn i {
   @apply w-4 h-4 transition-[filter] duration-200;
-  filter: drop-shadow(0 0 4px currentColor);
 }
 
 .history-action-btn:hover i {
-  filter: drop-shadow(0 0 8px currentColor);
 }
 
 /* Random Button Specific */
 .history-action-btn:nth-child(1):hover {
-  background: linear-gradient(135deg, rgba(46, 230, 184, 0.2), rgba(124, 140, 255, 0.2));
+  background: rgba(46, 230, 184, 0.2);
 }
 
 /* Export Button Specific */
 .history-action-btn:nth-child(2):hover {
-  background: linear-gradient(135deg, rgba(124, 140, 255, 0.2), rgba(255, 93, 115, 0.15));
+  background: rgba(124, 140, 255, 0.2);
 }
 
 /* Import Button Specific */
 .history-action-btn:nth-child(3):hover {
-  background: linear-gradient(135deg, rgba(255, 93, 115, 0.15), rgba(124, 140, 255, 0.2));
+  background: rgba(255, 93, 115, 0.15);
 }
 
 /* Song Favorite Buttons - Inline buttons in song lists */
@@ -225,7 +211,6 @@
 .song-favorite-btn:hover {
   @apply scale-110;
   color: rgba(255, 255, 255, 0.9);
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.4));
 }
 
 .song-favorite-btn:active {
@@ -247,12 +232,10 @@
 
 .song-favorite-btn.favorited:hover {
   @apply scale-110;
-  filter: drop-shadow(0 0 12px rgba(255, 105, 180, 0.8));
 }
 
 .song-favorite-btn.favorited i {
   color: #ff69b4;
-  filter: drop-shadow(0 0 8px rgba(255, 105, 180, 0.6));
 }
 
 /* Positioning for different list types - Consistent System */

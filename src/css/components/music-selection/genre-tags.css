@@ -1,6 +1,5 @@
 @reference "../../global.css";
-
-/* Genre Tags - Hexagonal Honeycomb Layout */
+/* Genre Tags - Pulse cards */
 .genre-tags {
   display: flex;
   flex-wrap: wrap;
@@ -10,21 +9,18 @@
   padding: 20px 10px;
   position: relative;
 }
-
-/* Mobile-first responsive sizing */
 @media (max-width: 480px) {
   .genre-tags {
     gap: 6px;
     padding: 12px 4px;
   }
 }
-
 .genre-tag {
   align-items: center;
-  background: linear-gradient(135deg, rgba(255, 50, 50, 0.08), rgba(255, 100, 100, 0.1));
-  border: 2px solid rgba(255, 50, 50, 0.3);
-  clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
-  color: #ff3232;
+  background: var(--pulse-surface);
+  border: 1px solid var(--pulse-line);
+  border-radius: var(--pulse-radius);
+  color: var(--pulse-muted);
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -42,8 +38,6 @@
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   width: 130px;
 }
-
-/* Mobile responsive sizing - smaller hexagons */
 @media (max-width: 480px) {
   .genre-tag {
     font-size: 10px;
@@ -52,8 +46,6 @@
     width: 100px;
   }
 }
-
-/* Very small screens - even smaller */
 @media (max-width: 360px) {
   .genre-tag {
     font-size: 9px;
@@ -62,32 +54,24 @@
     width: 90px;
   }
 }
-
-/* Hexagon offset for honeycomb effect - 3x3 grid */
 /* Row 1: items 1, 2, 3 - no offset */
 .genre-tag:nth-child(1),
 .genre-tag:nth-child(2),
 .genre-tag:nth-child(3) {
   margin-top: 0px;
 }
-
-/* Row 2: items 4, 5, 6 - offset for honeycomb */
 .genre-tag:nth-child(4),
 .genre-tag:nth-child(5),
 .genre-tag:nth-child(6) {
-  margin-top: -12px;
 }
-
 /* Row 3: items 7, 8, 9 - align with row 1 */
 .genre-tag:nth-child(7),
 .genre-tag:nth-child(8),
 .genre-tag:nth-child(9) {
   margin-top: 0px;
 }
-
-/* Animated background gradient */
 .genre-tag::before {
-  background: linear-gradient(135deg, rgba(255, 50, 50, 0.2), rgba(255, 100, 100, 0.2));
+  background: var(--pulse-surface-2);
   content: '';
   inset: 0;
   opacity: 0;
@@ -95,149 +79,102 @@
   transition: opacity 0.3s ease;
   z-index: 0;
 }
-
-/* Outer glow on hover */
-.genre-tag::after {
-  background: linear-gradient(135deg, rgba(255, 50, 50, 0.5), rgba(255, 100, 100, 0.5));
-  clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
-  content: '';
-  filter: blur(8px);
-  inset: -4px;
-  opacity: 0;
-  position: absolute;
-  transition: opacity 0.3s ease;
-  z-index: -1;
-}
-
 .genre-tag:hover::before {
   opacity: 1;
 }
-
-.genre-tag:hover::after {
-  opacity: 1;
-}
-
 .genre-tag:hover {
-  border-color: rgba(255, 50, 50, 0.7);
-  box-shadow: 0 0 40px rgba(255, 50, 50, 0.5),
-  inset 0 0 30px rgba(255, 50, 50, 0.15);
-  color: #fff;
-  text-shadow: 0 0 12px rgba(255, 50, 50, 1);
+  border-color: var(--pulse-work);
+  color: #fff;  
   transform: scale(1.08);
   z-index: 10;
 }
-
 .genre-tag:active {
   transform: scale(1.04);
 }
-
 .genre-icon {
   font-size: 38px;
   position: relative;
   transition: all 0.3s ease;
   z-index: 1;
 }
-
 /* Individual icon colors - Using CSS filter technique with !important to override global .svg-icon */
 .genre-tag:nth-child(1) .genre-icon {
   /* EDM - Electric Blue (#1e90ff) */
-  filter: brightness(0) saturate(100%) invert(47%) sepia(97%) saturate(1848%) hue-rotate(196deg) brightness(105%) contrast(106%) drop-shadow(0 0 10px rgba(30, 144, 255, 0.6)) !important;
+  filter: brightness(0) saturate(100%) invert(47%) sepia(97%) saturate(1848%) hue-rotate(196deg) brightness(105%) contrast(106%)  !important;
 }
-
 .genre-tag:nth-child(2) .genre-icon {
   /* Rock - Fiery Red (#ff3232) */
-  filter: brightness(0) saturate(100%) invert(28%) sepia(99%) saturate(6498%) hue-rotate(352deg) brightness(106%) contrast(108%) drop-shadow(0 0 10px rgba(255, 50, 50, 0.6)) !important;
+  filter: brightness(0) saturate(100%) invert(28%) sepia(99%) saturate(6498%) hue-rotate(352deg) brightness(106%) contrast(108%)  !important;
 }
-
 .genre-tag:nth-child(3) .genre-icon {
   /* Hip Hop - Gold (#ffd700) */
-  filter: brightness(0) saturate(100%) invert(82%) sepia(61%) saturate(1184%) hue-rotate(359deg) brightness(104%) contrast(104%) drop-shadow(0 0 10px rgba(255, 215, 0, 0.6)) !important;
+  filter: brightness(0) saturate(100%) invert(82%) sepia(61%) saturate(1184%) hue-rotate(359deg) brightness(104%) contrast(104%)  !important;
 }
-
 .genre-tag:nth-child(4) .genre-icon {
   /* Metal - Bright Silver/White (#f0f0f0) */
-  filter: brightness(0) saturate(100%) invert(100%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(100%) contrast(100%) drop-shadow(0 0 10px rgba(240, 240, 240, 0.6)) !important;
+  filter: brightness(0) saturate(100%) invert(100%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(100%) contrast(100%)  !important;
 }
-
 .genre-tag:nth-child(5) .genre-icon {
   /* Dubstep - Indigo (#4b0082) */
-  filter: brightness(0) saturate(100%) invert(11%) sepia(94%) saturate(6731%) hue-rotate(274deg) brightness(81%) contrast(134%) drop-shadow(0 0 10px rgba(75, 0, 130, 0.6)) !important;
+  filter: brightness(0) saturate(100%) invert(11%) sepia(94%) saturate(6731%) hue-rotate(274deg) brightness(81%) contrast(134%)  !important;
 }
-
 .genre-tag:nth-child(6) .genre-icon {
   /* Hardstyle - Hot Pink (#ff1493) */
-  filter: brightness(0) saturate(100%) invert(17%) sepia(99%) saturate(7471%) hue-rotate(322deg) brightness(103%) contrast(108%) drop-shadow(0 0 10px rgba(255, 20, 147, 0.6)) !important;
+  filter: brightness(0) saturate(100%) invert(17%) sepia(99%) saturate(7471%) hue-rotate(322deg) brightness(103%) contrast(108%)  !important;
 }
-
 .genre-tag:nth-child(7) .genre-icon {
   /* Techno - Cyan (#00ffff) */
-  filter: brightness(0) saturate(100%) invert(87%) sepia(96%) saturate(7466%) hue-rotate(138deg) brightness(106%) contrast(106%) drop-shadow(0 0 10px rgba(0, 255, 255, 0.6)) !important;
+  filter: brightness(0) saturate(100%) invert(87%) sepia(96%) saturate(7466%) hue-rotate(138deg) brightness(106%) contrast(106%)  !important;
 }
-
 .genre-tag:nth-child(8) .genre-icon {
   /* Phonk - Magenta (#ff00ff) */
-  filter: brightness(0) saturate(100%) invert(13%) sepia(99%) saturate(7495%) hue-rotate(321deg) brightness(118%) contrast(119%) drop-shadow(0 0 10px rgba(255, 0, 255, 0.6)) !important;
+  filter: brightness(0) saturate(100%) invert(13%) sepia(99%) saturate(7495%) hue-rotate(321deg) brightness(118%) contrast(119%)  !important;
 }
-
 .genre-tag:nth-child(9) .genre-icon {
   /* Tabata - Orange (#ff8c00) */
-  filter: brightness(0) saturate(100%) invert(58%) sepia(99%) saturate(2597%) hue-rotate(6deg) brightness(104%) contrast(107%) drop-shadow(0 0 10px rgba(255, 140, 0, 0.6)) !important;
+  filter: brightness(0) saturate(100%) invert(58%) sepia(99%) saturate(2597%) hue-rotate(6deg) brightness(104%) contrast(107%)  !important;
 }
-
-/* Mobile responsive icon sizing */
 @media (max-width: 480px) {
   .genre-icon {
     font-size: 28px;
   }
 }
-
 @media (max-width: 360px) {
   .genre-icon {
     font-size: 24px;
   }
 }
-
 .genre-tag:hover .genre-icon {
   transform: scale(1.15) rotate(5deg);
 }
-
 /* Individual hover colors - Enhanced glow */
 .genre-tag:nth-child(1):hover .genre-icon {
-  filter: brightness(0) saturate(100%) invert(47%) sepia(97%) saturate(1848%) hue-rotate(196deg) brightness(105%) contrast(106%) drop-shadow(0 0 20px rgba(30, 144, 255, 1)) !important;
+  filter: brightness(0) saturate(100%) invert(47%) sepia(97%) saturate(1848%) hue-rotate(196deg) brightness(105%) contrast(106%)  !important;
 }
-
 .genre-tag:nth-child(2):hover .genre-icon {
-  filter: brightness(0) saturate(100%) invert(28%) sepia(99%) saturate(6498%) hue-rotate(352deg) brightness(106%) contrast(108%) drop-shadow(0 0 20px rgba(255, 50, 50, 1)) !important;
+  filter: brightness(0) saturate(100%) invert(28%) sepia(99%) saturate(6498%) hue-rotate(352deg) brightness(106%) contrast(108%)  !important;
 }
-
 .genre-tag:nth-child(3):hover .genre-icon {
-  filter: brightness(0) saturate(100%) invert(82%) sepia(61%) saturate(1184%) hue-rotate(359deg) brightness(104%) contrast(104%) drop-shadow(0 0 20px rgba(255, 215, 0, 1)) !important;
+  filter: brightness(0) saturate(100%) invert(82%) sepia(61%) saturate(1184%) hue-rotate(359deg) brightness(104%) contrast(104%)  !important;
 }
-
 .genre-tag:nth-child(4):hover .genre-icon {
-  filter: brightness(0) saturate(100%) invert(100%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(100%) contrast(100%) drop-shadow(0 0 20px rgba(240, 240, 240, 1)) !important;
+  filter: brightness(0) saturate(100%) invert(100%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(100%) contrast(100%)  !important;
 }
-
 .genre-tag:nth-child(5):hover .genre-icon {
-  filter: brightness(0) saturate(100%) invert(11%) sepia(94%) saturate(6731%) hue-rotate(274deg) brightness(81%) contrast(134%) drop-shadow(0 0 20px rgba(75, 0, 130, 1)) !important;
+  filter: brightness(0) saturate(100%) invert(11%) sepia(94%) saturate(6731%) hue-rotate(274deg) brightness(81%) contrast(134%)  !important;
 }
-
 .genre-tag:nth-child(6):hover .genre-icon {
-  filter: brightness(0) saturate(100%) invert(17%) sepia(99%) saturate(7471%) hue-rotate(322deg) brightness(103%) contrast(108%) drop-shadow(0 0 20px rgba(255, 20, 147, 1)) !important;
+  filter: brightness(0) saturate(100%) invert(17%) sepia(99%) saturate(7471%) hue-rotate(322deg) brightness(103%) contrast(108%)  !important;
 }
-
 .genre-tag:nth-child(7):hover .genre-icon {
-  filter: brightness(0) saturate(100%) invert(87%) sepia(96%) saturate(7466%) hue-rotate(138deg) brightness(106%) contrast(106%) drop-shadow(0 0 20px rgba(0, 255, 255, 1)) !important;
+  filter: brightness(0) saturate(100%) invert(87%) sepia(96%) saturate(7466%) hue-rotate(138deg) brightness(106%) contrast(106%)  !important;
 }
-
 .genre-tag:nth-child(8):hover .genre-icon {
-  filter: brightness(0) saturate(100%) invert(13%) sepia(99%) saturate(7495%) hue-rotate(321deg) brightness(118%) contrast(119%) drop-shadow(0 0 20px rgba(255, 0, 255, 1)) !important;
+  filter: brightness(0) saturate(100%) invert(13%) sepia(99%) saturate(7495%) hue-rotate(321deg) brightness(118%) contrast(119%)  !important;
 }
-
 .genre-tag:nth-child(9):hover .genre-icon {
-  filter: brightness(0) saturate(100%) invert(58%) sepia(99%) saturate(2597%) hue-rotate(6deg) brightness(104%) contrast(107%) drop-shadow(0 0 20px rgba(255, 140, 0, 1)) !important;
+  filter: brightness(0) saturate(100%) invert(58%) sepia(99%) saturate(2597%) hue-rotate(6deg) brightness(104%) contrast(107%)  !important;
 }
-
 .genre-tag span {
   line-height: 1.2;
   max-width: 90%;

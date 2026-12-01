@@ -7,9 +7,6 @@
   background: rgba(20, 24, 33, 0.8);
   border-color: rgba(255, 93, 115, 0.3);
   border-radius: var(--radius-xl);
-  box-shadow: 0 0 30px rgba(255, 93, 115, 0.2),
-  0 8px 32px rgba(0, 0, 0, 0.5),
-  inset 0 1px 0 rgba(255, 93, 115, 0.1);
   padding: var(--spacing-md);
 }
 
@@ -42,7 +39,6 @@
 .music-info-btn:hover {
   @apply scale-110;
   background: rgba(255, 93, 115, 0.2);
-  box-shadow: 0 0 15px rgba(255, 93, 115, 0.5);
 }
 
 .music-tooltip {
@@ -55,7 +51,6 @@
   background: rgba(0, 0, 0, 0.98);
   border-color: #ff5d73;
   border-radius: var(--radius-lg);
-  box-shadow: 0 0 30px rgba(255, 93, 115, 0.6);
   font-size: var(--font-size-sm);
   inset: auto;
   left: anchor(center);
@@ -151,14 +146,12 @@
   @apply w-10 h-10 rounded-full border-2 border-solid transition-all duration-300;
   background: rgba(255, 93, 115, 0.1);
   border-color: #ff5d73;
-  box-shadow: 0 0 15px rgba(255, 93, 115, 0.3);
   color: #ff5d73;
 }
 
 .music-btn:hover {
   @apply scale-105;
   background: rgba(255, 93, 115, 0.2);
-  box-shadow: 0 0 25px rgba(255, 93, 115, 0.5);
 }
 
 .music-btn:active {
@@ -213,8 +206,7 @@
 
 .progress-bar-fill {
   @apply absolute rounded-full w-0;
-  background: linear-gradient(90deg, #ff5d73, #7c8cff);
-  box-shadow: 0 0 12px rgba(255, 93, 115, 0.6), 0 2px 8px rgba(124, 140, 255, 0.3);
+  background: #ff5d73;
   height: 8px;
   top: 50%;
   transform: translateY(-50%);
@@ -232,7 +224,6 @@
   @apply absolute rounded-full pointer-events-none;
   background: #ff5d73;
   border: 2px solid white;
-  box-shadow: 0 0 8px rgba(255, 93, 115, 0.6), 0 2px 4px rgba(0, 0, 0, 0.3);
   height: 16px;
   left: 0%;
   margin-left: -8px;
@@ -280,7 +271,6 @@
 
 /* Active/dragging state */
 .progress-bar-container.dragging .progress-bar-handle {
-  box-shadow: 0 0 16px rgba(255, 93, 115, 1), 0 3px 8px rgba(0, 0, 0, 0.4);
   height: 20px;
   margin-left: -10px;
   margin-top: -10px;
@@ -289,7 +279,6 @@
 }
 
 .progress-bar-container.dragging .progress-bar-fill {
-  box-shadow: 0 0 16px rgba(255, 93, 115, 0.8), 0 3px 8px rgba(124, 140, 255, 0.4);
 }
 
 .progress-bar-container.dragging .progress-bar-bg {

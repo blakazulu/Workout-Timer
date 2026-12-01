@@ -16,10 +16,8 @@
 }
 
 .song-card:hover {
-  background: linear-gradient(135deg, rgba(46, 230, 184, 0.12), rgba(124, 140, 255, 0.12));
+  background: rgba(46, 230, 184, 0.12);
   border-color: rgba(46, 230, 184, 0.4);
-  box-shadow: 0 0 30px rgba(46, 230, 184, 0.3),
-  0 4px 16px rgba(0, 0, 0, 0.6);
   transform: translateY(-2px);
 }
 
@@ -29,7 +27,7 @@
 
 /* Left accent bar - starts BELOW the thumbnail */
 .song-card::before {
-  background: linear-gradient(180deg, #2ee6b8, #7c8cff);
+  background: #2ee6b8;
   bottom: 0;
   content: '';
   left: 0;
@@ -58,7 +56,6 @@
 
 .song-card:hover .song-card-thumbnail {
   border-color: rgba(46, 230, 184, 0.6);
-  box-shadow: 0 0 15px rgba(46, 230, 184, 0.4);
 }
 
 /* No thumbnail fallback */
@@ -132,12 +129,10 @@
   font-size: 13px;
   font-weight: 600;
   text-align: center;
-  text-shadow: 0 0 8px rgba(124, 140, 255, 0.5);
 }
 
 .song-card:hover .song-card-duration {
   color: #ff5d73;
-  text-shadow: 0 0 12px rgba(255, 93, 115, 0.6);
 }
 
 /* ============================================
@@ -145,7 +140,7 @@
    ============================================ */
 
 .song-card.is-favorited::before {
-  background: linear-gradient(180deg, #ff5d73, #7c8cff);
+  background: #ff5d73;
   opacity: 0.8;
 }
 
@@ -170,8 +165,7 @@
   @apply scale-110;
   background: rgba(255, 0, 64, 0.2);
   border-color: rgba(255, 0, 64, 0.6);
-  box-shadow: 0 0 15px rgba(255, 0, 64, 0.5);
-  color: #ff0040;
+  color: var(--pulse-danger);
 }
 
 .song-card-remove:active {

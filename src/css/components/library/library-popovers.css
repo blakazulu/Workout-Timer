@@ -8,8 +8,6 @@
   backdrop-filter: blur(20px);
   background: rgba(20, 24, 33, 0.98);
   border-color: rgba(124, 140, 255, 0.5);
-  box-shadow: 0 0 40px rgba(124, 140, 255, 0.3),
-  0 8px 32px rgba(0, 0, 0, 0.8);
   transition: opacity 0.3s ease, transform 0.3s ease, display 0.3s allow-discrete, overlay 0.3s allow-discrete;
   width: min(480px, 90vw);
 }
@@ -40,8 +38,6 @@
   background: rgba(20, 24, 33, 0.98);
   border: 2px solid rgba(46, 230, 184, 0.5);
   border-radius: 12px;
-  box-shadow: 0 0 50px rgba(46, 230, 184, 0.4),
-  0 12px 40px rgba(0, 0, 0, 0.9);
   color: var(--text-primary);
   display: none;
   flex-direction: column;
@@ -81,8 +77,6 @@
   background: rgba(20, 24, 33, 0.98);
   border: 2px solid rgba(46, 230, 184, 0.5);
   border-radius: 12px;
-  box-shadow: 0 0 40px rgba(46, 230, 184, 0.3),
-  0 8px 32px rgba(0, 0, 0, 0.8);
   color: var(--text-primary);
   display: none;
   flex-direction: column;
@@ -127,7 +121,6 @@
   @apply m-0 text-xl tracking-wider;
   color: #2ee6b8;
   font-family: var(--font-family-display);
-  text-shadow: 0 0 10px rgba(46, 230, 184, 0.5);
 }
 
 .mood-popover-close {
@@ -153,8 +146,6 @@
   background: rgba(20, 24, 33, 0.98);
   border: 2px solid rgba(255, 93, 115, 0.5);
   border-radius: 12px;
-  box-shadow: 0 0 40px rgba(255, 93, 115, 0.3),
-  0 8px 32px rgba(0, 0, 0, 0.8);
   color: var(--text-primary);
   display: none;
   flex-direction: column;
@@ -203,7 +194,6 @@
   font-size: 20px;
   letter-spacing: 2px;
   margin: 0;
-  text-shadow: 0 0 10px rgba(255, 93, 115, 0.5);
 }
 
 .genre-popover-close {

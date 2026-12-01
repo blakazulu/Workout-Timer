@@ -23,11 +23,9 @@
 .btn-history:hover {
   background: rgba(124, 140, 255, 0.3);
   border-color: rgba(124, 140, 255, 0.6);
-  box-shadow: 0 0 15px rgba(124, 140, 255, 0.3);
 }
 
 .btn-history .svg-icon {
-  filter: drop-shadow(0 0 4px rgba(124, 140, 255, 0.6));
   height: 1.5em !important;
   width: 1.5em !important;
 }
@@ -47,7 +45,6 @@
   font-size: 20px;
   letter-spacing: 2px;
   margin: 0;
-  text-shadow: 0 0 10px rgba(124, 140, 255, 0.5);
 }
 
 .history-close {
@@ -97,13 +94,11 @@
 
 .history-tab.active {
   color: #7c8cff;
-  text-shadow: 0 0 10px rgba(124, 140, 255, 0.6);
 }
 
 .history-tab.active::after {
-  background: linear-gradient(90deg, transparent, #7c8cff, transparent);
+  background: #7c8cff;
   bottom: 0;
-  box-shadow: 0 0 10px rgba(124, 140, 255, 0.8);
   content: '';
   height: 2px;
   left: 0;

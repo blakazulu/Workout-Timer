@@ -1,6 +1,6 @@
 @reference "../../global.css";
 
-/* Mood Tags - Hexagonal Honeycomb Layout */
+/* Mood Tags - Pulse cards */
 .mood-tags {
   display: flex;
   flex-wrap: wrap;
@@ -11,7 +11,6 @@
   position: relative;
 }
 
-/* Mobile-first responsive sizing */
 @media (max-width: 480px) {
   .mood-tags {
     gap: 6px;
@@ -21,10 +20,10 @@
 
 .mood-tag {
   align-items: center;
-  background: linear-gradient(135deg, rgba(46, 230, 184, 0.08), rgba(124, 140, 255, 0.1));
-  border: 2px solid rgba(46, 230, 184, 0.3);
-  clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
-  color: #2ee6b8;
+  background: var(--pulse-surface);
+  border: 1px solid var(--pulse-line);
+  border-radius: var(--pulse-radius);
+  color: var(--pulse-muted);
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -43,7 +42,6 @@
   width: 130px;
 }
 
-/* Mobile responsive sizing - smaller hexagons */
 @media (max-width: 480px) {
   .mood-tag {
     font-size: 10px;
@@ -53,7 +51,6 @@
   }
 }
 
-/* Very small screens - even smaller */
 @media (max-width: 360px) {
   .mood-tag {
     font-size: 9px;
@@ -63,7 +60,6 @@
   }
 }
 
-/* Hexagon offset for honeycomb effect - 3x3 grid */
 /* Row 1: items 1, 2, 3 - no offset */
 .mood-tag:nth-child(1),
 .mood-tag:nth-child(2),
@@ -71,11 +67,9 @@
   margin-top: 0px;
 }
 
-/* Row 2: items 4, 5, 6 - offset for honeycomb */
 .mood-tag:nth-child(4),
 .mood-tag:nth-child(5),
 .mood-tag:nth-child(6) {
-  margin-top: -12px;
 }
 
 /* Row 3: items 7, 8, 9 - align with row 1 */
@@ -85,9 +79,8 @@
   margin-top: 0px;
 }
 
-/* Animated background gradient */
 .mood-tag::before {
-  background: linear-gradient(135deg, rgba(46, 230, 184, 0.2), rgba(124, 140, 255, 0.2));
+  background: var(--pulse-surface-2);
   content: '';
   inset: 0;
   opacity: 0;
@@ -96,32 +89,14 @@
   z-index: 0;
 }
 
-/* Outer glow on hover */
-.mood-tag::after {
-  background: linear-gradient(135deg, rgba(46, 230, 184, 0.5), rgba(124, 140, 255, 0.5));
-  clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
-  content: '';
-  filter: blur(8px);
-  inset: -4px;
-  opacity: 0;
-  position: absolute;
-  transition: opacity 0.3s ease;
-  z-index: -1;
-}
 
 .mood-tag:hover::before {
   opacity: 1;
 }
 
-.mood-tag:hover::after {
-  opacity: 1;
-}
 
 .mood-tag:hover {
-  border-color: rgba(46, 230, 184, 0.7);
-  box-shadow: 0 0 40px rgba(46, 230, 184, 0.5),
-  inset 0 0 30px rgba(46, 230, 184, 0.15);
-  text-shadow: 0 0 12px rgba(46, 230, 184, 1);
+  border-color: var(--pulse-work);
   transform: scale(1.08);
   z-index: 10;
 }
@@ -140,50 +115,49 @@
 /* Individual icon colors - Using CSS filter technique with !important to override global .svg-icon */
 .mood-tag:nth-child(1) .mood-icon {
   /* Beast Mode - Electric Purple (#a855f7) */
-  filter: brightness(0) saturate(100%) invert(53%) sepia(77%) saturate(2944%) hue-rotate(239deg) brightness(99%) contrast(97%) drop-shadow(0 0 10px rgba(168, 85, 247, 0.6)) !important;
+  filter: brightness(0) saturate(100%) invert(53%) sepia(77%) saturate(2944%) hue-rotate(239deg) brightness(99%) contrast(97%)  !important;
 }
 
 .mood-tag:nth-child(2) .mood-icon {
   /* Intense - Bright Red (#ff0000) */
-  filter: brightness(0) saturate(100%) invert(12%) sepia(100%) saturate(7497%) hue-rotate(2deg) brightness(107%) contrast(117%) drop-shadow(0 0 10px rgba(255, 0, 0, 0.6)) !important;
+  filter: brightness(0) saturate(100%) invert(12%) sepia(100%) saturate(7497%) hue-rotate(2deg) brightness(107%) contrast(117%)  !important;
 }
 
 .mood-tag:nth-child(3) .mood-icon {
   /* Energetic - Bright Yellow (#ffd700) */
-  filter: brightness(0) saturate(100%) invert(82%) sepia(61%) saturate(1184%) hue-rotate(359deg) brightness(104%) contrast(104%) drop-shadow(0 0 10px rgba(255, 215, 0, 0.6)) !important;
+  filter: brightness(0) saturate(100%) invert(82%) sepia(61%) saturate(1184%) hue-rotate(359deg) brightness(104%) contrast(104%)  !important;
 }
 
 .mood-tag:nth-child(4) .mood-icon {
   /* Power - Neon Pink (#ff1493) */
-  filter: brightness(0) saturate(100%) invert(17%) sepia(99%) saturate(7471%) hue-rotate(322deg) brightness(103%) contrast(108%) drop-shadow(0 0 10px rgba(255, 20, 147, 0.6)) !important;
+  filter: brightness(0) saturate(100%) invert(17%) sepia(99%) saturate(7471%) hue-rotate(322deg) brightness(103%) contrast(108%)  !important;
 }
 
 .mood-tag:nth-child(5) .mood-icon {
   /* Aggressive - Dark Orange (#ff6600) */
-  filter: brightness(0) saturate(100%) invert(45%) sepia(99%) saturate(2801%) hue-rotate(360deg) brightness(104%) contrast(107%) drop-shadow(0 0 10px rgba(255, 102, 0, 0.6)) !important;
+  filter: brightness(0) saturate(100%) invert(45%) sepia(99%) saturate(2801%) hue-rotate(360deg) brightness(104%) contrast(107%)  !important;
 }
 
 .mood-tag:nth-child(6) .mood-icon {
   /* Pump Up - Lime Green (#32cd32) */
-  filter: brightness(0) saturate(100%) invert(64%) sepia(98%) saturate(1205%) hue-rotate(72deg) brightness(96%) contrast(86%) drop-shadow(0 0 10px rgba(50, 205, 50, 0.6)) !important;
+  filter: brightness(0) saturate(100%) invert(64%) sepia(98%) saturate(1205%) hue-rotate(72deg) brightness(96%) contrast(86%)  !important;
 }
 
 .mood-tag:nth-child(7) .mood-icon {
   /* Focus - Sky Blue (#00bfff) */
-  filter: brightness(0) saturate(100%) invert(53%) sepia(100%) saturate(1976%) hue-rotate(169deg) brightness(104%) contrast(106%) drop-shadow(0 0 10px rgba(0, 191, 255, 0.6)) !important;
+  filter: brightness(0) saturate(100%) invert(53%) sepia(100%) saturate(1976%) hue-rotate(169deg) brightness(104%) contrast(106%)  !important;
 }
 
 .mood-tag:nth-child(8) .mood-icon {
   /* Motivated - Coral (#ff7f50) */
-  filter: brightness(0) saturate(100%) invert(70%) sepia(77%) saturate(2978%) hue-rotate(327deg) brightness(101%) contrast(104%) drop-shadow(0 0 10px rgba(255, 127, 80, 0.6)) !important;
+  filter: brightness(0) saturate(100%) invert(70%) sepia(77%) saturate(2978%) hue-rotate(327deg) brightness(101%) contrast(104%)  !important;
 }
 
 .mood-tag:nth-child(9) .mood-icon {
   /* Steady - Teal (#2ee6b8) */
-  filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(104%) contrast(101%) drop-shadow(0 0 10px rgba(46, 230, 184, 0.6)) !important;
+  filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(104%) contrast(101%)  !important;
 }
 
-/* Mobile responsive icon sizing */
 @media (max-width: 480px) {
   .mood-icon {
     font-size: 28px;
@@ -202,39 +176,39 @@
 
 /* Individual hover colors - Enhanced glow */
 .mood-tag:nth-child(1):hover .mood-icon {
-  filter: brightness(0) saturate(100%) invert(53%) sepia(77%) saturate(2944%) hue-rotate(239deg) brightness(99%) contrast(97%) drop-shadow(0 0 20px rgba(168, 85, 247, 1)) !important;
+  filter: brightness(0) saturate(100%) invert(53%) sepia(77%) saturate(2944%) hue-rotate(239deg) brightness(99%) contrast(97%)  !important;
 }
 
 .mood-tag:nth-child(2):hover .mood-icon {
-  filter: brightness(0) saturate(100%) invert(12%) sepia(100%) saturate(7497%) hue-rotate(2deg) brightness(107%) contrast(117%) drop-shadow(0 0 20px rgba(255, 0, 0, 1)) !important;
+  filter: brightness(0) saturate(100%) invert(12%) sepia(100%) saturate(7497%) hue-rotate(2deg) brightness(107%) contrast(117%)  !important;
 }
 
 .mood-tag:nth-child(3):hover .mood-icon {
-  filter: brightness(0) saturate(100%) invert(82%) sepia(61%) saturate(1184%) hue-rotate(359deg) brightness(104%) contrast(104%) drop-shadow(0 0 20px rgba(255, 215, 0, 1)) !important;
+  filter: brightness(0) saturate(100%) invert(82%) sepia(61%) saturate(1184%) hue-rotate(359deg) brightness(104%) contrast(104%)  !important;
 }
 
 .mood-tag:nth-child(4):hover .mood-icon {
-  filter: brightness(0) saturate(100%) invert(17%) sepia(99%) saturate(7471%) hue-rotate(322deg) brightness(103%) contrast(108%) drop-shadow(0 0 20px rgba(255, 20, 147, 1)) !important;
+  filter: brightness(0) saturate(100%) invert(17%) sepia(99%) saturate(7471%) hue-rotate(322deg) brightness(103%) contrast(108%)  !important;
 }
 
 .mood-tag:nth-child(5):hover .mood-icon {
-  filter: brightness(0) saturate(100%) invert(45%) sepia(99%) saturate(2801%) hue-rotate(360deg) brightness(104%) contrast(107%) drop-shadow(0 0 20px rgba(255, 102, 0, 1)) !important;
+  filter: brightness(0) saturate(100%) invert(45%) sepia(99%) saturate(2801%) hue-rotate(360deg) brightness(104%) contrast(107%)  !important;
 }
 
 .mood-tag:nth-child(6):hover .mood-icon {
-  filter: brightness(0) saturate(100%) invert(64%) sepia(98%) saturate(1205%) hue-rotate(72deg) brightness(96%) contrast(86%) drop-shadow(0 0 20px rgba(50, 205, 50, 1)) !important;
+  filter: brightness(0) saturate(100%) invert(64%) sepia(98%) saturate(1205%) hue-rotate(72deg) brightness(96%) contrast(86%)  !important;
 }
 
 .mood-tag:nth-child(7):hover .mood-icon {
-  filter: brightness(0) saturate(100%) invert(53%) sepia(100%) saturate(1976%) hue-rotate(169deg) brightness(104%) contrast(106%) drop-shadow(0 0 20px rgba(0, 191, 255, 1)) !important;
+  filter: brightness(0) saturate(100%) invert(53%) sepia(100%) saturate(1976%) hue-rotate(169deg) brightness(104%) contrast(106%)  !important;
 }
 
 .mood-tag:nth-child(8):hover .mood-icon {
-  filter: brightness(0) saturate(100%) invert(70%) sepia(77%) saturate(2978%) hue-rotate(327deg) brightness(101%) contrast(104%) drop-shadow(0 0 20px rgba(255, 127, 80, 1)) !important;
+  filter: brightness(0) saturate(100%) invert(70%) sepia(77%) saturate(2978%) hue-rotate(327deg) brightness(101%) contrast(104%)  !important;
 }
 
 .mood-tag:nth-child(9):hover .mood-icon {
-  filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(104%) contrast(101%) drop-shadow(0 0 20px rgba(46, 230, 184, 1)) !important;
+  filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(104%) contrast(101%)  !important;
 }
 
 .mood-tag span:last-child {

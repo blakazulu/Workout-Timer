@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The Pulse look now covers every screen: the plan selector and builder, the music library, mood and genre pickers, favorites, search, song cards, the update prompt and the scrollbars. The old neon glows, glowing text, gradients and purple and pink accents are gone.
+- Genre and mood tags are now flat Pulse cards instead of red and teal hexagons. Each genre keeps its own icon colour.
+- The Quick Start plan card and the plan builder's Add Segment button use the Pulse surfaces and sentence case.
+
+### Removed
+
+- Unused background animations from the old theme (floating orbs, grid drift, light sweeps, scanlines).
+
 ## [1.1.0] - 2026-12-01
 
 ### Security
