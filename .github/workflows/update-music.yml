@@ -1,9 +1,9 @@
 name: Update Workout Music
 
 on:
-  # Run every Sunday at 2 AM UTC
+  # Run every 3 months, on the 1st at 3:37 AM UTC
   schedule:
-    - cron: '0 2 * * 0'
+    - cron: '37 3 1 1,4,7,10 *'
 
   # Allow manual trigger
   workflow_dispatch:
