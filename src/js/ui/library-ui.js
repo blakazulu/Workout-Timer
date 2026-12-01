@@ -3,7 +3,7 @@
  * Handles music library popover, history display, and favorites management
  */
 
-import {$} from "../utils/dom.js";
+import {$, escapeHtml as escapeHtmlSafe} from "../utils/dom.js";
 import {getMostPlayedSongs, getSongHistory} from "../modules/storage.js";
 import {getTimer} from "../modules/timer.js";
 import {
@@ -179,7 +179,7 @@ export function setupMusicLibrary(loadYouTubeModule, showNotification) {
     libraryContent.innerHTML = songs.map(song => {
       const duration = formatDuration(song.duration);
       const thumbnail = song.thumbnail
-        ? `<img src="${song.thumbnail}" alt="${escapeHtml(song.title)}" class="song-card-thumbnail" loading="lazy">`
+        ? `<img src="${escapeHtml(song.thumbnail)}" alt="${escapeHtml(song.title)}" class="song-card-thumbnail" loading="lazy">`
         : `<div class="song-card-no-thumbnail">
              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                <polygon points="5 3 19 12 5 21 5 3"></polygon>
@@ -187,12 +187,12 @@ export function setupMusicLibrary(loadYouTubeModule, showNotification) {
            </div>`;
 
       return `
-        <div class="song-card" data-url="${escapeHtml(song.url)}" data-video-id="${escapeHtml(song.videoId)}" data-duration="${song.duration}" data-title="${escapeHtml(song.title)}" data-channel="${escapeHtml(song.channel || "Unknown Channel")}" data-thumbnail="${escapeHtml(song.thumbnail || "")}">
+        <div class="song-card" data-url="${escapeHtml(song.url)}" data-video-id="${escapeHtml(song.videoId)}" data-duration="${escapeHtml(song.duration)}" data-title="${escapeHtml(song.title)}" data-channel="${escapeHtml(song.channel || "Unknown Channel")}" data-thumbnail="${escapeHtml(song.thumbnail || "")}">
           ${thumbnail}
           <div class="song-card-bottom">
             <div class="song-card-info">
               <div class="song-card-title">${escapeHtml(song.title)}</div>
-              <div class="song-card-channel">${escapeHtml(song.channel || "Unknown Channel")} • ${song.playCount} plays</div>
+              <div class="song-card-channel">${escapeHtml(song.channel || "Unknown Channel")} • ${escapeHtml(song.playCount)} plays</div>
             </div>
             <div class="song-card-controls">
               ${createFavoriteButtonHTML(song.videoId, {size: "small", className: "song-card-favorite"})}
@@ -214,6 +214,11 @@ export function setupMusicLibrary(loadYouTubeModule, showNotification) {
  * @returns {string}
  */
 export function formatDuration(seconds) {
+  // Missing/corrupt durations (undefined, NaN, negative) would render as "NaN:NaN"
+  if (!Number.isFinite(seconds) || seconds <= 0) {
+    return "0:00";
+  }
+
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
   const secs = Math.floor(seconds % 60);
@@ -230,7 +235,5 @@ export function formatDuration(seconds) {
  * @returns {string}
  */
 export function escapeHtml(text) {
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
+  return escapeHtmlSafe(text);
 }

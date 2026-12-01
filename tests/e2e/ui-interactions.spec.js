@@ -5,8 +5,28 @@
  */
 
 import {expect, test} from "@playwright/test";
-import {clearStorage, disablePostHog, openMusicLibrary, wait, waitForAppReady} from "../helpers/test-helpers.js";
+import {
+  clearStorage,
+  clickStepper,
+  disablePostHog,
+  openMusicLibrary,
+  openMusicSheet,
+  setInputValue,
+  wait,
+  waitForAppReady
+} from "../helpers/test-helpers.js";
 import {getTabSelector, SELECTORS} from "../helpers/selectors.js";
+
+/** Shown value of a setup stepper */
+const stepperDisplay = (page, inputId) =>
+  page.locator(`.stepper-row[data-stepper="${inputId}"] [data-stepper-display]`);
+
+/** Click a stepper button several times */
+async function stepTimes(page, inputId, direction, times) {
+  for (let i = 0; i < times; i++) {
+    await clickStepper(page, inputId, direction);
+  }
+}
 
 test.describe("UI Interactions", () => {
   test.beforeEach(async ({page}) => {
@@ -22,60 +42,62 @@ test.describe("UI Interactions", () => {
   });
 
   test("should have timer settings inputs", async ({page}) => {
-    const durationInput = page.locator(SELECTORS.durationInput);
-    const alertTimeInput = page.locator(SELECTORS.alertTimeInput);
-    const repetitionsInput = page.locator(SELECTORS.repetitionsInput);
-    const restTimeInput = page.locator(SELECTORS.restTimeInput);
-
-    await expect(durationInput).toBeVisible();
-    await expect(alertTimeInput).toBeVisible();
-    await expect(repetitionsInput).toBeVisible();
-    await expect(restTimeInput).toBeVisible();
+    // Each setting is a +/- stepper row wrapping a (visually hidden) number input
+    for (const id of ["duration", "alertTime", "repetitions", "restTime"]) {
+      await expect(page.locator(`.stepper-row[data-stepper="${id}"]`)).toBeVisible();
+      await expect(page.locator(`#${id}`)).toBeAttached();
+    }
+    await expect(page.locator("#workoutTotal")).toBeVisible();
   });
 
   test("should update timer duration in settings", async ({page}) => {
     const durationInput = page.locator(SELECTORS.durationInput);
 
-    // Change work time to 45 seconds
-    await durationInput.fill("45");
-    await wait(300);
+    // Change work time from 30 to 45 seconds (steps of 5 below a minute)
+    await stepTimes(page, "duration", 1, 3);
 
-    // Value should update
-    const value = await durationInput.inputValue();
-    expect(value).toBe("45");
+    await expect(durationInput).toHaveValue("45");
+    await expect(stepperDisplay(page, "duration")).toHaveText("0:45");
   });
 
   test("should update repetitions in settings", async ({page}) => {
     const repetitionsInput = page.locator(SELECTORS.repetitionsInput);
 
-    // Change to 5 reps
-    await repetitionsInput.fill("5");
-    await wait(300);
+    // Change from 3 to 5 reps
+    await stepTimes(page, "repetitions", 1, 2);
 
-    const value = await repetitionsInput.inputValue();
-    expect(value).toBe("5");
+    await expect(repetitionsInput).toHaveValue("5");
+    await expect(stepperDisplay(page, "repetitions")).toHaveText("5");
   });
 
   test("should update rest time in settings", async ({page}) => {
     const restTimeInput = page.locator(SELECTORS.restTimeInput);
 
-    // Change rest time to 15 seconds
-    await restTimeInput.fill("15");
-    await wait(300);
+    // Change rest time from 10 to 15 seconds
+    await stepTimes(page, "restTime", 1, 1);
 
-    const value = await restTimeInput.inputValue();
-    expect(value).toBe("15");
+    await expect(restTimeInput).toHaveValue("15");
+    await expect(stepperDisplay(page, "restTime")).toHaveText("0:15");
   });
 
   test("should update alert time in settings", async ({page}) => {
     const alertTimeInput = page.locator(SELECTORS.alertTimeInput);
 
-    // Change alert time to 5 seconds
-    await alertTimeInput.fill("5");
-    await wait(300);
+    // Change alert time from 3 to 5 seconds
+    await stepTimes(page, "alertTime", 1, 2);
 
-    const value = await alertTimeInput.inputValue();
-    expect(value).toBe("5");
+    await expect(alertTimeInput).toHaveValue("5");
+    await expect(stepperDisplay(page, "alertTime")).toHaveText("5s");
+  });
+
+  test("should update the workout total when settings change", async ({page}) => {
+    // Defaults: 30s work, 10s rest, 3 rounds = 30*3 + 10*2 = 1:50
+    await expect(page.locator("#workoutTotal")).toHaveText("1:50");
+
+    await clickStepper(page, "repetitions", 1);
+
+    // 4 rounds = 30*4 + 10*3 = 2:30
+    await expect(page.locator("#workoutTotal")).toHaveText("2:30");
   });
 
   test("should open library when library button is clicked", async ({page}) => {
@@ -103,6 +125,7 @@ test.describe("UI Interactions", () => {
   });
 
   test("should open genre selector popup", async ({page}) => {
+    await openMusicSheet(page);
     const genreButton = page.locator(SELECTORS.genreModeBtn);
     await expect(genreButton).toBeVisible();
     await genreButton.click();
@@ -115,6 +138,7 @@ test.describe("UI Interactions", () => {
 
   test("should close genre selector when close button is clicked", async ({page}) => {
     // Open genre popup
+    await openMusicSheet(page);
     const genreButton = page.locator(SELECTORS.genreModeBtn);
     await genreButton.click();
     await wait(500);
@@ -132,6 +156,7 @@ test.describe("UI Interactions", () => {
   });
 
   test("should show genre options in popup", async ({page}) => {
+    await openMusicSheet(page);
     const genreButton = page.locator(SELECTORS.genreModeBtn);
     await genreButton.click();
     await wait(500);
@@ -144,6 +169,7 @@ test.describe("UI Interactions", () => {
   });
 
   test("should open mood selector popup", async ({page}) => {
+    await openMusicSheet(page);
     const moodButton = page.locator(SELECTORS.moodModeBtn);
     await expect(moodButton).toBeVisible();
     await moodButton.click();
@@ -156,6 +182,7 @@ test.describe("UI Interactions", () => {
 
   test("should close mood selector when close button is clicked", async ({page}) => {
     // Open mood popup
+    await openMusicSheet(page);
     const moodButton = page.locator(SELECTORS.moodModeBtn);
     await moodButton.click();
     await wait(500);
@@ -173,6 +200,7 @@ test.describe("UI Interactions", () => {
   });
 
   test("should show mood options in popup", async ({page}) => {
+    await openMusicSheet(page);
     const moodButton = page.locator(SELECTORS.moodModeBtn);
     await moodButton.click();
     await wait(500);
@@ -185,6 +213,7 @@ test.describe("UI Interactions", () => {
   });
 
   test("should display mood icons with unique colors", async ({page}) => {
+    await openMusicSheet(page);
     const moodButton = page.locator(SELECTORS.moodModeBtn);
     await moodButton.click();
     await wait(500);
@@ -223,6 +252,7 @@ test.describe("UI Interactions", () => {
   });
 
   test("should display genre icons with unique colors", async ({page}) => {
+    await openMusicSheet(page);
     const genreButton = page.locator(SELECTORS.genreModeBtn);
     await genreButton.click();
     await wait(500);
@@ -261,6 +291,7 @@ test.describe("UI Interactions", () => {
   });
 
   test("should enhance mood icon filters on hover", async ({page}) => {
+    await openMusicSheet(page);
     const moodButton = page.locator(SELECTORS.moodModeBtn);
     await moodButton.click();
     await wait(500);
@@ -288,6 +319,7 @@ test.describe("UI Interactions", () => {
   });
 
   test("should enhance genre icon filters on hover", async ({page}) => {
+    await openMusicSheet(page);
     const genreButton = page.locator(SELECTORS.genreModeBtn);
     await genreButton.click();
     await wait(500);
@@ -339,21 +371,20 @@ test.describe("UI Interactions", () => {
     expect(hasActiveClass).toBe(true);
   });
 
-  test("should handle mode toggle buttons", async ({page}) => {
-    const linkModeBtn = page.locator(SELECTORS.linkModeBtn);
+  test("should show the music sources in the music sheet", async ({page}) => {
+    // Music sheet is closed until the header pill is tapped
+    await expect(page.locator(SELECTORS.musicSheet)).toBeHidden();
+    await openMusicSheet(page);
+
     const moodModeBtn = page.locator(SELECTORS.moodModeBtn);
     const genreModeBtn = page.locator(SELECTORS.genreModeBtn);
 
-    await expect(linkModeBtn).toBeVisible();
+    // Search box plus three sources: moods, genres, library
+    await expect(page.locator(SELECTORS.youtubeUrl)).toBeVisible();
     await expect(moodModeBtn).toBeVisible();
     await expect(genreModeBtn).toBeVisible();
-
-    // Link mode should be active by default
-    const hasActiveClass = await linkModeBtn.evaluate(el =>
-      el.classList.contains("active")
-    );
-
-    expect(hasActiveClass).toBe(true);
+    await expect(page.locator(SELECTORS.historyBtn)).toBeVisible();
+    await expect(page.locator(`${SELECTORS.musicSheet} .music-source`)).toHaveCount(3);
   });
 
   test("should handle rapid button clicks without breaking", async ({page}) => {
@@ -388,6 +419,7 @@ test.describe("UI Interactions", () => {
   });
 
   test("should handle YouTube URL input", async ({page}) => {
+    await openMusicSheet(page);
     const urlInput = page.locator(SELECTORS.youtubeUrl);
     await expect(urlInput).toBeVisible();
 
@@ -400,6 +432,7 @@ test.describe("UI Interactions", () => {
   });
 
   test("should clear YouTube URL input", async ({page}) => {
+    await openMusicSheet(page);
     const urlInput = page.locator(SELECTORS.youtubeUrl);
 
     // Fill input
@@ -423,6 +456,7 @@ test.describe("UI Interactions", () => {
 
   test("should handle popovers correctly", async ({page}) => {
     // Test genre popover
+    await openMusicSheet(page);
     const genreBtn = page.locator(SELECTORS.genreModeBtn);
     await genreBtn.click();
     await wait(500);
@@ -445,14 +479,16 @@ test.describe("UI Interactions", () => {
 
   test("should validate timer settings min/max values", async ({page}) => {
     const durationInput = page.locator(SELECTORS.durationInput);
+    await expect(durationInput).toHaveAttribute("max", "3600");
 
-    // Try to set value outside range
-    await durationInput.fill("5000");
-    await wait(300);
+    // The stepper display clamps an out-of-range value
+    await setInputValue(page, SELECTORS.durationInput, 5000);
+    await expect(stepperDisplay(page, "duration")).toHaveText("60:00");
+    await expect(page.locator('.stepper-row[data-stepper="duration"] [data-step-dir="1"]')).toBeDisabled();
 
-    // HTML5 validation should apply
-    const max = await durationInput.getAttribute("max");
-    expect(max).toBeDefined();
+    // Starting sanitizes the input to its max
+    await page.locator(SELECTORS.startButton).click();
+    await expect(durationInput).toHaveValue("3600");
   });
 
   test("should handle all timer control buttons", async ({page}) => {
@@ -463,11 +499,13 @@ test.describe("UI Interactions", () => {
     // Start button should always be visible
     await expect(startButton).toBeVisible();
 
-    // Other buttons may be hidden initially
-    const resetExists = await resetButton.count();
-    const clearAllExists = await clearAllButton.count();
+    // End-workout button only shows during a workout; clear-all is never shown
+    await expect(resetButton).toBeHidden();
+    await expect(clearAllButton).toBeHidden();
 
-    expect(resetExists).toBeGreaterThanOrEqual(0);
-    expect(clearAllExists).toBeGreaterThanOrEqual(0);
+    await startButton.click();
+    await expect(resetButton).toBeVisible();
+    await expect(page.locator(SELECTORS.runMusicBtn)).toBeVisible();
+    await expect(clearAllButton).toBeHidden();
   });
 });

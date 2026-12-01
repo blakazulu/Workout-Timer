@@ -75,7 +75,9 @@ export class AudioManager {
    * Resume audio context (required after user interaction)
    */
   async resumeContext() {
-    if (this.audioContext && this.audioContext.state === "suspended") {
+    // "suspended": autoplay policy, "interrupted": iOS after a call/background
+    const state = this.audioContext?.state;
+    if (state === "suspended" || state === "interrupted") {
       try {
         await this.audioContext.resume();
         console.log("AudioContext resumed");
@@ -124,15 +126,43 @@ export class AudioManager {
     while (this.audioQueue.length > 0) {
       const {soundKey, onEnded} = this.audioQueue.shift();
 
+      // Wait for the current playback of this sound to end first. Calling
+      // playSound() while it still plays would re-queue the item behind this
+      // running loop and nothing would ever play it again (deadlock).
+      await this.waitForSoundToFinish(this.sounds[soundKey]);
+
       await new Promise((resolve) => {
         this.playSound(soundKey, () => {
           if (onEnded) onEnded();
           resolve();
-        });
+        }, true);
       });
     }
 
     this.isPlayingQueued = false;
+  }
+
+  /**
+   * Resolve when a sound element stops playing (or after a timeout)
+   * @param {HTMLAudioElement} sound - Sound element
+   * @param {number} timeoutMs - Maximum wait
+   * @returns {Promise<void>}
+   */
+  waitForSoundToFinish(sound, timeoutMs = 5000) {
+    if (!sound || sound.paused || sound.ended) return Promise.resolve();
+
+    return new Promise((resolve) => {
+      let timeoutId = null;
+      const done = () => {
+        clearTimeout(timeoutId);
+        sound.removeEventListener("ended", done);
+        sound.removeEventListener("pause", done);
+        resolve();
+      };
+      timeoutId = setTimeout(done, timeoutMs);
+      sound.addEventListener("ended", done);
+      sound.addEventListener("pause", done);
+    });
   }
 
   /**
@@ -161,6 +191,11 @@ export class AudioManager {
       return;
     }
 
+    // A suspended/interrupted context plays nothing: try to bring it back
+    if (this.audioContext.state !== "running") {
+      this.resumeContext();
+    }
+
     try {
       const osc = this.audioContext.createOscillator();
       const gain = this.audioContext.createGain();
@@ -183,8 +218,9 @@ export class AudioManager {
    * Play a sound effect with error handling (non-blocking)
    * @param {string} soundKey - Key of the sound to play
    * @param {Function} onEnded - Optional callback when sound finishes
+   * @param {boolean} fromQueue - Called by the iOS queue (never re-queue)
    */
-  playSound(soundKey, onEnded = null) {
+  playSound(soundKey, onEnded = null, fromQueue = false) {
     const startTime = performance.now();
 
     const sound = this.sounds[soundKey];
@@ -195,7 +231,7 @@ export class AudioManager {
     }
 
     // iOS: Use sequential playback queue instead of concurrent clones
-    if (this.isIOS && (!sound.paused && !sound.ended)) {
+    if (this.isIOS && !fromQueue && (!sound.paused && !sound.ended)) {
       if (this.debugMode) {
         console.log(`[Audio] iOS: Queueing ${soundKey} for sequential playback`);
       }
@@ -245,16 +281,25 @@ export class AudioManager {
         }, 5000);
       }
 
-      // iOS: Load the sound first before playing (since preload is disabled)
-      const playPromise = this.isIOS
-        ? sound.load().then(() => sound.play()).catch(() => sound.play())
-        : sound.play();
+      // iOS: Load the sound first if no data is loaded yet (preload is "metadata").
+      // load() returns nothing (not a promise); play() waits for the data itself.
+      if (this.isIOS && sound.readyState === 0) {
+        sound.load();
+      }
 
       // Play the sound asynchronously without blocking
-      playPromise.catch((error) => {
+      try {
+        const playPromise = sound.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch((error) => {
+            console.warn(`[Audio] Failed to play sound ${soundKey}:`, error);
+            safeCallback();
+          });
+        }
+      } catch (error) {
         console.warn(`[Audio] Failed to play sound ${soundKey}:`, error);
         safeCallback();
-      });
+      }
     } else {
       // Sound is already playing, let it finish
       // Clone and play new instance for overlapping sounds (non-iOS only)

@@ -2,7 +2,7 @@
 <style>
   #app-loader {
     align-items: center;
-    background: #0a0a0a;
+    background: #0b0d12;
     display: flex;
     flex-direction: column;
     inset: 0;
@@ -18,48 +18,41 @@
   }
 
   .loader-icon {
-    animation: loaderPulse 2s ease-in-out infinite;
-    height: 120px;
-    margin-bottom: 30px;
-    width: 120px;
+    animation: loaderPulse 1.6s ease-in-out infinite;
+    height: 72px;
+    margin-bottom: 20px;
+    width: 72px;
   }
 
   .loader-text {
-    background: linear-gradient(135deg, #00ffc8 0%, #ff0096 50%, #6464ff 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    font-family: 'Orbitron', monospace;
-    font-size: 24px;
+    color: #eef1f6;
+    font-family: ui-rounded, "SF Pro Rounded", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    font-size: 18px;
     font-weight: 700;
-    letter-spacing: 6px;
-    margin-bottom: 20px;
-    -webkit-text-fill-color: transparent;
+    letter-spacing: 0.16em;
+    margin-bottom: 24px;
   }
 
   .loader-spinner {
-    animation: loaderSpin 1s linear infinite;
-    border: 3px solid rgba(0, 255, 200, 0.2);
+    animation: loaderSpin 0.9s linear infinite;
+    border: 3px solid #1b202b;
     border-radius: 50%;
-    border-right-color: #ff0096;
-    border-top-color: #00ffc8;
-    height: 50px;
-    width: 50px;
+    border-top-color: #2ee6b8;
+    height: 32px;
+    width: 32px;
   }
 
   @keyframes loaderPulse {
-    0%, 100% {
-      transform: scale(1);
-      filter: drop-shadow(0 0 20px rgba(0, 255, 200, 0.6));
-    }
-    50% {
-      transform: scale(1.1);
-      filter: drop-shadow(0 0 40px rgba(255, 0, 150, 0.8));
-    }
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(0.94); opacity: 0.8; }
   }
 
   @keyframes loaderSpin {
     to {
       transform: rotate(360deg);
     }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .loader-icon, .loader-spinner { animation: none; }
   }
 </style>

@@ -89,13 +89,13 @@ test.describe("Plan Storage Module - Basic CRUD Operations", () => {
     const plan1 = {
       name: "Plan 1",
       mode: "custom",
-      segments: []
+      segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
     };
 
     const plan2 = {
       name: "Plan 2",
       mode: "custom",
-      segments: []
+      segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
     };
 
     const ids = await page.evaluate((plans) => {
@@ -114,7 +114,7 @@ test.describe("Plan Storage Module - Basic CRUD Operations", () => {
       const plan = {
         name: "Original Name",
         mode: "custom",
-        segments: []
+        segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
       };
       const saveResult = window.__testPlanStorage.savePlan(plan);
 
@@ -153,7 +153,7 @@ test.describe("Plan Storage Module - Basic CRUD Operations", () => {
       const newPlan = {
         name: "Find Me",
         mode: "custom",
-        segments: []
+        segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
       };
       const saveResult = window.__testPlanStorage.savePlan(newPlan);
       return window.__testPlanStorage.getPlanById(saveResult.planId);
@@ -177,7 +177,7 @@ test.describe("Plan Storage Module - Basic CRUD Operations", () => {
       const plan = {
         name: "Delete Me",
         mode: "custom",
-        segments: []
+        segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
       };
       const saveResult = window.__testPlanStorage.savePlan(plan);
 
@@ -210,7 +210,7 @@ test.describe("Plan Storage Module - Basic CRUD Operations", () => {
       const newPlan = {
         name: "Metadata Test",
         mode: "custom",
-        segments: []
+        segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
       };
       const saveResult = window.__testPlanStorage.savePlan(newPlan);
       return window.__testPlanStorage.getPlanById(saveResult.planId);
@@ -261,7 +261,7 @@ test.describe("Plan Storage Module - Active Plan Management", () => {
       const plan = {
         name: "Active Plan",
         mode: "custom",
-        segments: []
+        segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
       };
       const saveResult = window.__testPlanStorage.savePlan(plan);
 
@@ -269,11 +269,10 @@ test.describe("Plan Storage Module - Active Plan Management", () => {
       window.__testPlanStorage.setActivePlan(saveResult.planId);
 
       // Load active plan ID
-      return window.__testPlanStorage.loadActivePlan();
+      return {savedId: saveResult.planId, activeId: window.__testPlanStorage.loadActivePlan()};
     });
 
-    expect(result).toBeDefined();
-    expect(typeof result).toBe("string");
+    expect(result.activeId).toBe(result.savedId);
   });
 
   test("should persist active plan across page reloads", async ({page}) => {
@@ -282,7 +281,7 @@ test.describe("Plan Storage Module - Active Plan Management", () => {
       const plan = {
         name: "Persistent Plan",
         mode: "custom",
-        segments: []
+        segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
       };
       const saveResult = window.__testPlanStorage.savePlan(plan);
       window.__testPlanStorage.setActivePlan(saveResult.planId);
@@ -306,7 +305,7 @@ test.describe("Plan Storage Module - Active Plan Management", () => {
       const plan = {
         name: "Clear Me",
         mode: "custom",
-        segments: []
+        segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
       };
       const saveResult = window.__testPlanStorage.savePlan(plan);
       window.__testPlanStorage.setActivePlan(saveResult.planId);
@@ -337,12 +336,12 @@ test.describe("Plan Storage Module - Validation", () => {
     const result = await page.evaluate(() => {
       return window.__testPlanStorage.savePlan({
         mode: "custom",
-        segments: []
+        segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
       });
     });
 
     expect(result.success).toBe(false);
-    expect(result.errors).toContain("Plan name is required");
+    expect(result.errors).toContain("Plan name is required and must be a string");
   });
 
   test("should reject plan with empty name", async ({page}) => {
@@ -350,12 +349,12 @@ test.describe("Plan Storage Module - Validation", () => {
       return window.__testPlanStorage.savePlan({
         name: "",
         mode: "custom",
-        segments: []
+        segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
       });
     });
 
     expect(result.success).toBe(false);
-    expect(result.errors).toContain("Plan name is required");
+    expect(result.errors).toContain("Plan name is required and must be a string");
   });
 
   test("should reject plan with name too long", async ({page}) => {
@@ -363,7 +362,7 @@ test.describe("Plan Storage Module - Validation", () => {
       return window.__testPlanStorage.savePlan({
         name: "A".repeat(101),
         mode: "custom",
-        segments: []
+        segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
       });
     });
 
@@ -375,12 +374,12 @@ test.describe("Plan Storage Module - Validation", () => {
     const result = await page.evaluate(() => {
       return window.__testPlanStorage.savePlan({
         name: "No Mode Plan",
-        segments: []
+        segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
       });
     });
 
     expect(result.success).toBe(false);
-    expect(result.errors).toContain("Plan mode is required");
+    expect(result.errors).toContain("Plan mode must be 'simple', 'preset', or 'custom'");
   });
 
   test("should reject plan with invalid mode", async ({page}) => {
@@ -388,12 +387,25 @@ test.describe("Plan Storage Module - Validation", () => {
       return window.__testPlanStorage.savePlan({
         name: "Invalid Mode",
         mode: "invalid",
-        segments: []
+        segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
       });
     });
 
     expect(result.success).toBe(false);
     expect(result.errors).toContain("Plan mode must be 'simple', 'preset', or 'custom'");
+  });
+
+  test("should reject custom plan with an empty segments list", async ({page}) => {
+    const result = await page.evaluate(() => {
+      return window.__testPlanStorage.savePlan({
+        name: "Empty Segments",
+        mode: "custom",
+        segments: []
+      });
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.errors).toContain("Plan must have at least one segment");
   });
 
   test("should reject custom plan without segments", async ({page}) => {
@@ -405,7 +417,7 @@ test.describe("Plan Storage Module - Validation", () => {
     });
 
     expect(result.success).toBe(false);
-    expect(result.errors).toContain("Custom plans must have at least one segment");
+    expect(result.errors).toContain("Plan segments must be an array");
   });
 
   test("should reject plan with invalid segment structure", async ({page}) => {
@@ -473,7 +485,7 @@ test.describe("Plan Storage Module - Usage Tracking", () => {
       const plan = {
         name: "Track Usage",
         mode: "custom",
-        segments: []
+        segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
       };
       const saveResult = window.__testPlanStorage.savePlan(plan);
 
@@ -501,7 +513,7 @@ test.describe("Plan Storage Module - Usage Tracking", () => {
       const plan = {
         name: "Timestamp Test",
         mode: "custom",
-        segments: []
+        segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
       };
       const saveResult = window.__testPlanStorage.savePlan(plan);
 
@@ -560,7 +572,7 @@ test.describe("Plan Storage Module - Simple Mode Compatibility", () => {
     expect(plan.alertTime).toBe(3);
   });
 
-  test("Quick Start plan should have empty segments for backward compatibility", async ({page}) => {
+  test("Quick Start plan has one segment per round plus rest between rounds", async ({page}) => {
     const plan = await page.evaluate(() => {
       return window.__testPlanStorage.createQuickStartPlan({
         duration: 30,
@@ -570,6 +582,12 @@ test.describe("Plan Storage Module - Simple Mode Compatibility", () => {
       });
     });
 
-    expect(plan.segments).toEqual([]);
+    // 3 rounds with rest = work, rest, work, rest, work (no rest after the last round)
+    expect(plan.segments.map(s => s.type)).toEqual([
+      "hiit-work", "complete-rest", "hiit-work", "complete-rest", "hiit-work"
+    ]);
+    expect(plan.segments.map(s => s.duration)).toEqual([30, 10, 30, 10, 30]);
+    expect(plan.segments[0].name).toBe("Work - Round 1");
+    expect(plan.segments[4].soundCue).toBe("final-complete");
   });
 });

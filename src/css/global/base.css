@@ -1,92 +1,76 @@
 /* ============================================
-   BASE STYLES - RESET & LAYOUT
+   BASE STYLES - platform baseline and app shell (Pulse)
    ============================================ */
 
-/* Global Reset - Using Tailwind's preflight instead */
-/* Tailwind's @import "tailwindcss" includes a modern CSS reset */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  background: var(--pulse-bg);
+  overscroll-behavior: none;
+}
 
-/* Body Base Styles - Keep as custom CSS due to complexity */
 body {
-  @apply flex items-start justify-center relative;
-  @apply overflow-x-hidden overflow-y-auto;
-  @apply text-white;
-  background: #0a0a0a;
+  @apply relative overflow-hidden;
+  background: var(--pulse-bg);
+  color: var(--pulse-text);
   font-family: var(--font-family-base);
-  height: 100vh;
   height: 100dvh;
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding: var(--spacing-xl) var(--spacing-lg);
-  padding-bottom: max(var(--spacing-xl), env(safe-area-inset-bottom));
-  padding-left: max(var(--spacing-lg), env(safe-area-inset-left));
-  padding-right: max(var(--spacing-lg), env(safe-area-inset-right));
-  padding-top: max(var(--spacing-xl), env(safe-area-inset-top));
+  margin: 0;
+  overscroll-behavior: none;
 }
 
-/* PWA Standalone mode fixes */
-@media (display-mode: standalone) {
-  body {
-    @apply overflow-hidden;
-    height: 100vh;
-    height: 100dvh;
-    max-height: 100vh;
-    max-height: 100dvh;
-  }
+/* iOS zooms into inputs smaller than 16px */
+input, textarea, select {
+  font-size: 16px;
 }
 
-/* Container */
+button, a, [role="button"] {
+  touch-action: manipulation;
+}
+
+button, [role="button"] {
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pulse-accent);
+  outline-offset: 2px;
+}
+
+/* App shell: header, scrolling content, pinned footer */
 .container {
-  @apply flex flex-col relative w-full max-w-[500px] overflow-hidden z-10;
-  animation: fadeInUp 0.8s ease-out;
+  @apply relative flex flex-col w-full mx-auto z-10;
   height: 100dvh;
-  max-height: 100dvh;
+  max-width: 480px;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
-/* PWA Standalone container fixes */
-@media (display-mode: standalone) {
-  .container {
-    @apply overflow-hidden;
-    height: 100dvh;
-    max-height: 100dvh;
-  }
-}
-
-/* Header */
-.header {
-  @apply flex flex-col items-center justify-center flex-nowrap;
-  gap: var(--spacing-md);
-}
-
-/* Three-section flex layout */
 .app-header {
   @apply flex-shrink-0;
-  backdrop-filter: blur(15px);
-  background: rgba(10, 10, 10, 0.5);
-  border: 1px solid rgba(100, 100, 255, 0.15);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 0 20px rgba(100, 100, 255, 0.08),
-  0 4px 16px rgba(0, 0, 0, 0.4),
-  inset 0 1px 0 rgba(100, 100, 255, 0.08);
-  padding: 8px;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) 20px 12px;
+}
+
+.header {
+  @apply flex items-center justify-between;
+  gap: 12px;
 }
 
 .app-content {
-  @apply flex flex-1 flex-col overflow-y-auto px-0;
-  gap: 8px;
-  padding-bottom: var(--spacing-xs);
-  padding-top: var(--spacing-xs);
+  @apply flex flex-1 flex-col overflow-x-hidden overflow-y-auto;
+  gap: 14px;
+  overscroll-behavior: contain;
+  padding: 8px 20px 16px;
 }
 
 .app-footer {
   @apply flex-shrink-0;
-  padding-top: var(--spacing-md);
-  /* Prevent touch scrolling issues in the footer area */
-  touch-action: manipulation;
+  padding: 8px 20px calc(env(safe-area-inset-bottom, 0px) + 16px);
 }
 
-/* Prevent scrolling when timer is active on mobile */
-body.timer-active {
-  @apply fixed w-full overflow-hidden;
-  height: 100vh;
-  height: 100dvh;
+/* While a workout runs the content area does not scroll */
+body.workout-active .app-content {
+  @apply overflow-hidden;
 }

@@ -6,9 +6,9 @@
   @apply rounded-xl border-2 border-solid text-white;
   @apply transition-all duration-300;
   backdrop-filter: blur(20px);
-  background: rgba(10, 10, 10, 0.98);
-  border-color: rgba(100, 100, 255, 0.5);
-  box-shadow: 0 0 40px rgba(100, 100, 255, 0.3),
+  background: rgba(20, 24, 33, 0.98);
+  border-color: rgba(124, 140, 255, 0.5);
+  box-shadow: 0 0 40px rgba(124, 140, 255, 0.3),
   0 8px 32px rgba(0, 0, 0, 0.8);
   transition: opacity 0.3s ease, transform 0.3s ease, display 0.3s allow-discrete, overlay 0.3s allow-discrete;
   width: min(480px, 90vw);
@@ -37,10 +37,10 @@
 /* Music Selection Popover */
 .music-selection-popover {
   backdrop-filter: blur(20px);
-  background: rgba(10, 10, 10, 0.98);
-  border: 2px solid rgba(0, 255, 200, 0.5);
+  background: rgba(20, 24, 33, 0.98);
+  border: 2px solid rgba(46, 230, 184, 0.5);
   border-radius: 12px;
-  box-shadow: 0 0 50px rgba(0, 255, 200, 0.4),
+  box-shadow: 0 0 50px rgba(46, 230, 184, 0.4),
   0 12px 40px rgba(0, 0, 0, 0.9);
   color: var(--text-primary);
   display: none;
@@ -78,10 +78,10 @@
 /* Mood Popover */
 .mood-popover {
   backdrop-filter: blur(20px);
-  background: rgba(10, 10, 10, 0.98);
-  border: 2px solid rgba(0, 255, 200, 0.5);
+  background: rgba(20, 24, 33, 0.98);
+  border: 2px solid rgba(46, 230, 184, 0.5);
   border-radius: 12px;
-  box-shadow: 0 0 40px rgba(0, 255, 200, 0.3),
+  box-shadow: 0 0 40px rgba(46, 230, 184, 0.3),
   0 8px 32px rgba(0, 0, 0, 0.8);
   color: var(--text-primary);
   display: none;
@@ -119,26 +119,26 @@
 .mood-popover-header {
   @apply flex items-center justify-between px-5 py-4;
   @apply border-b border-solid;
-  background: rgba(0, 255, 200, 0.05);
-  border-color: rgba(0, 255, 200, 0.2);
+  background: rgba(46, 230, 184, 0.05);
+  border-color: rgba(46, 230, 184, 0.2);
 }
 
 .mood-popover-header h3 {
   @apply m-0 text-xl tracking-wider;
-  color: #00ffc8;
+  color: #2ee6b8;
   font-family: var(--font-family-display);
-  text-shadow: 0 0 10px rgba(0, 255, 200, 0.5);
+  text-shadow: 0 0 10px rgba(46, 230, 184, 0.5);
 }
 
 .mood-popover-close {
   @apply flex items-center justify-center p-1 cursor-pointer;
   @apply bg-transparent border-0 rounded transition-all duration-200;
-  color: #00ffc8;
+  color: #2ee6b8;
 }
 
 .mood-popover-close:hover {
   @apply scale-110;
-  background: rgba(0, 255, 200, 0.2);
+  background: rgba(46, 230, 184, 0.2);
 }
 
 .mood-popover-content {
@@ -150,10 +150,10 @@
 /* Genre Popover */
 .genre-popover {
   backdrop-filter: blur(20px);
-  background: rgba(10, 10, 10, 0.98);
-  border: 2px solid rgba(255, 0, 150, 0.5);
+  background: rgba(20, 24, 33, 0.98);
+  border: 2px solid rgba(255, 93, 115, 0.5);
   border-radius: 12px;
-  box-shadow: 0 0 40px rgba(255, 0, 150, 0.3),
+  box-shadow: 0 0 40px rgba(255, 93, 115, 0.3),
   0 8px 32px rgba(0, 0, 0, 0.8);
   color: var(--text-primary);
   display: none;
@@ -190,20 +190,20 @@
 
 .genre-popover-header {
   align-items: center;
-  background: rgba(255, 0, 150, 0.05);
-  border-bottom: 1px solid rgba(255, 0, 150, 0.2);
+  background: rgba(255, 93, 115, 0.05);
+  border-bottom: 1px solid rgba(255, 93, 115, 0.2);
   display: flex;
   justify-content: space-between;
   padding: 16px 20px;
 }
 
 .genre-popover-header h3 {
-  color: #ff0096;
+  color: #ff5d73;
   font-family: var(--font-family-display);
   font-size: 20px;
   letter-spacing: 2px;
   margin: 0;
-  text-shadow: 0 0 10px rgba(255, 0, 150, 0.5);
+  text-shadow: 0 0 10px rgba(255, 93, 115, 0.5);
 }
 
 .genre-popover-close {
@@ -211,7 +211,7 @@
   background: transparent;
   border: none;
   border-radius: 4px;
-  color: #ff0096;
+  color: #ff5d73;
   cursor: pointer;
   display: flex;
   justify-content: center;
@@ -220,7 +220,7 @@
 }
 
 .genre-popover-close:hover {
-  background: rgba(255, 0, 150, 0.2);
+  background: rgba(255, 93, 115, 0.2);
   transform: scale(1.1);
 }
 

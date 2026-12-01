@@ -19,7 +19,8 @@ export function isYouTubeUrl(input) {
     trimmed.includes("youtu.be/") ||
     trimmed.includes("youtube.com/embed") ||
     trimmed.includes("youtube.com/v/") ||
-    (trimmed.startsWith("http") && trimmed.includes("youtube"))
+    (trimmed.startsWith("http") && trimmed.includes("youtube")) ||
+    extractVideoId(input) !== null
   );
 }
 
@@ -180,37 +181,57 @@ export async function searchVideosWithSuggestions(query) {
   }));
 }
 
+// YouTube video IDs are always 11 characters from this alphabet
+const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
+
+// Path prefixes that are followed by a video ID (youtube.com/<prefix>/<id>)
+const VIDEO_PATH_PREFIXES = ["shorts", "embed", "live", "v", "e"];
+
 /**
- * Extract video ID from YouTube URL for thumbnail generation
+ * Check whether a string is a well-formed YouTube video ID
+ * @param {string} id - Candidate video ID
+ * @returns {boolean}
+ */
+export function isValidVideoId(id) {
+  return typeof id === "string" && VIDEO_ID_PATTERN.test(id);
+}
+
+/**
+ * Extract video ID from a YouTube URL.
+ * Supports youtube.com / www. / m. / music. / youtube-nocookie.com
+ * (watch?v=, shorts/, embed/, live/, v/) and youtu.be short links,
+ * with or without protocol, extra params (list, t, si), or a fragment.
+ * Returns null for anything that is not a valid 11-character video ID,
+ * so malformed input never reaches the player or the DOM.
  * @param {string} url - YouTube URL
  * @returns {string|null} Video ID or null
  */
 export function extractVideoId(url) {
-  if (!url) return null;
+  if (!url || typeof url !== "string") return null;
 
+  const raw = url.trim();
+  let parsed;
   try {
-    // Handle youtube.com/watch?v= format
-    if (url.includes("youtube.com/watch")) {
-      const urlObj = new URL(url);
-      return urlObj.searchParams.get("v");
-    }
-
-    // Handle youtu.be/ format
-    if (url.includes("youtu.be/")) {
-      const match = url.match(/youtu\.be\/([^?&]+)/);
-      return match ? match[1] : null;
-    }
-
-    // Handle youtube.com/embed/ format
-    if (url.includes("youtube.com/embed/")) {
-      const match = url.match(/youtube\.com\/embed\/([^?&]+)/);
-      return match ? match[1] : null;
-    }
-  } catch (error) {
-    console.error("Failed to extract video ID:", error);
+    parsed = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`);
+  } catch {
+    return null;
   }
 
-  return null;
+  const host = parsed.hostname.toLowerCase().replace(/^(www|m|music)\./, "");
+  const segments = parsed.pathname.split("/").filter(Boolean);
+  let candidate = null;
+
+  if (host === "youtu.be") {
+    candidate = segments[0] || null;
+  } else if (host === "youtube.com" || host === "youtube-nocookie.com") {
+    if (segments[0] === "watch") {
+      candidate = parsed.searchParams.get("v");
+    } else if (VIDEO_PATH_PREFIXES.includes(segments[0])) {
+      candidate = segments[1] || null;
+    }
+  }
+
+  return isValidVideoId(candidate) ? candidate : null;
 }
 
 /**

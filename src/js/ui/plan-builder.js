@@ -346,7 +346,10 @@ function hideSegmentForm() {
 
   if (typeSelect) typeSelect.value = "";
   if (durationInput) durationInput.value = "";
-  if (confirmBtn) confirmBtn.disabled = true;
+  if (confirmBtn) {
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = "Add"; // editSegment() changed it to "Update"
+  }
 }
 
 /**
@@ -410,11 +413,15 @@ function confirmSegment() {
   if (!typeSelect || !durationInput) return;
 
   const type = typeSelect.value;
-  const duration = parseInt(durationInput.value);
+  let duration = parseInt(durationInput.value, 10);
 
   if (!type || !duration || duration < 1) {
     return;
   }
+
+  // Number inputs accept typed values above their max; keep the segment within it
+  const maxDuration = parseInt(durationInput.max, 10) || 3600;
+  duration = Math.min(duration, maxDuration);
 
   // Create segment with required fields including soundCue
   const typeDefaults = SEGMENT_TYPE_DEFAULTS[type];
@@ -525,37 +532,24 @@ function renderSegmentsList() {
           return; // No movement
         }
 
-        // Validate array bounds
-        if (evt.oldIndex < 0 || evt.oldIndex >= builderState.segments.length) {
-          console.error("[PlanBuilder] Invalid oldIndex:", evt.oldIndex);
-          return;
-        }
-
-        if (evt.newIndex < 0 || evt.newIndex > builderState.segments.length) {
-          console.error("[PlanBuilder] Invalid newIndex:", evt.newIndex);
-          return;
-        }
-
-        // Reorder segments array to match new DOM order
-        const movedSegment = builderState.segments.splice(evt.oldIndex, 1)[0];
-
-        // Validate segment was successfully extracted
-        if (!movedSegment) {
-          console.error("[PlanBuilder] Failed to extract segment at index:", evt.oldIndex);
-          // Re-render to fix DOM/state mismatch
-          renderSegmentsList();
-          return;
-        }
-
-        builderState.segments.splice(evt.newIndex, 0, movedSegment);
-
-        // Update data-index attributes without re-rendering
+        // Rebuild the segments array from the new DOM order. Sortable's
+        // oldIndex/newIndex count every child of the list, including the hidden
+        // "No segments yet" element, so they are off by one for the cards.
+        // Each card's data-index still holds its position before the drag.
         const cards = listEl.querySelectorAll(".segment-card");
-        if (cards.length !== builderState.segments.length) {
+        const previousOrder = [...cards].map(card => Number(card.dataset.index));
+        const isPermutation = previousOrder.length === builderState.segments.length &&
+          [...previousOrder].sort((a, b) => a - b).every((value, i) => value === i);
+
+        if (!isPermutation) {
           console.warn("[PlanBuilder] DOM/state mismatch, re-rendering");
           renderSegmentsList();
           return;
         }
+
+        const oldSegments = builderState.segments;
+        builderState.segments = previousOrder.map(index => oldSegments[index]);
+        const movedSegment = oldSegments[previousOrder.find((oldIdx, newIdx) => oldIdx !== newIdx)] || {};
 
         cards.forEach((card, index) => {
           card.dataset.index = index;
@@ -628,12 +622,14 @@ function createSegmentCard(segment, index) {
   const editBtn = card.querySelector(".segment-edit-btn");
   const deleteBtn = card.querySelector(".segment-delete-btn");
 
+  // Read the index at click time: dragging updates data-index, so an index
+  // captured here would edit/delete the wrong segment after a reorder
   if (editBtn) {
-    editBtn.addEventListener("click", () => editSegment(index));
+    editBtn.addEventListener("click", () => editSegment(Number(card.dataset.index)));
   }
 
   if (deleteBtn) {
-    deleteBtn.addEventListener("click", () => deleteSegment(index));
+    deleteBtn.addEventListener("click", () => deleteSegment(Number(card.dataset.index)));
   }
 
   return card;

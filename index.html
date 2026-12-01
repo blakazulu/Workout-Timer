@@ -14,14 +14,25 @@
 <div class="container">
   <%- include('src/partials/features/header.html') %>
 
-  <div class="app-content">
+  <main class="app-content">
     <%- include('src/partials/features/timer-display.html') %>
-    <%- include('src/partials/features/music-controls.html') %>
-    <%- include('src/partials/features/music-selection.html') %>
     <%- include('src/partials/features/settings-panel.html') %>
-  </div>
+  </main>
 
   <%- include('src/partials/features/footer-controls.html') %>
+</div>
+
+<!-- Music Sheet: now playing + ways to pick music -->
+<div aria-label="Music" class="sheet music-sheet" id="musicSheet" popover>
+  <div aria-hidden="true" class="sheet-grab"></div>
+  <div class="sheet-head">
+    <h2>Music</h2>
+    <button class="sheet-done" popovertarget="musicSheet" popovertargetaction="hide" type="button">Done</button>
+  </div>
+  <div class="sheet-body">
+    <%- include('src/partials/features/music-controls.html') %>
+    <%- include('src/partials/features/music-selection.html') %>
+  </div>
 </div>
 
 <!-- Popovers -->

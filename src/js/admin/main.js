@@ -154,7 +154,7 @@ function setupLoginForm() {
       }
     } catch (error) {
       console.error("[Admin] Authentication error:", error);
-      showError("An error occurred. Please try again.");
+      showError(error?.message || "An error occurred. Please try again.");
       announceToScreenReader("Login error occurred. Please try again.");
 
       // Re-enable form

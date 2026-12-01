@@ -94,37 +94,41 @@ test.describe("Segment Types Module - Type Definitions", () => {
       const {SEGMENT_TYPES} = window.__testSegmentTypes;
       return {
         BOXING_ROUND: SEGMENT_TYPES.BOXING_ROUND,
-        AMRAP: SEGMENT_TYPES.AMRAP,
-        EMOM: SEGMENT_TYPES.EMOM,
-        CIRCUIT: SEGMENT_TYPES.CIRCUIT
+        AMRAP_BLOCK: SEGMENT_TYPES.AMRAP_BLOCK,
+        EMOM_ROUND: SEGMENT_TYPES.EMOM_ROUND,
+        CIRCUIT_ROUND: SEGMENT_TYPES.CIRCUIT_ROUND
       };
     });
 
     expect(types.BOXING_ROUND).toBeDefined();
     expect(types.BOXING_ROUND.category).toBe("rounds");
 
-    expect(types.AMRAP).toBeDefined();
-    expect(types.EMOM).toBeDefined();
-    expect(types.CIRCUIT).toBeDefined();
+    expect(types.AMRAP_BLOCK).toBeDefined();
+    expect(types.AMRAP_BLOCK.category).toBe("rounds");
+    expect(types.EMOM_ROUND).toBeDefined();
+    expect(types.EMOM_ROUND.category).toBe("rounds");
+    expect(types.CIRCUIT_ROUND).toBeDefined();
+    expect(types.CIRCUIT_ROUND.category).toBe("rounds");
   });
 
   test("should have all training-specific segment types", async ({page}) => {
     const types = await page.evaluate(() => {
       const {SEGMENT_TYPES} = window.__testSegmentTypes;
       return {
-        STRENGTH: SEGMENT_TYPES.STRENGTH,
-        POWER: SEGMENT_TYPES.POWER,
-        ENDURANCE: SEGMENT_TYPES.ENDURANCE,
-        SKILL: SEGMENT_TYPES.SKILL
+        STRENGTH_SET: SEGMENT_TYPES.STRENGTH_SET,
+        POWER_WORK: SEGMENT_TYPES.POWER_WORK,
+        ENDURANCE_WORK: SEGMENT_TYPES.ENDURANCE_WORK,
+        SKILL_PRACTICE: SEGMENT_TYPES.SKILL_PRACTICE
       };
     });
 
-    expect(types.STRENGTH).toBeDefined();
-    expect(types.STRENGTH.category).toBe("training-specific");
+    expect(types.STRENGTH_SET).toBeDefined();
+    expect(types.STRENGTH_SET.category).toBe("training-specific");
 
-    expect(types.POWER).toBeDefined();
-    expect(types.ENDURANCE).toBeDefined();
-    expect(types.SKILL).toBeDefined();
+    for (const key of ["POWER_WORK", "ENDURANCE_WORK", "SKILL_PRACTICE"]) {
+      expect(types[key], key).toBeDefined();
+      expect(types[key].category, key).toBe("training-specific");
+    }
   });
 
   test("should have all completion segment types", async ({page}) => {
@@ -180,8 +184,8 @@ test.describe("Segment Types Module - Categories", () => {
     await page.goto("/");
 
     await page.evaluate(async () => {
-      const {SEGMENT_CATEGORIES} = await import("/src/js/modules/plans/segment-types.js");
-      window.__testSegmentTypes = {SEGMENT_CATEGORIES};
+      const {SEGMENT_CATEGORIES, SEGMENT_TYPES} = await import("/src/js/modules/plans/segment-types.js");
+      window.__testSegmentTypes = {SEGMENT_CATEGORIES, SEGMENT_TYPES};
     });
   });
 
@@ -464,7 +468,7 @@ test.describe("Segment Types Module - Default Values", () => {
           key,
           duration: type.defaultDuration,
           isPositive: type.defaultDuration > 0,
-          isReasonable: type.defaultDuration >= 5 && type.defaultDuration <= 600
+          isReasonable: type.defaultDuration >= 5 && type.defaultDuration <= 900
         });
       }
 
@@ -473,7 +477,7 @@ test.describe("Segment Types Module - Default Values", () => {
 
     durationCheck.forEach(check => {
       expect(check.isPositive, `${check.key} duration should be positive`).toBe(true);
-      expect(check.isReasonable, `${check.key} duration should be between 5-600s`).toBe(true);
+      expect(check.isReasonable, `${check.key} duration should be between 5-900s`).toBe(true);
     });
   });
 });

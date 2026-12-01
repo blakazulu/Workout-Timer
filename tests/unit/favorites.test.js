@@ -307,4 +307,88 @@ test.describe("Favorites Module - Unit Tests", () => {
     expect(results.emptyCheck).toBe(false);
     expect(results.nonExistentCheck).toBe(false);
   });
+  test("should ignore corrupt favorites data instead of throwing", async ({page}) => {
+    const results = await page.evaluate(() => {
+      const out = {};
+
+      // Not an array at all
+      localStorage.setItem("workout-timer-favorites", JSON.stringify({videoId: "x"}));
+      out.objectGet = window.__testFavorites.getFavorites();
+      out.objectIsFav = window.__testFavorites.isFavorite("x");
+      out.objectAdd = window.__testFavorites.addToFavorites({
+        videoId: "video-ok", title: "OK", channel: "C", duration: 1, url: "u"
+      });
+
+      // Array with null / malformed entries mixed in
+      localStorage.setItem("workout-timer-favorites", JSON.stringify([null, 5, "str", {title: "no id"}, {videoId: "good-1"}]));
+      out.mixedGet = window.__testFavorites.getFavorites().map(f => f.videoId);
+      out.mixedIsFav = window.__testFavorites.isFavorite("good-1");
+      out.mixedRemove = window.__testFavorites.removeFromFavorites("good-1");
+
+      // Invalid JSON
+      localStorage.setItem("workout-timer-favorites", "{not json");
+      out.invalidGet = window.__testFavorites.getFavorites();
+      return out;
+    });
+
+    expect(results.objectGet).toEqual([]);
+    expect(results.objectIsFav).toBe(false);
+    expect(results.objectAdd).toBe(true);
+    expect(results.mixedGet).toEqual(["good-1"]);
+    expect(results.mixedIsFav).toBe(true);
+    expect(results.mixedRemove).toBe(true);
+    expect(results.invalidGet).toEqual([]);
+  });
+
+  test("should report a readable error when storage is full", async ({page}) => {
+    const result = await page.evaluate(() => {
+      const originalSetItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = function () {
+        throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
+      };
+      try {
+        window.__testFavorites.addToFavorites({
+          videoId: "quota-video", title: "Q", channel: "C", duration: 1, url: "u"
+        });
+        return {threw: false};
+      } catch (error) {
+        return {threw: true, message: error.message};
+      } finally {
+        Storage.prototype.setItem = originalSetItem;
+      }
+    });
+
+    expect(result.threw).toBe(true);
+    expect(result.message).toContain("Storage is full");
+  });
+
+  test("initFavoritesUI called twice still toggles the favorite once per click", async ({page}) => {
+    const result = await page.evaluate(async () => {
+      const {initFavoritesUI} = await import("/src/js/modules/favorites-ui/index.js");
+      const fakeYouTube = {
+        isReady: true,
+        videoId: "dQw4w9WgXcQ",
+        currentVideoId: "dQw4w9WgXcQ",
+        videoTitle: "Song",
+        videoChannel: "Channel",
+        originalUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        getDuration: () => 120
+      };
+      const notifications = [];
+      const notify = (msg) => notifications.push(msg);
+
+      // Simulates two concurrent lazy loads both running the init
+      initFavoritesUI(fakeYouTube, () => fakeYouTube, notify);
+      initFavoritesUI(fakeYouTube, () => fakeYouTube, notify);
+
+      document.querySelector("#musicFavoriteBtn").click();
+      return {
+        favorited: window.__testFavorites.isFavorite("dQw4w9WgXcQ"),
+        notifications
+      };
+    });
+
+    expect(result.favorited).toBe(true);
+    expect(result.notifications).toEqual(["Added to favorites: Song"]);
+  });
 });

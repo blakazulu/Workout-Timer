@@ -15,11 +15,50 @@ const MAX_FAVORITES = 100; // Limit to prevent localStorage overflow
 export function getFavorites() {
   try {
     const stored = localStorage.getItem(FAVORITES_KEY);
-    return stored ? JSON.parse(stored) : [];
+    if (!stored) return [];
+
+    const parsed = JSON.parse(stored);
+
+    // Corrupt or hand-edited data (an object, a string, null entries...) would make
+    // every .some()/.filter() caller throw, breaking the favorite button entirely
+    if (!Array.isArray(parsed)) {
+      console.warn("Favorites data is not an array, ignoring it");
+      return [];
+    }
+
+    return parsed.filter(fav => fav && typeof fav === "object" && typeof fav.videoId === "string" && fav.videoId);
   } catch (error) {
     console.error("Failed to load favorites:", error);
     return [];
   }
+}
+
+/**
+ * Persist favorites, turning a storage-full error into a readable message
+ * @param {Array} favorites
+ */
+function saveFavorites(favorites) {
+  try {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+  } catch (error) {
+    if (isQuotaExceededError(error)) {
+      throw new Error("Storage is full. Remove some favorites or clear site data and try again.");
+    }
+    throw error;
+  }
+}
+
+/**
+ * @param {*} error
+ * @returns {boolean} True if the error is a localStorage quota error
+ */
+function isQuotaExceededError(error) {
+  return !!error && (
+    error.name === "QuotaExceededError" ||
+    error.name === "NS_ERROR_DOM_QUOTA_REACHED" ||
+    error.code === 22 ||
+    error.code === 1014
+  );
 }
 
 /**
@@ -83,7 +122,7 @@ export function addToFavorites(songData) {
     favorites.unshift(favoriteEntry);
 
     // Save back to localStorage
-    localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+    saveFavorites(favorites);
 
     console.log(`✅ Song added to favorites: ${songData.title} (Total favorites: ${favorites.length})`);
 
@@ -116,7 +155,7 @@ export function removeFromFavorites(videoId) {
       return false;
     }
 
-    localStorage.setItem(FAVORITES_KEY, JSON.stringify(filtered));
+    saveFavorites(filtered);
     console.log(`Song removed from favorites: ${videoId}`);
 
     // Emit analytics event

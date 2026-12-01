@@ -2,6 +2,8 @@
  * Search Dropdown Utils - Utility and helper functions
  */
 
+import {escapeHtml as escapeHtmlSafe} from "../../utils/dom.js";
+
 /**
  * Format duration in seconds to readable time (MM:SS or HH:MM:SS)
  * @param {number} seconds - Duration in seconds
@@ -26,8 +28,5 @@ export function formatDuration(seconds) {
  * @returns {string} Escaped text
  */
 export function escapeHtml(text) {
-  if (!text) return "";
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
+  return escapeHtmlSafe(text);
 }

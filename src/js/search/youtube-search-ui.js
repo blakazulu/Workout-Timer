@@ -48,8 +48,14 @@ export function setupYouTubeSearch(loadYouTubeModule, showNotification) {
     }
   });
 
+  // Incremented for every new search (and whenever the input stops being searchable)
+  // so a slow response for an older query can never overwrite a newer one
+  let searchSeq = 0;
+
   // Debounced search function
   const performSearch = debounce(async (query) => {
+    const seq = ++searchSeq;
+
     if (!query || query.trim().length < 2) {
       searchDropdown.hide();
       return;
@@ -69,6 +75,9 @@ export function setupYouTubeSearch(loadYouTubeModule, showNotification) {
       // Fetch actual video results with thumbnails
       const results = await searchYouTubeVideosDetailed(query, 6);
 
+      // Ignore stale responses (user kept typing, cleared the input, or pasted a URL)
+      if (seq !== searchSeq) return;
+
       if (results && results.length > 0) {
         searchDropdown.show(results);
 
@@ -82,13 +91,17 @@ export function setupYouTubeSearch(loadYouTubeModule, showNotification) {
       }
     } catch (error) {
       console.error("Search error:", error);
-      searchDropdown.hide();
+      if (seq === searchSeq) {
+        searchDropdown.hide();
+      }
     }
   }, 300);
 
   // Listen to input changes
   youtubeUrl.addEventListener("input", (e) => {
     const query = e.target.value;
+    // Invalidate any in-flight request right away, not only after the debounce delay
+    searchSeq++;
     performSearch(query);
   });
 

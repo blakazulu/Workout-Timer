@@ -12,16 +12,50 @@ const DEFAULT_SETTINGS = {
 };
 
 /**
+ * Allowed range for each simple timer setting (matches the min/max of the inputs)
+ */
+export const SETTINGS_LIMITS = {
+  duration: {min: 5, max: 3600},
+  alertTime: {min: 1, max: 60},
+  repetitions: {min: 1, max: 99},
+  restTime: {min: 0, max: 300}
+};
+
+/**
+ * Turn raw settings (input strings, NaN, null, out-of-range numbers) into valid integers.
+ * Missing or unparseable values fall back to the defaults, numbers are clamped to SETTINGS_LIMITS.
+ * @param {Object} settings - Raw settings
+ * @returns {{duration: number, alertTime: number, repetitions: number, restTime: number}}
+ */
+export function sanitizeSettings(settings) {
+  const source = settings && typeof settings === "object" ? settings : {};
+  const result = {};
+
+  Object.entries(SETTINGS_LIMITS).forEach(([key, {min, max}]) => {
+    const value = parseInt(source[key], 10);
+    result[key] = Number.isFinite(value)
+      ? Math.min(max, Math.max(min, value))
+      : DEFAULT_SETTINGS[key];
+  });
+
+  return result;
+}
+
+/**
  * Load settings from localStorage
  * @returns {Object} Settings object with defaults
  */
 export function loadSettings() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    return stored ? {...DEFAULT_SETTINGS, ...JSON.parse(stored)} : DEFAULT_SETTINGS;
+    if (!stored) return {...DEFAULT_SETTINGS};
+
+    const parsed = JSON.parse(stored);
+    const merged = {...DEFAULT_SETTINGS, ...(parsed && typeof parsed === "object" ? parsed : {})};
+    return {...merged, ...sanitizeSettings(merged)};
   } catch (error) {
     console.error("Failed to load settings:", error);
-    return DEFAULT_SETTINGS;
+    return {...DEFAULT_SETTINGS};
   }
 }
 
@@ -31,7 +65,7 @@ export function loadSettings() {
  */
 export function saveSettings(settings) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({...settings, ...sanitizeSettings(settings)}));
   } catch (error) {
     console.error("Failed to save settings:", error);
   }

@@ -8,6 +8,7 @@ import {getTimer, initTimer} from "./modules/timer.js";
 import {initAudio} from "./modules/audio.js";
 import {loadSettings} from "./modules/storage.js";
 import {getRandomSong} from "./data/music-library.js";
+import {createEmbeddingErrorHandler} from "./modules/youtube/embed-fallback.js";
 import {getVersionInfo, startVersionChecking} from "./utils/version-check.js";
 // Import PWA service worker registration
 import {registerSW} from "virtual:pwa-register";
@@ -36,9 +37,14 @@ import {initPlanSelector, updateActivePlanDisplay} from "./ui/plan-selector.js";
 import {initPlanBuilder} from "./ui/plan-builder.js";
 import {initSettingsPanel} from "./ui/settings-panel.js";
 import {getPlanById, loadActivePlan, setActivePlan} from "./modules/plans/index.js";
+// Pulse UI: +/- steppers and the header music pill
+import {initSteppers} from "./ui/steppers.js";
+import {initMusicPill} from "./ui/music-pill.js";
 
 // Lazy loaded modules
 let youtubeModule = null;
+// In-flight lazy load, shared by concurrent callers so the module is initialised once
+let youtubeModulePromise = null;
 
 // Search dropdown instance
 let searchDropdown = null;
@@ -64,66 +70,53 @@ const updateSW = registerSW({
  * @returns {Promise<Object>}
  */
 async function loadYouTubeModule() {
-  if (!youtubeModule) {
-    console.log("Lazy loading YouTube module...");
-    const module = await import("./modules/youtube/index.js");
-    youtubeModule = module.initYouTube("#youtube-player-iframe");
+  if (youtubeModule) return youtubeModule;
 
-    // Set up embedding error handler (for Error 150 - embedding disabled)
-    youtubeModule.onEmbeddingError = handleEmbeddingError;
+  // Two quick clicks before the dynamic import resolves must not both run the
+  // init below (that registered the favorite button handler twice)
+  if (!youtubeModulePromise) {
+    youtubeModulePromise = (async () => {
+      console.log("Lazy loading YouTube module...");
+      const module = await import("./modules/youtube/index.js");
+      const instance = module.initYouTube("#youtube-player-iframe");
 
-    // Initialize favorites UI after YouTube module is loaded
-    initFavoritesUI(youtubeModule, loadYouTubeModule, showNotification);
+      // Set up embedding error handler (for Error 150 - embedding disabled)
+      instance.onEmbeddingError = handleEmbeddingError;
 
-    // Update window reference for compatibility with event handlers
-    window.youtubeModule = youtubeModule;
+      // Initialize favorites UI after YouTube module is loaded
+      initFavoritesUI(instance, loadYouTubeModule, showNotification);
+
+      // Update window reference for compatibility with event handlers
+      window.youtubeModule = instance;
+      youtubeModule = instance;
+      return instance;
+    })().catch((error) => {
+      // Allow a retry (e.g. the chunk failed to download while offline)
+      youtubeModulePromise = null;
+      throw error;
+    });
   }
-  return youtubeModule;
+
+  return youtubeModulePromise;
 }
 
 /**
- * Handle YouTube embedding errors (Error 150) by loading a random alternative song
- * @param {string} errorMessage - The error message from YouTube
+ * Handle YouTube embedding errors (Error 101/150) by loading a random alternative song.
+ * Capped retries, never re-picks a failed song, and never overrides a song the
+ * user picked while the fallback was pending (see embed-fallback.js).
  */
-async function handleEmbeddingError(errorMessage) {
-  console.log("🎵 Handling embedding error, loading random alternative song...");
-
-  // Show notification to user
-  showNotification(`${errorMessage}. Loading alternative song...`, false);
-
-  // Get a random song from the library
-  const randomSong = getRandomSong();
-
-  if (!randomSong) {
-    showNotification("No alternative songs available", true);
-    return;
+const handleEmbeddingError = createEmbeddingErrorHandler({
+  getPlayer: () => youtubeModule,
+  pickAlternative: (excludeVideoIds) => getRandomSong(excludeVideoIds),
+  showNotification,
+  onLoaded: (player) => {
+    // Connect YouTube player to timer
+    const timer = getTimer();
+    if (timer) {
+      timer.setYouTubePlayer(player);
+    }
   }
-
-  console.log("🎲 Selected random song:", randomSong.title);
-
-  // Wait a moment before loading the new song (better UX)
-  setTimeout(async () => {
-    // Update the URL input field
-    const youtubeUrl = $("#youtubeUrl");
-    if (youtubeUrl) {
-      youtubeUrl.value = randomSong.url;
-    }
-
-    // Load the alternative song
-    try {
-      await youtubeModule.loadVideo(randomSong.url);
-
-      // Connect YouTube player to timer
-      const timer = getTimer();
-      timer.setYouTubePlayer(youtubeModule);
-
-      showNotification(`Now playing: ${randomSong.title}`, false);
-    } catch (error) {
-      console.error("Failed to load alternative song:", error);
-      showNotification("Failed to load alternative song", true);
-    }
-  }, 1500);
-}
+});
 
 /**
  * Load and apply active workout plan to timer
@@ -147,8 +140,9 @@ function loadAndApplyActivePlan() {
       setActivePlan("quick-start");
       const timer = getTimer();
       if (timer && quickStart.segments) {
-        const repetitions = parseInt($("#repetitions")?.value || 1);
-        timer.loadPlanSegments(quickStart.segments, repetitions, false); // Quick Start uses full repetition
+        // Quick Start segments already contain every round, so they are not repeated again
+        const repetitions = 1;
+        timer.loadPlanSegments(quickStart.segments, repetitions, false);
         console.log(`[App] Loaded ${quickStart.segments.length} segments into timer (Quick Start, ${repetitions}x)`);
       }
       updateActivePlanDisplay();
@@ -172,7 +166,7 @@ function loadAndApplyActivePlan() {
       repetitions = parseInt($("#repetitionsCustom")?.value || 1);
       smartRepetition = $("#smartRepetitionCustom")?.checked ?? true;
     } else if (activePlan.mode === "simple" || activePlanId === "quick-start") {
-      repetitions = parseInt($("#repetitions")?.value || 1);
+      repetitions = 1; // Quick Start segments already contain every round
       smartRepetition = false; // Quick Start always uses full repetition
     }
 
@@ -253,6 +247,10 @@ function init() {
   initPlanBuilder();
   initSettingsPanel();
 
+  // Pulse UI controls
+  initSteppers();
+  initMusicPill();
+
   // Load and apply active workout plan
   loadAndApplyActivePlan();
 
@@ -272,7 +270,7 @@ function init() {
           repetitions = parseInt($("#repetitionsCustom")?.value || 1);
           smartRepetition = $("#smartRepetitionCustom")?.checked ?? true;
         } else if (data.plan.mode === "simple" || data.plan.id === "quick-start") {
-          repetitions = parseInt($("#repetitions")?.value || 1);
+          repetitions = 1; // Quick Start segments already contain every round
           smartRepetition = false; // Quick Start always uses full repetition
         }
 

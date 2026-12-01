@@ -6,12 +6,14 @@
 class WakeLockManager {
   constructor() {
     this.wakeLock = null;
+    // True between request() and release(); a request that resolves after release() is dropped
+    this.wanted = false;
     this.isSupported = "wakeLock" in navigator;
 
-    // Re-acquire wake lock when page becomes visible again
+    // The browser drops the lock when the page is hidden; take it again on return if still wanted
     if (this.isSupported) {
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && this.wakeLock !== null) {
+        if (document.visibilityState === "visible" && this.wanted) {
           this.request();
         }
       });
@@ -44,8 +46,21 @@ class WakeLockManager {
       return false;
     }
 
+    this.wanted = true;
     try {
-      this.wakeLock = await navigator.wakeLock.request("screen");
+      const sentinel = await navigator.wakeLock.request("screen");
+
+      // Released (e.g. paused) while the request was pending: give the lock straight back
+      if (!this.wanted) {
+        await sentinel.release().catch(() => {});
+        return false;
+      }
+
+      // Replace any older lock so only one is ever held
+      if (this.wakeLock && this.wakeLock !== sentinel && !this.wakeLock.released) {
+        this.wakeLock.release().catch(() => {});
+      }
+      this.wakeLock = sentinel;
 
       // Wake lock was released (e.g., due to tab switching)
       this.wakeLock.addEventListener("release", () => {
@@ -66,6 +81,7 @@ class WakeLockManager {
    * @returns {Promise<void>}
    */
   async release() {
+    this.wanted = false;
     if (this.wakeLock !== null) {
       try {
         await this.wakeLock.release();

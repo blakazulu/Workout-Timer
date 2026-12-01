@@ -2,8 +2,8 @@
 
 .music-selection-header {
   align-items: flex-start;
-  background: linear-gradient(135deg, rgba(0, 255, 200, 0.08), rgba(100, 100, 255, 0.08));
-  border-bottom: 1px solid rgba(0, 255, 200, 0.2);
+  background: linear-gradient(135deg, rgba(46, 230, 184, 0.08), rgba(124, 140, 255, 0.08));
+  border-bottom: 1px solid rgba(46, 230, 184, 0.2);
   display: flex;
   gap: 12px;
   justify-content: space-between;
@@ -11,13 +11,13 @@
 }
 
 .music-selection-title {
-  color: #00ffc8;
+  color: #2ee6b8;
   font-family: var(--font-family-display);
   font-size: 22px;
   font-weight: 700;
   letter-spacing: 2px;
   margin: 0 0 4px 0;
-  text-shadow: 0 0 12px rgba(0, 255, 200, 0.6);
+  text-shadow: 0 0 12px rgba(46, 230, 184, 0.6);
 }
 
 .music-selection-subtitle {
@@ -33,7 +33,7 @@
   background: transparent;
   border: none;
   border-radius: 6px;
-  color: #00ffc8;
+  color: #2ee6b8;
   cursor: pointer;
   display: flex;
   flex-shrink: 0;
@@ -44,8 +44,8 @@
 }
 
 .music-selection-back:hover {
-  background: rgba(0, 255, 200, 0.2);
-  box-shadow: 0 0 15px rgba(0, 255, 200, 0.4);
+  background: rgba(46, 230, 184, 0.2);
+  box-shadow: 0 0 15px rgba(46, 230, 184, 0.4);
   transform: translateX(-3px) scale(1.1);
 }
 
@@ -54,7 +54,7 @@
   background: transparent;
   border: none;
   border-radius: 6px;
-  color: #00ffc8;
+  color: #2ee6b8;
   cursor: pointer;
   display: flex;
   flex-shrink: 0;
@@ -65,8 +65,8 @@
 }
 
 .music-selection-close:hover {
-  background: rgba(0, 255, 200, 0.2);
-  box-shadow: 0 0 15px rgba(0, 255, 200, 0.4);
+  background: rgba(46, 230, 184, 0.2);
+  box-shadow: 0 0 15px rgba(46, 230, 184, 0.4);
   transform: rotate(90deg) scale(1.1);
 }
 

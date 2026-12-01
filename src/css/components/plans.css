@@ -11,35 +11,35 @@
   /* Segment Type Colors */
   --plan-bg-elevated: rgba(255, 255, 255, 0.05);
   --plan-bg-hover: rgba(255, 255, 255, 0.08);
-  --plan-bg-primary: rgba(10, 10, 10, 0.98);
+  --plan-bg-primary: rgba(20, 24, 33, 0.98);
   --plan-bg-secondary: rgba(0, 0, 0, 0.3);
-  --plan-border-active: rgba(0, 255, 200, 0.6);
-  --plan-border-primary: rgba(100, 100, 255, 0.3);
+  --plan-border-active: rgba(46, 230, 184, 0.6);
+  --plan-border-primary: rgba(124, 140, 255, 0.3);
   --plan-border-secondary: rgba(255, 255, 255, 0.1);
   --plan-color-cooldown: #64c8ff;
   --plan-color-cooldown-glow: rgba(100, 200, 255, 0.5);
-  --plan-color-prepare: #6464ff;
+  --plan-color-prepare: #7c8cff;
 
   /* Primary Palette */
-  --plan-color-prepare-glow: rgba(100, 100, 255, 0.5);
-  --plan-color-rest: #00ffc8;
-  --plan-color-rest-glow: rgba(0, 255, 200, 0.5);
+  --plan-color-prepare-glow: rgba(124, 140, 255, 0.5);
+  --plan-color-rest: #2ee6b8;
+  --plan-color-rest-glow: rgba(46, 230, 184, 0.5);
   --plan-color-warmup: #ff9600;
   --plan-color-warmup-glow: rgba(255, 150, 0, 0.5);
 
   /* Background & Surface Colors */
-  --plan-color-work: #ff0096;
-  --plan-color-work-glow: rgba(255, 0, 150, 0.5);
-  --plan-primary-cyan: #00ffc8;
-  --plan-primary-green: #00ff88;
+  --plan-color-work: #ff5d73;
+  --plan-color-work-glow: rgba(255, 93, 115, 0.5);
+  --plan-primary-cyan: #2ee6b8;
+  --plan-primary-green: #2ee6b8;
 
   /* Border Colors */
   --plan-primary-orange: #ff9600;
-  --plan-primary-pink: #ff0096;
-  --plan-primary-purple: #6464ff;
+  --plan-primary-pink: #ff5d73;
+  --plan-primary-purple: #7c8cff;
 
   /* Text Colors */
-  --plan-text-accent: #00ffc8;
+  --plan-text-accent: #2ee6b8;
   --plan-text-muted: rgba(255, 255, 255, 0.5);
   --plan-text-primary: #ffffff;
   --plan-text-secondary: rgba(255, 255, 255, 0.7);
@@ -56,15 +56,15 @@
 .active-plan-display button {
   @apply w-full flex items-center justify-between p-4 rounded-xl relative overflow-hidden;
   @apply transition-all duration-300;
-  background: linear-gradient(135deg, rgba(100, 100, 255, 0.08) 0%, rgba(255, 0, 150, 0.08) 100%);
-  border: 2px solid rgba(100, 100, 255, 0.3);
+  background: linear-gradient(135deg, rgba(124, 140, 255, 0.08) 0%, rgba(255, 93, 115, 0.08) 100%);
+  border: 2px solid rgba(124, 140, 255, 0.3);
   cursor: pointer;
   min-height: 60px;
 }
 
 .active-plan-display button::before {
   animation: borderGlow 3s ease-in-out infinite;
-  background: linear-gradient(135deg, #6464ff, #ff0096, #00ffc8);
+  background: linear-gradient(135deg, #7c8cff, #ff5d73, #2ee6b8);
   background-size: 200% 200%;
   border-radius: 12px;
   content: '';
@@ -98,11 +98,11 @@
 }
 
 .active-plan-display button:hover {
-  background: linear-gradient(135deg, rgba(100, 100, 255, 0.15) 0%, rgba(255, 0, 150, 0.15) 100%);
-  border-color: rgba(100, 100, 255, 0.6);
-  box-shadow: 0 0 30px rgba(100, 100, 255, 0.4),
+  background: linear-gradient(135deg, rgba(124, 140, 255, 0.15) 0%, rgba(255, 93, 115, 0.15) 100%);
+  border-color: rgba(124, 140, 255, 0.6);
+  box-shadow: 0 0 30px rgba(124, 140, 255, 0.4),
   0 4px 16px rgba(0, 0, 0, 0.6),
-  inset 0 0 30px rgba(100, 100, 255, 0.1);
+  inset 0 0 30px rgba(124, 140, 255, 0.1);
   transform: translateY(-2px);
 }
 
@@ -117,12 +117,12 @@
 .active-plan-info .svg-icon {
   @apply w-6 h-6;
   animation: iconPulse 2s ease-in-out infinite;
-  filter: brightness(0) invert(1) drop-shadow(0 0 8px rgba(100, 100, 255, 0.6));
+  filter: brightness(0) invert(1) drop-shadow(0 0 8px rgba(124, 140, 255, 0.6));
   transition: all 0.3s ease;
 }
 
 .active-plan-display button:hover .svg-icon {
-  filter: brightness(0) invert(1) drop-shadow(0 0 12px rgba(100, 100, 255, 0.9));
+  filter: brightness(0) invert(1) drop-shadow(0 0 12px rgba(124, 140, 255, 0.9));
   transform: scale(1.1) rotate(5deg);
 }
 
@@ -140,10 +140,10 @@
 
 .active-plan-name {
   @apply text-base font-bold;
-  color: #00ffc8;
+  color: #2ee6b8;
   font-family: var(--font-family-base);
   font-weight: 700;
-  text-shadow: 0 0 10px rgba(0, 255, 200, 0.5);
+  text-shadow: 0 0 10px rgba(46, 230, 184, 0.5);
 }
 
 /* ========================================
@@ -163,7 +163,7 @@
 .delete-confirmation-modal {
   @apply hidden m-auto p-0 rounded-xl border-2;
   backdrop-filter: blur(20px);
-  background: rgba(10, 10, 10, 0.98);
+  background: rgba(20, 24, 33, 0.98);
   border-color: rgba(255, 100, 0, 0.5);
   box-shadow: 0 0 30px rgba(255, 100, 0, 0.3), 0 0 60px rgba(0, 0, 0, 0.5);
   max-width: 400px;
@@ -217,7 +217,7 @@
   @apply text-lg font-bold m-0;
   color: var(--plan-primary-cyan);
   font-family: var(--font-family-display);
-  text-shadow: 0 0 8px rgba(0, 255, 200, 0.4);
+  text-shadow: 0 0 8px rgba(46, 230, 184, 0.4);
 }
 
 .warning-text {
@@ -240,16 +240,16 @@
 }
 
 .delete-modal-actions .btn-cancel:hover {
-  background: rgba(0, 255, 200, 0.1);
-  border-color: rgba(0, 255, 200, 0.5);
-  box-shadow: 0 0 10px rgba(0, 255, 200, 0.3);
+  background: rgba(46, 230, 184, 0.1);
+  border-color: rgba(46, 230, 184, 0.5);
+  box-shadow: 0 0 10px rgba(46, 230, 184, 0.3);
   color: var(--plan-primary-cyan);
 }
 
 .delete-modal-actions .btn-delete {
   @apply flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-lg;
   @apply transition-all duration-300 cursor-pointer;
-  background: linear-gradient(135deg, rgba(255, 100, 0, 0.2), rgba(255, 0, 150, 0.2));
+  background: linear-gradient(135deg, rgba(255, 100, 0, 0.2), rgba(255, 93, 115, 0.2));
   border: 1px solid rgba(255, 100, 0, 0.5);
   color: #ff6400;
   font-weight: 600;
@@ -261,7 +261,7 @@
 }
 
 .delete-modal-actions .btn-delete:hover {
-  background: linear-gradient(135deg, rgba(255, 100, 0, 0.3), rgba(255, 0, 150, 0.3));
+  background: linear-gradient(135deg, rgba(255, 100, 0, 0.3), rgba(255, 93, 115, 0.3));
   border-color: rgba(255, 100, 0, 0.8);
   box-shadow: 0 0 15px rgba(255, 100, 0, 0.5);
   color: #ff8c00;
@@ -306,11 +306,11 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
   @apply rounded-xl border-2 border-solid text-white;
   @apply transition-all duration-300;
   backdrop-filter: blur(20px);
-  background: rgba(10, 10, 10, 0.98);
-  border-color: rgba(100, 100, 255, 0.5);
-  box-shadow: 0 0 60px rgba(100, 100, 255, 0.4),
+  background: rgba(20, 24, 33, 0.98);
+  border-color: rgba(124, 140, 255, 0.5);
+  box-shadow: 0 0 60px rgba(124, 140, 255, 0.4),
   0 12px 48px rgba(0, 0, 0, 0.9),
-  inset 0 0 100px rgba(100, 100, 255, 0.05);
+  inset 0 0 100px rgba(124, 140, 255, 0.05);
   width: min(550px, 92vw);
 }
 
@@ -321,8 +321,8 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .plan-selector-header {
   @apply flex items-center justify-between p-5 shrink-0;
-  background: linear-gradient(135deg, rgba(100, 100, 255, 0.1) 0%, rgba(255, 0, 150, 0.1) 100%);
-  border-bottom: 1px solid rgba(100, 100, 255, 0.2);
+  background: linear-gradient(135deg, rgba(124, 140, 255, 0.1) 0%, rgba(255, 93, 115, 0.1) 100%);
+  border-bottom: 1px solid rgba(124, 140, 255, 0.2);
   position: relative;
 }
 
@@ -346,7 +346,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 .plan-selector-header h3 {
   @apply text-xl font-bold m-0;
   animation: gradientFlow 5s ease infinite;
-  background: linear-gradient(135deg, #00ffc8 0%, #ff0096 50%, #6464ff 100%);
+  background: linear-gradient(135deg, #2ee6b8 0%, #ff5d73 50%, #7c8cff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   background-size: 200% 200%;
@@ -358,21 +358,21 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 .plan-selector-close {
   @apply w-10 h-10 flex items-center justify-center rounded-lg;
   @apply transition-all duration-300 cursor-pointer;
-  background: rgba(255, 0, 150, 0.1);
-  border: 1px solid rgba(255, 0, 150, 0.3);
-  color: #ff0096;
+  background: rgba(255, 93, 115, 0.1);
+  border: 1px solid rgba(255, 93, 115, 0.3);
+  color: #ff5d73;
 }
 
 .plan-selector-close:hover {
-  background: rgba(255, 0, 150, 0.2);
-  border-color: rgba(255, 0, 150, 0.6);
-  box-shadow: 0 0 20px rgba(255, 0, 150, 0.5);
+  background: rgba(255, 93, 115, 0.2);
+  border-color: rgba(255, 93, 115, 0.6);
+  box-shadow: 0 0 20px rgba(255, 93, 115, 0.5);
   transform: rotate(90deg) scale(1.1);
 }
 
 .plan-selector-close .svg-icon {
   @apply w-5 h-5;
-  filter: drop-shadow(0 0 6px rgba(255, 0, 150, 0.6));
+  filter: drop-shadow(0 0 6px rgba(255, 93, 115, 0.6));
 }
 
 /* ========================================
@@ -382,14 +382,14 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 .plan-mode-tabs {
   @apply flex gap-2 px-5 py-4 shrink-0;
   background: rgba(0, 0, 0, 0.3);
-  border-bottom: 1px solid rgba(100, 100, 255, 0.15);
+  border-bottom: 1px solid rgba(124, 140, 255, 0.15);
 }
 
 .plan-mode-tab {
   @apply flex-1 flex flex-col items-center gap-2 px-4 py-3 rounded-lg;
   @apply transition-all duration-300 cursor-pointer relative;
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(100, 100, 255, 0.2);
+  border: 1px solid rgba(124, 140, 255, 0.2);
   color: rgba(255, 255, 255, 0.6);
   font-family: var(--font-family-display);
   font-size: var(--font-size-sm);
@@ -412,18 +412,18 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .plan-mode-tab:hover:not(.active) {
   background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(100, 100, 255, 0.4);
+  border-color: rgba(124, 140, 255, 0.4);
   color: rgba(255, 255, 255, 0.9);
   transform: translateY(-2px);
 }
 
 .plan-mode-tab.active {
-  background: linear-gradient(135deg, rgba(0, 255, 200, 0.15), rgba(100, 100, 255, 0.15));
-  border-color: rgba(0, 255, 200, 0.6);
-  box-shadow: 0 0 20px rgba(0, 255, 200, 0.3),
-  inset 0 0 20px rgba(0, 255, 200, 0.1);
+  background: linear-gradient(135deg, rgba(46, 230, 184, 0.15), rgba(124, 140, 255, 0.15));
+  border-color: rgba(46, 230, 184, 0.6);
+  box-shadow: 0 0 20px rgba(46, 230, 184, 0.3),
+  inset 0 0 20px rgba(46, 230, 184, 0.1);
   color: var(--plan-primary-cyan);
-  text-shadow: 0 0 8px rgba(0, 255, 200, 0.5);
+  text-shadow: 0 0 8px rgba(46, 230, 184, 0.5);
 }
 
 .plan-mode-tab.active::before {
@@ -461,37 +461,37 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .plan-mode-tab[data-mode="simple"].active .plan-mode-icon {
   animation: iconBounce 2s ease-in-out infinite;
-  filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(104%) contrast(101%) drop-shadow(0 0 12px rgba(0, 255, 200, 0.8));
+  filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(104%) contrast(101%) drop-shadow(0 0 12px rgba(46, 230, 184, 0.8));
 }
 
 /* Built-in Plans mode - Purple (default and hover) */
 .plan-mode-tab[data-mode="preset"] .plan-mode-icon {
-  filter: brightness(0) saturate(100%) invert(42%) sepia(71%) saturate(1739%) hue-rotate(227deg) brightness(103%) contrast(101%) drop-shadow(0 0 6px rgba(100, 100, 255, 0.6));
+  filter: brightness(0) saturate(100%) invert(42%) sepia(71%) saturate(1739%) hue-rotate(227deg) brightness(103%) contrast(101%) drop-shadow(0 0 6px rgba(124, 140, 255, 0.6));
 }
 
 .plan-mode-tab[data-mode="preset"]:hover .plan-mode-icon {
-  filter: brightness(0) saturate(100%) invert(42%) sepia(71%) saturate(1739%) hue-rotate(227deg) brightness(103%) contrast(101%) drop-shadow(0 0 6px rgba(100, 100, 255, 0.6));
+  filter: brightness(0) saturate(100%) invert(42%) sepia(71%) saturate(1739%) hue-rotate(227deg) brightness(103%) contrast(101%) drop-shadow(0 0 6px rgba(124, 140, 255, 0.6));
   transform: scale(1.1);
 }
 
 .plan-mode-tab[data-mode="preset"].active .plan-mode-icon {
   animation: iconBounce 2s ease-in-out infinite;
-  filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(104%) contrast(101%) drop-shadow(0 0 12px rgba(0, 255, 200, 0.8));
+  filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(104%) contrast(101%) drop-shadow(0 0 12px rgba(46, 230, 184, 0.8));
 }
 
 /* My Plans mode - Pink (default and hover) */
 .plan-mode-tab[data-mode="custom"] .plan-mode-icon {
-  filter: brightness(0) saturate(100%) invert(13%) sepia(95%) saturate(7471%) hue-rotate(322deg) brightness(103%) contrast(108%) drop-shadow(0 0 6px rgba(255, 0, 150, 0.6));
+  filter: brightness(0) saturate(100%) invert(13%) sepia(95%) saturate(7471%) hue-rotate(322deg) brightness(103%) contrast(108%) drop-shadow(0 0 6px rgba(255, 93, 115, 0.6));
 }
 
 .plan-mode-tab[data-mode="custom"]:hover .plan-mode-icon {
-  filter: brightness(0) saturate(100%) invert(13%) sepia(95%) saturate(7471%) hue-rotate(322deg) brightness(103%) contrast(108%) drop-shadow(0 0 6px rgba(255, 0, 150, 0.6));
+  filter: brightness(0) saturate(100%) invert(13%) sepia(95%) saturate(7471%) hue-rotate(322deg) brightness(103%) contrast(108%) drop-shadow(0 0 6px rgba(255, 93, 115, 0.6));
   transform: scale(1.1);
 }
 
 .plan-mode-tab[data-mode="custom"].active .plan-mode-icon {
   animation: iconBounce 2s ease-in-out infinite;
-  filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(104%) contrast(101%) drop-shadow(0 0 12px rgba(0, 255, 200, 0.8));
+  filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(104%) contrast(101%) drop-shadow(0 0 12px rgba(46, 230, 184, 0.8));
 }
 
 /* ========================================
@@ -518,14 +518,14 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 .quick-start-card {
   @apply flex items-center gap-6 p-6 rounded-xl relative overflow-hidden;
   @apply transition-all duration-300 cursor-pointer;
-  background: linear-gradient(135deg, rgba(100, 100, 255, 0.12) 0%, rgba(255, 0, 150, 0.12) 100%);
-  border: 2px solid rgba(100, 100, 255, 0.4);
+  background: linear-gradient(135deg, rgba(124, 140, 255, 0.12) 0%, rgba(255, 93, 115, 0.12) 100%);
+  border: 2px solid rgba(124, 140, 255, 0.4);
   min-height: 180px;
 }
 
 .quick-start-card::before {
   animation: borderGlow 3s ease-in-out infinite;
-  background: linear-gradient(135deg, #6464ff, #ff0096, #00ffc8);
+  background: linear-gradient(135deg, #7c8cff, #ff5d73, #2ee6b8);
   background-size: 200% 200%;
   border-radius: 14px;
   content: '';
@@ -559,11 +559,11 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 }
 
 .quick-start-card:hover {
-  background: linear-gradient(135deg, rgba(100, 100, 255, 0.2) 0%, rgba(255, 0, 150, 0.2) 100%);
-  border-color: rgba(100, 100, 255, 0.7);
-  box-shadow: 0 0 40px rgba(100, 100, 255, 0.5),
+  background: linear-gradient(135deg, rgba(124, 140, 255, 0.2) 0%, rgba(255, 93, 115, 0.2) 100%);
+  border-color: rgba(124, 140, 255, 0.7);
+  box-shadow: 0 0 40px rgba(124, 140, 255, 0.5),
   0 8px 24px rgba(0, 0, 0, 0.6),
-  inset 0 0 40px rgba(100, 100, 255, 0.15);
+  inset 0 0 40px rgba(124, 140, 255, 0.15);
   transform: translateY(-4px) scale(1.02);
 }
 
@@ -572,10 +572,10 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 }
 
 .quick-start-card.active {
-  background: linear-gradient(135deg, rgba(0, 255, 200, 0.15) 0%, rgba(100, 100, 255, 0.15) 100%);
-  border-color: rgba(0, 255, 200, 0.8);
-  box-shadow: 0 0 40px rgba(0, 255, 200, 0.6),
-  inset 0 0 50px rgba(0, 255, 200, 0.15);
+  background: linear-gradient(135deg, rgba(46, 230, 184, 0.15) 0%, rgba(124, 140, 255, 0.15) 100%);
+  border-color: rgba(46, 230, 184, 0.8);
+  box-shadow: 0 0 40px rgba(46, 230, 184, 0.6),
+  inset 0 0 50px rgba(46, 230, 184, 0.15);
 }
 
 .quick-start-card.active::before {
@@ -585,13 +585,13 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 .quick-start-icon {
   @apply flex items-center justify-center shrink-0;
   @apply w-24 h-24 rounded-full relative;
-  background: linear-gradient(135deg, rgba(100, 100, 255, 0.2), rgba(255, 0, 150, 0.2));
-  border: 2px solid rgba(100, 100, 255, 0.5);
+  background: linear-gradient(135deg, rgba(124, 140, 255, 0.2), rgba(255, 93, 115, 0.2));
+  border: 2px solid rgba(124, 140, 255, 0.5);
 }
 
 .quick-start-icon::before {
   animation: pulse 2s ease-in-out infinite;
-  background: rgba(100, 100, 255, 0.3);
+  background: rgba(124, 140, 255, 0.3);
   border-radius: 50%;
   content: '';
   inset: -8px;
@@ -602,12 +602,12 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 .quick-start-icon .svg-icon {
   @apply w-12 h-12;
   animation: iconPulse 2s ease-in-out infinite;
-  filter: brightness(0) invert(1) drop-shadow(0 0 10px rgba(100, 100, 255, 0.8));
+  filter: brightness(0) invert(1) drop-shadow(0 0 10px rgba(124, 140, 255, 0.8));
   transition: all 0.3s ease;
 }
 
 .quick-start-card:hover .quick-start-icon .svg-icon {
-  filter: brightness(0) invert(1) drop-shadow(0 0 15px rgba(100, 100, 255, 1));
+  filter: brightness(0) invert(1) drop-shadow(0 0 15px rgba(124, 140, 255, 1));
   transform: scale(1.15) rotate(5deg);
 }
 
@@ -625,7 +625,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .quick-start-card:hover .quick-start-content h3 {
   color: var(--plan-primary-cyan);
-  text-shadow: 0 0 15px rgba(0, 255, 200, 0.6);
+  text-shadow: 0 0 15px rgba(46, 230, 184, 0.6);
 }
 
 .quick-start-content p {
@@ -642,7 +642,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 .feature-item {
   @apply flex items-center gap-2 px-3 py-2 rounded-lg;
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(100, 100, 255, 0.3);
+  border: 1px solid rgba(124, 140, 255, 0.3);
   color: rgba(255, 255, 255, 0.8);
   font-size: var(--font-size-xs);
   font-weight: 600;
@@ -651,20 +651,20 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 }
 
 .quick-start-card:hover .feature-item {
-  background: rgba(0, 255, 200, 0.08);
-  border-color: rgba(0, 255, 200, 0.4);
-  box-shadow: 0 0 10px rgba(0, 255, 200, 0.2);
+  background: rgba(46, 230, 184, 0.08);
+  border-color: rgba(46, 230, 184, 0.4);
+  box-shadow: 0 0 10px rgba(46, 230, 184, 0.2);
   color: var(--plan-primary-cyan);
 }
 
 .feature-item .svg-icon {
   @apply w-4 h-4;
-  filter: brightness(0) invert(1) drop-shadow(0 0 4px rgba(100, 100, 255, 0.6));
+  filter: brightness(0) invert(1) drop-shadow(0 0 4px rgba(124, 140, 255, 0.6));
   transition: all 0.3s ease;
 }
 
 .quick-start-card:hover .feature-item .svg-icon {
-  filter: brightness(0) invert(1) drop-shadow(0 0 6px rgba(0, 255, 200, 0.8));
+  filter: brightness(0) invert(1) drop-shadow(0 0 6px rgba(46, 230, 184, 0.8));
 }
 
 .quick-start-content .active-badge {
@@ -680,7 +680,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
   @apply flex flex-col gap-2 p-2 rounded-lg relative overflow-hidden;
   @apply transition-all duration-300 cursor-pointer;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
-  border: 2px solid rgba(100, 100, 255, 0.3);
+  border: 2px solid rgba(124, 140, 255, 0.3);
   min-height: 100px;
 }
 
@@ -719,10 +719,10 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .plan-card:hover {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.04) 100%);
-  border-color: rgba(0, 255, 200, 0.6);
-  box-shadow: 0 0 25px rgba(0, 255, 200, 0.3),
+  border-color: rgba(46, 230, 184, 0.6);
+  box-shadow: 0 0 25px rgba(46, 230, 184, 0.3),
   0 4px 12px rgba(0, 0, 0, 0.5),
-  inset 0 0 30px rgba(0, 255, 200, 0.05);
+  inset 0 0 30px rgba(46, 230, 184, 0.05);
   transform: translateY(-3px) scale(1.01);
 }
 
@@ -731,10 +731,10 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 }
 
 .plan-card.active {
-  background: linear-gradient(135deg, rgba(0, 255, 200, 0.1) 0%, rgba(100, 100, 255, 0.1) 100%);
-  border-color: rgba(0, 255, 200, 0.8);
-  box-shadow: 0 0 30px rgba(0, 255, 200, 0.5),
-  inset 0 0 40px rgba(0, 255, 200, 0.1);
+  background: linear-gradient(135deg, rgba(46, 230, 184, 0.1) 0%, rgba(124, 140, 255, 0.1) 100%);
+  border-color: rgba(46, 230, 184, 0.8);
+  box-shadow: 0 0 30px rgba(46, 230, 184, 0.5),
+  inset 0 0 40px rgba(46, 230, 184, 0.1);
 }
 
 .plan-card.active::before {
@@ -764,7 +764,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .plan-card:hover .plan-name {
   color: var(--plan-primary-cyan);
-  text-shadow: 0 0 10px rgba(0, 255, 200, 0.5);
+  text-shadow: 0 0 10px rgba(46, 230, 184, 0.5);
 }
 
 /* Plan Description - Smaller, Muted */
@@ -787,7 +787,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .plan-card:hover .plan-card-title {
   color: var(--plan-primary-cyan);
-  text-shadow: 0 0 10px rgba(0, 255, 200, 0.5);
+  text-shadow: 0 0 10px rgba(46, 230, 184, 0.5);
 }
 
 .plan-card-description {
@@ -811,31 +811,31 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 }
 
 .plan-badge-preset {
-  background: linear-gradient(135deg, rgba(255, 107, 53, 0.2), rgba(255, 0, 150, 0.2));
+  background: linear-gradient(135deg, rgba(255, 107, 53, 0.2), rgba(255, 93, 115, 0.2));
   border: 1px solid rgba(255, 107, 53, 0.5);
   color: #ff6b35;
   text-shadow: 0 0 5px rgba(255, 107, 53, 0.5);
 }
 
 .plan-badge-custom {
-  background: linear-gradient(135deg, rgba(100, 100, 255, 0.2), rgba(0, 255, 200, 0.2));
-  border: 1px solid rgba(100, 100, 255, 0.5);
-  color: #6464ff;
-  text-shadow: 0 0 5px rgba(100, 100, 255, 0.5);
+  background: linear-gradient(135deg, rgba(124, 140, 255, 0.2), rgba(46, 230, 184, 0.2));
+  border: 1px solid rgba(124, 140, 255, 0.5);
+  color: #7c8cff;
+  text-shadow: 0 0 5px rgba(124, 140, 255, 0.5);
 }
 
 .plan-badge-active {
   animation: badgePulse 2s ease-in-out infinite;
-  background: linear-gradient(135deg, rgba(0, 255, 136, 0.3), rgba(0, 255, 200, 0.3));
+  background: linear-gradient(135deg, rgba(0, 255, 136, 0.3), rgba(46, 230, 184, 0.3));
   border: 1px solid rgba(0, 255, 136, 0.6);
-  color: #00ff88;
+  color: #2ee6b8;
   text-shadow: 0 0 8px rgba(0, 255, 136, 0.6);
 }
 
 /* Plan Card Stats */
 .plan-card-stats {
   @apply flex items-center gap-4 pt-2;
-  border-top: 1px solid rgba(100, 100, 255, 0.2);
+  border-top: 1px solid rgba(124, 140, 255, 0.2);
 }
 
 .plan-stat {
@@ -844,12 +844,12 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .plan-stat .svg-icon {
   @apply w-4 h-4;
-  filter: drop-shadow(0 0 4px rgba(100, 100, 255, 0.4));
+  filter: drop-shadow(0 0 4px rgba(124, 140, 255, 0.4));
   transition: all 0.3s ease;
 }
 
 .plan-card:hover .plan-stat .svg-icon {
-  filter: drop-shadow(0 0 8px rgba(0, 255, 200, 0.6));
+  filter: drop-shadow(0 0 8px rgba(46, 230, 184, 0.6));
 }
 
 .plan-stat-label {
@@ -862,13 +862,13 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
   @apply text-sm font-bold;
   color: var(--plan-primary-cyan);
   font-family: var(--font-family-display);
-  text-shadow: 0 0 6px rgba(0, 255, 200, 0.4);
+  text-shadow: 0 0 6px rgba(46, 230, 184, 0.4);
 }
 
 /* Plan Card Footer - Single Line Layout */
 .plan-card-footer {
   @apply flex items-center justify-between gap-4 pt-3 mt-auto;
-  border-top: 1px solid rgba(100, 100, 255, 0.15);
+  border-top: 1px solid rgba(124, 140, 255, 0.15);
 }
 
 /* Plan Meta - Duration and Segments Info */
@@ -892,17 +892,17 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .plan-usage {
   @apply px-2 py-1 rounded-md;
-  background: rgba(0, 255, 200, 0.1);
-  border: 1px solid rgba(0, 255, 200, 0.3);
+  background: rgba(46, 230, 184, 0.1);
+  border: 1px solid rgba(46, 230, 184, 0.3);
   color: var(--plan-primary-cyan);
 }
 
 .active-badge {
   @apply px-2 py-1 rounded-md text-xs font-bold;
   animation: badgePulse 2s ease-in-out infinite;
-  background: linear-gradient(135deg, rgba(0, 255, 136, 0.2), rgba(0, 255, 200, 0.2));
+  background: linear-gradient(135deg, rgba(0, 255, 136, 0.2), rgba(46, 230, 184, 0.2));
   border: 1px solid rgba(0, 255, 136, 0.5);
-  color: #00ff88;
+  color: #2ee6b8;
   font-family: var(--font-family-display);
   letter-spacing: 0.5px;
   text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);
@@ -935,18 +935,18 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 /* Edit Button - Cyan */
 .plan-edit-btn:hover {
-  background: rgba(0, 255, 200, 0.15);
-  border-color: rgba(0, 255, 200, 0.5);
-  box-shadow: 0 0 10px rgba(0, 255, 200, 0.3);
+  background: rgba(46, 230, 184, 0.15);
+  border-color: rgba(46, 230, 184, 0.5);
+  box-shadow: 0 0 10px rgba(46, 230, 184, 0.3);
   color: var(--plan-primary-cyan);
   transform: translateY(-1px);
 }
 
 /* Delete Button - Pink */
 .plan-delete-btn:hover {
-  background: rgba(255, 0, 150, 0.15);
-  border-color: rgba(255, 0, 150, 0.5);
-  box-shadow: 0 0 10px rgba(255, 0, 150, 0.3);
+  background: rgba(255, 93, 115, 0.15);
+  border-color: rgba(255, 93, 115, 0.5);
+  box-shadow: 0 0 10px rgba(255, 93, 115, 0.3);
   color: var(--plan-primary-pink);
   transform: translateY(-1px);
 }
@@ -957,10 +957,10 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 }
 
 .plan-info-btn:hover {
-  background: rgba(100, 100, 255, 0.15);
-  border-color: rgba(100, 100, 255, 0.5);
-  box-shadow: 0 0 10px rgba(100, 100, 255, 0.3);
-  color: #6464ff;
+  background: rgba(124, 140, 255, 0.15);
+  border-color: rgba(124, 140, 255, 0.5);
+  box-shadow: 0 0 10px rgba(124, 140, 255, 0.3);
+  color: #7c8cff;
   transform: translateY(-1px);
 }
 
@@ -976,40 +976,40 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 }
 
 .plan-action-btn:hover {
-  background: rgba(0, 255, 200, 0.1);
-  border-color: rgba(0, 255, 200, 0.5);
-  box-shadow: 0 0 15px rgba(0, 255, 200, 0.3);
+  background: rgba(46, 230, 184, 0.1);
+  border-color: rgba(46, 230, 184, 0.5);
+  box-shadow: 0 0 15px rgba(46, 230, 184, 0.3);
   color: var(--plan-primary-cyan);
   transform: translateY(-2px);
 }
 
 .plan-action-btn.btn-primary {
-  background: linear-gradient(135deg, rgba(0, 255, 200, 0.2), rgba(100, 100, 255, 0.2));
-  border-color: rgba(0, 255, 200, 0.5);
+  background: linear-gradient(135deg, rgba(46, 230, 184, 0.2), rgba(124, 140, 255, 0.2));
+  border-color: rgba(46, 230, 184, 0.5);
   color: var(--plan-primary-cyan);
 }
 
 .plan-action-btn.btn-primary:hover {
-  background: linear-gradient(135deg, rgba(0, 255, 200, 0.3), rgba(100, 100, 255, 0.3));
-  border-color: rgba(0, 255, 200, 0.8);
-  box-shadow: 0 0 20px rgba(0, 255, 200, 0.5);
+  background: linear-gradient(135deg, rgba(46, 230, 184, 0.3), rgba(124, 140, 255, 0.3));
+  border-color: rgba(46, 230, 184, 0.8);
+  box-shadow: 0 0 20px rgba(46, 230, 184, 0.5);
 }
 
 .plan-action-btn.btn-danger {
-  background: rgba(255, 0, 150, 0.1);
-  border-color: rgba(255, 0, 150, 0.3);
+  background: rgba(255, 93, 115, 0.1);
+  border-color: rgba(255, 93, 115, 0.3);
   color: var(--plan-primary-pink);
 }
 
 .plan-action-btn.btn-danger:hover {
-  background: rgba(255, 0, 150, 0.2);
-  border-color: rgba(255, 0, 150, 0.6);
-  box-shadow: 0 0 20px rgba(255, 0, 150, 0.4);
+  background: rgba(255, 93, 115, 0.2);
+  border-color: rgba(255, 93, 115, 0.6);
+  box-shadow: 0 0 20px rgba(255, 93, 115, 0.4);
 }
 
 .plan-action-btn .svg-icon {
   @apply w-4 h-4;
-  filter: drop-shadow(0 0 4px rgba(100, 100, 255, 0.4));
+  filter: drop-shadow(0 0 4px rgba(124, 140, 255, 0.4));
 }
 
 /* ========================================
@@ -1028,7 +1028,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 .plan-empty .svg-icon,
 .no-plans-message .svg-icon {
   @apply w-16 h-16;
-  filter: brightness(0) saturate(100%) invert(42%) sepia(71%) saturate(1739%) hue-rotate(227deg) brightness(103%) contrast(101%) drop-shadow(0 0 15px rgba(100, 100, 255, 0.5));
+  filter: brightness(0) saturate(100%) invert(42%) sepia(71%) saturate(1739%) hue-rotate(227deg) brightness(103%) contrast(101%) drop-shadow(0 0 15px rgba(124, 140, 255, 0.5));
   opacity: 0.8;
 }
 
@@ -1048,7 +1048,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
   color: var(--plan-text-secondary);
   font-family: var(--font-family-display);
   letter-spacing: 0.5px;
-  text-shadow: 0 0 8px rgba(100, 100, 255, 0.3);
+  text-shadow: 0 0 8px rgba(124, 140, 255, 0.3);
 }
 
 .plan-empty .empty-hint {
@@ -1061,9 +1061,9 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 .no-plans-message .create-first-plan-btn {
   @apply mt-4 px-6 py-3 rounded-lg flex items-center gap-2;
   @apply transition-all duration-300 cursor-pointer;
-  background: linear-gradient(135deg, rgba(0, 255, 200, 0.15), rgba(100, 100, 255, 0.15));
-  border: 2px solid rgba(0, 255, 200, 0.4);
-  box-shadow: 0 0 15px rgba(0, 255, 200, 0.2);
+  background: linear-gradient(135deg, rgba(46, 230, 184, 0.15), rgba(124, 140, 255, 0.15));
+  border: 2px solid rgba(46, 230, 184, 0.4);
+  box-shadow: 0 0 15px rgba(46, 230, 184, 0.2);
   color: var(--plan-primary-cyan);
   font-family: var(--font-family-display);
   font-size: var(--font-size-sm);
@@ -1073,9 +1073,9 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 }
 
 .no-plans-message .create-first-plan-btn:hover {
-  background: linear-gradient(135deg, rgba(0, 255, 200, 0.25), rgba(100, 100, 255, 0.25));
-  border-color: rgba(0, 255, 200, 0.6);
-  box-shadow: 0 0 25px rgba(0, 255, 200, 0.4);
+  background: linear-gradient(135deg, rgba(46, 230, 184, 0.25), rgba(124, 140, 255, 0.25));
+  border-color: rgba(46, 230, 184, 0.6);
+  box-shadow: 0 0 25px rgba(46, 230, 184, 0.4);
   transform: translateY(-2px);
 }
 
@@ -1093,20 +1093,20 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 .plan-selector-footer {
   @apply flex items-center justify-center p-5 shrink-0;
   background: rgba(0, 0, 0, 0.3);
-  border-top: 1px solid rgba(100, 100, 255, 0.2);
+  border-top: 1px solid rgba(124, 140, 255, 0.2);
 }
 
 .create-custom-plan-btn {
   @apply flex items-center justify-center gap-2 px-6 py-3 rounded-lg w-full;
   @apply transition-all duration-300 cursor-pointer relative overflow-hidden;
-  background: linear-gradient(135deg, rgba(0, 255, 200, 0.15), rgba(100, 100, 255, 0.15));
-  border: 2px solid rgba(0, 255, 200, 0.5);
+  background: linear-gradient(135deg, rgba(46, 230, 184, 0.15), rgba(124, 140, 255, 0.15));
+  border: 2px solid rgba(46, 230, 184, 0.5);
   color: var(--plan-primary-cyan);
   font-family: var(--font-family-display);
   font-size: var(--font-size-md);
   font-weight: 700;
   letter-spacing: 1px;
-  text-shadow: 0 0 8px rgba(0, 255, 200, 0.4);
+  text-shadow: 0 0 8px rgba(46, 230, 184, 0.4);
   text-transform: uppercase;
 }
 
@@ -1127,10 +1127,10 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 }
 
 .create-custom-plan-btn:hover {
-  background: linear-gradient(135deg, rgba(0, 255, 200, 0.25), rgba(100, 100, 255, 0.25));
-  border-color: rgba(0, 255, 200, 0.8);
-  box-shadow: 0 0 30px rgba(0, 255, 200, 0.5),
-  inset 0 0 30px rgba(0, 255, 200, 0.1);
+  background: linear-gradient(135deg, rgba(46, 230, 184, 0.25), rgba(124, 140, 255, 0.25));
+  border-color: rgba(46, 230, 184, 0.8);
+  box-shadow: 0 0 30px rgba(46, 230, 184, 0.5),
+  inset 0 0 30px rgba(46, 230, 184, 0.1);
   transform: translateY(-2px);
 }
 
@@ -1140,12 +1140,12 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .create-custom-plan-btn .svg-icon {
   @apply w-5 h-5;
-  filter: drop-shadow(0 0 8px rgba(0, 255, 200, 0.6));
+  filter: drop-shadow(0 0 8px rgba(46, 230, 184, 0.6));
   transition: all 0.3s ease;
 }
 
 .create-custom-plan-btn:hover .svg-icon {
-  filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(104%) contrast(101%) drop-shadow(0 0 12px rgba(0, 255, 200, 0.8));
+  filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(104%) contrast(101%) drop-shadow(0 0 12px rgba(46, 230, 184, 0.8));
   transform: rotate(90deg) scale(1.1);
 }
 
@@ -1166,10 +1166,10 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 .plan-builder-popover {
   @apply hidden flex-col m-auto p-0;
   backdrop-filter: blur(20px);
-  background: rgba(10, 10, 10, 0.98);
-  border: 2px solid rgba(100, 100, 255, 0.5);
+  background: rgba(20, 24, 33, 0.98);
+  border: 2px solid rgba(124, 140, 255, 0.5);
   border-radius: 12px;
-  box-shadow: 0 0 60px rgba(100, 100, 255, 0.4),
+  box-shadow: 0 0 60px rgba(124, 140, 255, 0.4),
   0 12px 48px rgba(0, 0, 0, 0.9);
   color: white;
   max-height: 85vh;
@@ -1196,13 +1196,13 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 /* Header */
 .plan-builder-header {
   @apply flex items-center justify-between p-4 shrink-0;
-  background: linear-gradient(135deg, rgba(100, 100, 255, 0.1), rgba(255, 0, 150, 0.1));
-  border-bottom: 1px solid rgba(100, 100, 255, 0.3);
+  background: linear-gradient(135deg, rgba(124, 140, 255, 0.1), rgba(255, 93, 115, 0.1));
+  border-bottom: 1px solid rgba(124, 140, 255, 0.3);
 }
 
 .plan-builder-header h2 {
   @apply text-lg font-bold m-0;
-  background: linear-gradient(135deg, #00ffc8, #ff0096, #6464ff);
+  background: linear-gradient(135deg, #2ee6b8, #ff5d73, #7c8cff);
   -webkit-background-clip: text;
   font-family: var(--font-family-display);
   letter-spacing: 1px;
@@ -1211,21 +1211,21 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .plan-builder-close {
   @apply w-9 h-9 flex items-center justify-center rounded-lg;
-  background: rgba(255, 0, 150, 0.1);
-  border: 1px solid rgba(255, 0, 150, 0.3);
+  background: rgba(255, 93, 115, 0.1);
+  border: 1px solid rgba(255, 93, 115, 0.3);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .plan-builder-close:hover {
-  background: rgba(255, 0, 150, 0.2);
-  border-color: rgba(255, 0, 150, 0.6);
+  background: rgba(255, 93, 115, 0.2);
+  border-color: rgba(255, 93, 115, 0.6);
   transform: rotate(90deg);
 }
 
 .plan-builder-close .svg-icon {
   @apply w-4 h-4;
-  filter: drop-shadow(0 0 4px rgba(255, 0, 150, 0.6));
+  filter: drop-shadow(0 0 4px rgba(255, 93, 115, 0.6));
 }
 
 /* Step Container */
@@ -1240,14 +1240,14 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 .step-header {
   @apply p-4 shrink-0;
   background: rgba(0, 0, 0, 0.2);
-  border-bottom: 1px solid rgba(100, 100, 255, 0.2);
+  border-bottom: 1px solid rgba(124, 140, 255, 0.2);
 }
 
 .step-header h3 {
   @apply text-base font-bold m-0 mb-1;
-  color: #00ffc8;
+  color: #2ee6b8;
   font-family: var(--font-family-display);
-  text-shadow: 0 0 8px rgba(0, 255, 200, 0.5);
+  text-shadow: 0 0 8px rgba(46, 230, 184, 0.5);
 }
 
 .step-header p {
@@ -1274,7 +1274,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 .step-footer {
   @apply p-4 shrink-0;
   background: rgba(0, 0, 0, 0.4);
-  border-top: 1px solid rgba(100, 100, 255, 0.3);
+  border-top: 1px solid rgba(124, 140, 255, 0.3);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -1296,9 +1296,9 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 /* Add Segment Button */
 .add-segment-btn {
   @apply w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg;
-  background: linear-gradient(135deg, rgba(0, 255, 200, 0.15), rgba(100, 100, 255, 0.15));
-  border: 2px solid rgba(0, 255, 200, 0.5);
-  color: #00ffc8;
+  background: linear-gradient(135deg, rgba(46, 230, 184, 0.15), rgba(124, 140, 255, 0.15));
+  border: 2px solid rgba(46, 230, 184, 0.5);
+  color: #2ee6b8;
   cursor: pointer;
   font-family: var(--font-family-display);
   font-size: var(--font-size-sm);
@@ -1309,15 +1309,15 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 }
 
 .add-segment-btn:hover {
-  background: linear-gradient(135deg, rgba(0, 255, 200, 0.25), rgba(100, 100, 255, 0.25));
-  border-color: rgba(0, 255, 200, 0.8);
-  box-shadow: 0 0 20px rgba(0, 255, 200, 0.4);
+  background: linear-gradient(135deg, rgba(46, 230, 184, 0.25), rgba(124, 140, 255, 0.25));
+  border-color: rgba(46, 230, 184, 0.8);
+  box-shadow: 0 0 20px rgba(46, 230, 184, 0.4);
   transform: translateY(-1px);
 }
 
 .add-segment-btn .svg-icon {
   @apply w-4 h-4;
-  filter: drop-shadow(0 0 4px rgba(0, 255, 200, 0.6));
+  filter: drop-shadow(0 0 4px rgba(46, 230, 184, 0.6));
 }
 
 /* Segment Form (Dropdown overlay anchored below button) */
@@ -1325,12 +1325,12 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
   @apply p-4 rounded-lg;
   animation: dropdownSlideIn 0.3s ease;
   backdrop-filter: blur(10px);
-  background: linear-gradient(135deg, rgba(100, 100, 255, 0.25), rgba(255, 0, 150, 0.15));
-  border: 2px solid rgba(100, 100, 255, 0.6);
+  background: linear-gradient(135deg, rgba(124, 140, 255, 0.25), rgba(255, 93, 115, 0.15));
+  border: 2px solid rgba(124, 140, 255, 0.6);
   border-radius: 12px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8),
-  0 0 40px rgba(100, 100, 255, 0.4),
-  inset 0 0 30px rgba(100, 100, 255, 0.1);
+  0 0 40px rgba(124, 140, 255, 0.4),
+  inset 0 0 30px rgba(124, 140, 255, 0.1);
   left: 0;
   position: absolute;
   right: 0;
@@ -1365,7 +1365,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .form-field label {
   @apply text-xs font-bold;
-  color: rgba(100, 100, 255, 0.9);
+  color: rgba(124, 140, 255, 0.9);
   font-family: var(--font-family-display);
   letter-spacing: 0.5px;
   text-transform: uppercase;
@@ -1376,7 +1376,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 .form-field textarea {
   @apply px-3 py-2 rounded-lg text-sm;
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(100, 100, 255, 0.3);
+  border: 1px solid rgba(124, 140, 255, 0.3);
   color: white;
   font-family: var(--font-family-base);
   outline: none;
@@ -1389,7 +1389,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 }
 
 .form-field select option {
-  background: rgba(10, 10, 10, 0.98);
+  background: rgba(20, 24, 33, 0.98);
   color: white;
   padding: 8px;
 }
@@ -1398,8 +1398,8 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 .form-field select:focus,
 .form-field textarea:focus {
   background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(0, 255, 200, 0.6);
-  box-shadow: 0 0 10px rgba(0, 255, 200, 0.3);
+  border-color: rgba(46, 230, 184, 0.6);
+  box-shadow: 0 0 10px rgba(46, 230, 184, 0.3);
 }
 
 .form-field small {
@@ -1409,12 +1409,12 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 }
 
 .required {
-  color: #ff0096;
+  color: #ff5d73;
 }
 
 .error-message {
   @apply text-xs;
-  color: #ff0096;
+  color: #ff5d73;
   display: none;
 }
 
@@ -1444,7 +1444,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .btn-primary {
   @apply flex-1 px-4 py-2 rounded-lg text-sm font-bold;
-  background: linear-gradient(135deg, #00ffc8, #6464ff);
+  background: linear-gradient(135deg, #2ee6b8, #7c8cff);
   border: none;
   color: #000;
   cursor: pointer;
@@ -1452,7 +1452,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 }
 
 .btn-primary:hover:not(:disabled) {
-  box-shadow: 0 0 20px rgba(0, 255, 200, 0.5);
+  box-shadow: 0 0 20px rgba(46, 230, 184, 0.5);
   transform: translateY(-1px);
 }
 
@@ -1468,17 +1468,17 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 .segments-section {
   @apply p-4 rounded-lg;
   background: rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(100, 100, 255, 0.2);
+  border: 1px solid rgba(124, 140, 255, 0.2);
 }
 
 .segments-header {
   @apply flex items-center justify-between mb-3 pb-2;
-  border-bottom: 1px solid rgba(100, 100, 255, 0.2);
+  border-bottom: 1px solid rgba(124, 140, 255, 0.2);
 }
 
 .segments-title {
   @apply text-sm font-bold;
-  color: rgba(100, 100, 255, 0.9);
+  color: rgba(124, 140, 255, 0.9);
   font-family: var(--font-family-display);
   letter-spacing: 0.5px;
   text-transform: uppercase;
@@ -1486,9 +1486,9 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .segments-count {
   @apply text-xs font-bold px-2 py-1 rounded-full;
-  background: rgba(0, 255, 200, 0.15);
-  border: 1px solid rgba(0, 255, 200, 0.3);
-  color: #00ffc8;
+  background: rgba(46, 230, 184, 0.15);
+  border: 1px solid rgba(46, 230, 184, 0.3);
+  color: #2ee6b8;
 }
 
 .segments-list {
@@ -1503,7 +1503,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .segments-empty .svg-icon {
   @apply w-10 h-10;
-  filter: drop-shadow(0 0 8px rgba(100, 100, 255, 0.3));
+  filter: drop-shadow(0 0 8px rgba(124, 140, 255, 0.3));
   opacity: 0.4;
 }
 
@@ -1518,7 +1518,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
   @apply transition-all duration-300;
   animation: slideUp 0.3s ease;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
-  border: 1px solid rgba(100, 100, 255, 0.3);
+  border: 1px solid rgba(124, 140, 255, 0.3);
   cursor: move;
   min-height: 60px;
 }
@@ -1541,17 +1541,17 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .segment-drag-handle .svg-icon {
   @apply w-4 h-4;
-  filter: drop-shadow(0 0 4px rgba(100, 100, 255, 0.5));
+  filter: drop-shadow(0 0 4px rgba(124, 140, 255, 0.5));
 }
 
 /* SortableJS Drag States */
 
 /* Ghost element (the element being dragged - follows cursor) */
 .segment-ghost {
-  background: linear-gradient(135deg, rgba(0, 255, 200, 0.3), rgba(100, 100, 255, 0.3));
-  border: 2px solid rgba(0, 255, 200, 0.8);
-  box-shadow: 0 8px 32px rgba(0, 255, 200, 0.4),
-              0 0 20px rgba(100, 100, 255, 0.3);
+  background: linear-gradient(135deg, rgba(46, 230, 184, 0.3), rgba(124, 140, 255, 0.3));
+  border: 2px solid rgba(46, 230, 184, 0.8);
+  box-shadow: 0 8px 32px rgba(46, 230, 184, 0.4),
+              0 0 20px rgba(124, 140, 255, 0.3);
   opacity: 0.9;                  /* More visible while dragging */
   transform: rotate(2deg);       /* Slight tilt for dynamic feel */
   cursor: grabbing !important;
@@ -1560,16 +1560,16 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 /* Chosen element (element when first grabbed) */
 .segment-chosen {
-  border-color: rgba(0, 255, 200, 0.8);
-  box-shadow: 0 0 20px rgba(0, 255, 200, 0.5);
+  border-color: rgba(46, 230, 184, 0.8);
+  box-shadow: 0 0 20px rgba(46, 230, 184, 0.5);
   transform: scale(1.02);
   transition: all 0.2s ease;     /* Smooth pickup animation */
 }
 
 /* Dragging element (placeholder showing drop position) */
 .segment-dragging {
-  background: rgba(100, 100, 255, 0.08);
-  border: 2px dashed rgba(0, 255, 200, 0.6);
+  background: rgba(124, 140, 255, 0.08);
+  border: 2px dashed rgba(46, 230, 184, 0.6);
   opacity: 0.5;
   transform: scale(0.95);        /* Slightly smaller placeholder */
   transition: transform 0.2s ease;
@@ -1598,9 +1598,9 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .segment-card:hover {
   background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(0, 255, 200, 0.5);
-  box-shadow: 0 0 15px rgba(0, 255, 200, 0.2),
-  inset 0 0 20px rgba(0, 255, 200, 0.05);
+  border-color: rgba(46, 230, 184, 0.5);
+  box-shadow: 0 0 15px rgba(46, 230, 184, 0.2),
+  inset 0 0 20px rgba(46, 230, 184, 0.05);
   transform: translateX(4px);
 }
 
@@ -1639,15 +1639,15 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 /* === PREPARATION TYPES === */
 .segment-type-prepare {
-  background: rgba(100, 100, 255, 0.2);
-  border: 1px solid rgba(100, 100, 255, 0.5);
-  color: #6464ff;
-  text-shadow: 0 0 5px rgba(100, 100, 255, 0.5);
+  background: rgba(124, 140, 255, 0.2);
+  border: 1px solid rgba(124, 140, 255, 0.5);
+  color: #7c8cff;
+  text-shadow: 0 0 5px rgba(124, 140, 255, 0.5);
 }
 
 .segment-card:has(.segment-type-prepare)::before {
-  background: linear-gradient(180deg, #6464ff, transparent);
-  box-shadow: 0 0 10px rgba(100, 100, 255, 0.5);
+  background: linear-gradient(180deg, #7c8cff, transparent);
+  box-shadow: 0 0 10px rgba(124, 140, 255, 0.5);
 }
 
 .segment-type-warmup {
@@ -1688,27 +1688,27 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 /* === WORK INTERVAL TYPES === */
 .segment-type-work {
-  background: rgba(255, 0, 150, 0.2);
-  border: 1px solid rgba(255, 0, 150, 0.5);
-  color: #ff0096;
-  text-shadow: 0 0 5px rgba(255, 0, 150, 0.5);
+  background: rgba(255, 93, 115, 0.2);
+  border: 1px solid rgba(255, 93, 115, 0.5);
+  color: #ff5d73;
+  text-shadow: 0 0 5px rgba(255, 93, 115, 0.5);
 }
 
 .segment-card:has(.segment-type-work)::before {
-  background: linear-gradient(180deg, #ff0096, transparent);
-  box-shadow: 0 0 10px rgba(255, 0, 150, 0.5);
+  background: linear-gradient(180deg, #ff5d73, transparent);
+  box-shadow: 0 0 10px rgba(255, 93, 115, 0.5);
 }
 
 .segment-type-hiit-work {
-  background: rgba(255, 0, 150, 0.2);
-  border: 1px solid rgba(255, 0, 150, 0.5);
-  color: #ff0096;
-  text-shadow: 0 0 5px rgba(255, 0, 150, 0.5);
+  background: rgba(255, 93, 115, 0.2);
+  border: 1px solid rgba(255, 93, 115, 0.5);
+  color: #ff5d73;
+  text-shadow: 0 0 5px rgba(255, 93, 115, 0.5);
 }
 
 .segment-card:has(.segment-type-hiit-work)::before {
-  background: linear-gradient(180deg, #ff0096, transparent);
-  box-shadow: 0 0 10px rgba(255, 0, 150, 0.5);
+  background: linear-gradient(180deg, #ff5d73, transparent);
+  box-shadow: 0 0 10px rgba(255, 93, 115, 0.5);
 }
 
 .segment-type-tabata-work {
@@ -1761,51 +1761,51 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 /* === REST/RECOVERY TYPES === */
 .segment-type-rest {
-  background: rgba(0, 255, 200, 0.2);
-  border: 1px solid rgba(0, 255, 200, 0.5);
-  color: #00ffc8;
-  text-shadow: 0 0 5px rgba(0, 255, 200, 0.5);
+  background: rgba(46, 230, 184, 0.2);
+  border: 1px solid rgba(46, 230, 184, 0.5);
+  color: #2ee6b8;
+  text-shadow: 0 0 5px rgba(46, 230, 184, 0.5);
 }
 
 .segment-card:has(.segment-type-rest)::before {
-  background: linear-gradient(180deg, #00ffc8, transparent);
-  box-shadow: 0 0 10px rgba(0, 255, 200, 0.5);
+  background: linear-gradient(180deg, #2ee6b8, transparent);
+  box-shadow: 0 0 10px rgba(46, 230, 184, 0.5);
 }
 
 .segment-type-complete-rest {
-  background: rgba(0, 255, 200, 0.2);
-  border: 1px solid rgba(0, 255, 200, 0.5);
-  color: #00ffc8;
-  text-shadow: 0 0 5px rgba(0, 255, 200, 0.5);
+  background: rgba(46, 230, 184, 0.2);
+  border: 1px solid rgba(46, 230, 184, 0.5);
+  color: #2ee6b8;
+  text-shadow: 0 0 5px rgba(46, 230, 184, 0.5);
 }
 
 .segment-card:has(.segment-type-complete-rest)::before {
-  background: linear-gradient(180deg, #00ffc8, transparent);
-  box-shadow: 0 0 10px rgba(0, 255, 200, 0.5);
+  background: linear-gradient(180deg, #2ee6b8, transparent);
+  box-shadow: 0 0 10px rgba(46, 230, 184, 0.5);
 }
 
 .segment-type-active-recovery {
-  background: rgba(100, 255, 200, 0.2);
-  border: 1px solid rgba(100, 255, 200, 0.5);
+  background: rgba(1046, 230, 184, 0.2);
+  border: 1px solid rgba(1046, 230, 184, 0.5);
   color: #64ffc8;
-  text-shadow: 0 0 5px rgba(100, 255, 200, 0.5);
+  text-shadow: 0 0 5px rgba(1046, 230, 184, 0.5);
 }
 
 .segment-card:has(.segment-type-active-recovery)::before {
   background: linear-gradient(180deg, #64ffc8, transparent);
-  box-shadow: 0 0 10px rgba(100, 255, 200, 0.5);
+  box-shadow: 0 0 10px rgba(1046, 230, 184, 0.5);
 }
 
 .segment-type-transition {
-  background: rgba(150, 255, 200, 0.2);
-  border: 1px solid rgba(150, 255, 200, 0.5);
+  background: rgba(1546, 230, 184, 0.2);
+  border: 1px solid rgba(1546, 230, 184, 0.5);
   color: #96ffc8;
-  text-shadow: 0 0 5px rgba(150, 255, 200, 0.5);
+  text-shadow: 0 0 5px rgba(1546, 230, 184, 0.5);
 }
 
 .segment-card:has(.segment-type-transition)::before {
   background: linear-gradient(180deg, #96ffc8, transparent);
-  box-shadow: 0 0 10px rgba(150, 255, 200, 0.5);
+  box-shadow: 0 0 10px rgba(1546, 230, 184, 0.5);
 }
 
 /* === ROUND TYPES === */
@@ -1962,16 +1962,16 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 }
 
 .segment-edit-btn:hover {
-  background: rgba(100, 100, 255, 0.2);
-  border-color: rgba(100, 100, 255, 0.6);
-  box-shadow: 0 0 15px rgba(100, 100, 255, 0.4);
+  background: rgba(124, 140, 255, 0.2);
+  border-color: rgba(124, 140, 255, 0.6);
+  box-shadow: 0 0 15px rgba(124, 140, 255, 0.4);
   transform: scale(1.1) rotate(-5deg);
 }
 
 .segment-delete-btn:hover {
-  background: rgba(255, 0, 150, 0.2);
-  border-color: rgba(255, 0, 150, 0.6);
-  box-shadow: 0 0 15px rgba(255, 0, 150, 0.4);
+  background: rgba(255, 93, 115, 0.2);
+  border-color: rgba(255, 93, 115, 0.6);
+  box-shadow: 0 0 15px rgba(255, 93, 115, 0.4);
   transform: scale(1.1) rotate(5deg);
 }
 
@@ -1995,7 +1995,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 .step-footer {
   @apply shrink-0 flex items-center justify-between p-4 gap-4;
   background: rgba(0, 0, 0, 0.4);
-  border-top: 1px solid rgba(100, 100, 255, 0.3);
+  border-top: 1px solid rgba(124, 140, 255, 0.3);
 }
 
 /* Total Duration Display */
@@ -2005,12 +2005,12 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .total-duration .svg-icon {
   @apply w-4 h-4;
-  filter: drop-shadow(0 0 6px rgba(0, 255, 200, 0.5));
+  filter: drop-shadow(0 0 6px rgba(46, 230, 184, 0.5));
 }
 
 .total-duration span {
   @apply text-sm;
-  color: rgba(0, 255, 200, 0.8);
+  color: rgba(46, 230, 184, 0.8);
   font-family: var(--font-family-display);
 }
 
@@ -2018,7 +2018,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
   @apply text-base font-bold;
   color: var(--plan-primary-cyan);
   font-family: var(--font-family-display);
-  text-shadow: 0 0 8px rgba(0, 255, 200, 0.6);
+  text-shadow: 0 0 8px rgba(46, 230, 184, 0.6);
 }
 
 /* Step Actions (Button Container) */
@@ -2032,7 +2032,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .form-field label {
   @apply text-sm font-bold;
-  color: rgba(100, 100, 255, 0.9);
+  color: rgba(124, 140, 255, 0.9);
   font-family: var(--font-family-display);
   letter-spacing: 0.5px;
   text-transform: uppercase;
@@ -2040,7 +2040,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .required {
   color: var(--plan-primary-pink);
-  text-shadow: 0 0 5px rgba(255, 0, 150, 0.5);
+  text-shadow: 0 0 5px rgba(255, 93, 115, 0.5);
 }
 
 .form-field small {
@@ -2054,7 +2054,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
   color: var(--plan-primary-pink);
   display: none;
   font-weight: 600;
-  text-shadow: 0 0 5px rgba(255, 0, 150, 0.4);
+  text-shadow: 0 0 5px rgba(255, 93, 115, 0.4);
 }
 
 .error-message[role="alert"] {
@@ -2065,7 +2065,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 .input-error {
   animation: shake 0.4s ease;
   border-color: var(--plan-primary-pink) !important;
-  box-shadow: 0 0 15px rgba(255, 0, 150, 0.4) !important;
+  box-shadow: 0 0 15px rgba(255, 93, 115, 0.4) !important;
 }
 
 @keyframes shake {
@@ -2116,7 +2116,7 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 .btn-save {
   @apply flex items-center gap-2 px-6 py-2 rounded-lg relative overflow-hidden;
   @apply transition-all duration-300 cursor-pointer;
-  background: linear-gradient(135deg, #00ffc8, #6464ff);
+  background: linear-gradient(135deg, #2ee6b8, #7c8cff);
   border: none;
   color: #000;
   font-family: var(--font-family-display);
@@ -2142,8 +2142,8 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 .btn-next:hover:not(:disabled),
 .btn-save:hover:not(:disabled) {
-  box-shadow: 0 0 25px rgba(0, 255, 200, 0.6),
-  0 0 50px rgba(0, 255, 200, 0.3),
+  box-shadow: 0 0 25px rgba(46, 230, 184, 0.6),
+  0 0 50px rgba(46, 230, 184, 0.3),
   inset 0 0 30px rgba(255, 255, 255, 0.2);
   transform: translateY(-2px) scale(1.02);
 }
@@ -2181,8 +2181,8 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
   }
   50% {
     transform: scale(1.05);
-    box-shadow: 0 0 40px rgba(0, 255, 200, 0.8),
-    0 0 80px rgba(0, 255, 200, 0.4);
+    box-shadow: 0 0 40px rgba(46, 230, 184, 0.8),
+    0 0 80px rgba(46, 230, 184, 0.4);
   }
 }
 
@@ -2212,11 +2212,11 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 @keyframes pulseGlow {
   0%, 100% {
-    box-shadow: 0 0 15px rgba(0, 255, 200, 0.5);
+    box-shadow: 0 0 15px rgba(46, 230, 184, 0.5);
     opacity: 1;
   }
   50% {
-    box-shadow: 0 0 25px rgba(0, 255, 200, 0.8);
+    box-shadow: 0 0 25px rgba(46, 230, 184, 0.8);
     opacity: 0.9;
   }
 }
@@ -2224,11 +2224,11 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 @keyframes iconPulse {
   0%, 100% {
     transform: scale(1);
-    filter: drop-shadow(0 0 8px rgba(0, 255, 200, 0.5));
+    filter: drop-shadow(0 0 8px rgba(46, 230, 184, 0.5));
   }
   50% {
     transform: scale(1.05);
-    filter: drop-shadow(0 0 12px rgba(0, 255, 200, 0.8));
+    filter: drop-shadow(0 0 12px rgba(46, 230, 184, 0.8));
   }
 }
 
@@ -2243,10 +2243,10 @@ body:has(.plan-builder-popover:popover-open) #startBtn {
 
 @keyframes textGlow {
   0%, 100% {
-    text-shadow: 0 0 10px rgba(0, 255, 200, 0.6);
+    text-shadow: 0 0 10px rgba(46, 230, 184, 0.6);
   }
   50% {
-    text-shadow: 0 0 15px rgba(0, 255, 200, 0.9);
+    text-shadow: 0 0 15px rgba(46, 230, 184, 0.9);
   }
 }
 

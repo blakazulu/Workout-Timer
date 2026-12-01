@@ -35,6 +35,12 @@
 /* Workout Plan Components */
 @import './components/plans.css';
 
+/* Bottom sheet, music pill, music picker (Pulse) */
+@import './components/sheet.css';
+
+/* Flattens the older panels onto the Pulse look (keep last) */
+@import './components/pulse-overrides.css';
+
 /* SVG Icon Utilities */
 .svg-icon {
   display: inline-block;
@@ -70,7 +76,7 @@
 .svg-icon.icon-success,
 .svg-icon.icon-primary {
   filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(104%) contrast(101%);
-  /* Result: #00ffc8 cyan */
+  /* Result: #2ee6b8 cyan */
 }
 
 /* Hot Pink - Music, Alerts, Favorites */
@@ -79,7 +85,7 @@
 .svg-icon.icon-alert,
 .svg-icon.icon-favorite {
   filter: brightness(0) saturate(100%) invert(13%) sepia(95%) saturate(7471%) hue-rotate(322deg) brightness(103%) contrast(108%);
-  /* Result: #ff0096 hot pink */
+  /* Result: #ff5d73 hot pink */
 }
 
 /* Purple - History, Secondary */
@@ -87,7 +93,7 @@
 .svg-icon.icon-history,
 .svg-icon.icon-secondary {
   filter: brightness(0) saturate(100%) invert(42%) sepia(71%) saturate(1739%) hue-rotate(227deg) brightness(103%) contrast(101%);
-  /* Result: #6464ff purple */
+  /* Result: #7c8cff purple */
 }
 
 /* Orange - Energy, Power, Intensity */
@@ -103,7 +109,7 @@
 .svg-icon.icon-health,
 .svg-icon.icon-growth {
   filter: brightness(0) saturate(100%) invert(67%) sepia(89%) saturate(1200%) hue-rotate(90deg) brightness(110%) contrast(105%);
-  /* Result: #00ff88 green */
+  /* Result: #2ee6b8 green */
 }
 
 /* Blue - Information, Settings, Neutral Actions */
@@ -134,7 +140,7 @@
 .svg-icon.icon-timer:hover,
 .svg-icon.icon-success:hover,
 .svg-icon.icon-primary:hover {
-  filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(120%) contrast(110%) drop-shadow(0 0 12px rgba(0, 255, 200, 0.9)) drop-shadow(0 0 24px rgba(0, 255, 200, 0.4));
+  filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(120%) contrast(110%) drop-shadow(0 0 12px rgba(46, 230, 184, 0.9)) drop-shadow(0 0 24px rgba(46, 230, 184, 0.4));
   transform: scale(1.15) translateY(-1px);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -143,7 +149,7 @@
 .svg-icon.icon-music:hover,
 .svg-icon.icon-alert:hover,
 .svg-icon.icon-favorite:hover {
-  filter: brightness(0) saturate(100%) invert(13%) sepia(95%) saturate(7471%) hue-rotate(322deg) brightness(120%) contrast(110%) drop-shadow(0 0 12px rgba(255, 0, 150, 0.9)) drop-shadow(0 0 24px rgba(255, 0, 150, 0.4));
+  filter: brightness(0) saturate(100%) invert(13%) sepia(95%) saturate(7471%) hue-rotate(322deg) brightness(120%) contrast(110%) drop-shadow(0 0 12px rgba(255, 93, 115, 0.9)) drop-shadow(0 0 24px rgba(255, 93, 115, 0.4));
   transform: scale(1.15) translateY(-1px);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -151,7 +157,7 @@
 .svg-icon.icon-purple:hover,
 .svg-icon.icon-history:hover,
 .svg-icon.icon-secondary:hover {
-  filter: brightness(0) saturate(100%) invert(42%) sepia(71%) saturate(1739%) hue-rotate(227deg) brightness(120%) contrast(110%) drop-shadow(0 0 12px rgba(100, 100, 255, 0.9)) drop-shadow(0 0 24px rgba(100, 100, 255, 0.4));
+  filter: brightness(0) saturate(100%) invert(42%) sepia(71%) saturate(1739%) hue-rotate(227deg) brightness(120%) contrast(110%) drop-shadow(0 0 12px rgba(124, 140, 255, 0.9)) drop-shadow(0 0 24px rgba(124, 140, 255, 0.4));
   transform: scale(1.15) translateY(-1px);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -183,7 +189,7 @@
 
 /* Active/Pressed States */
 .svg-icon.icon-active {
-  filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(104%) contrast(101%) drop-shadow(0 0 12px rgba(0, 255, 200, 1));
+  filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(104%) contrast(101%) drop-shadow(0 0 12px rgba(46, 230, 184, 1));
   transform: scale(1.15);
 }
 
@@ -205,7 +211,7 @@
 
 .svg-icon.icon-heart:hover {
   animation: heartbeat 0.6s ease-in-out;
-  filter: brightness(0) saturate(100%) invert(13%) sepia(95%) saturate(7471%) hue-rotate(322deg) brightness(103%) contrast(108%) drop-shadow(0 0 12px rgba(255, 0, 150, 1));
+  filter: brightness(0) saturate(100%) invert(13%) sepia(95%) saturate(7471%) hue-rotate(322deg) brightness(103%) contrast(108%) drop-shadow(0 0 12px rgba(255, 93, 115, 1));
   transform: scale(1.2);
 }
 
@@ -219,7 +225,7 @@
   }
   25% {
     transform: scale(1.3);
-    filter: brightness(0) saturate(100%) invert(13%) sepia(95%) saturate(7471%) hue-rotate(322deg) brightness(130%) contrast(120%) drop-shadow(0 0 8px rgba(255, 0, 150, 0.8));
+    filter: brightness(0) saturate(100%) invert(13%) sepia(95%) saturate(7471%) hue-rotate(322deg) brightness(130%) contrast(120%) drop-shadow(0 0 8px rgba(255, 93, 115, 0.8));
   }
   50% {
     transform: scale(1.1);
@@ -227,7 +233,7 @@
   }
   75% {
     transform: scale(1.4);
-    filter: brightness(0) saturate(100%) invert(13%) sepia(95%) saturate(7471%) hue-rotate(322deg) brightness(140%) contrast(125%) drop-shadow(0 0 12px rgba(255, 0, 150, 1));
+    filter: brightness(0) saturate(100%) invert(13%) sepia(95%) saturate(7471%) hue-rotate(322deg) brightness(140%) contrast(125%) drop-shadow(0 0 12px rgba(255, 93, 115, 1));
   }
 }
 
@@ -278,7 +284,7 @@
     filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(104%) contrast(101%);
   }
   50% {
-    filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(130%) contrast(120%) drop-shadow(0 0 16px rgba(0, 255, 200, 0.8));
+    filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(130%) contrast(120%) drop-shadow(0 0 16px rgba(46, 230, 184, 0.8));
   }
 }
 
@@ -316,7 +322,7 @@
 /* Focus States for Accessibility */
 .svg-icon:focus {
   border-radius: 2px;
-  outline: 2px solid var(--color-cyan, #00ffc8);
+  outline: 2px solid var(--color-cyan, #2ee6b8);
   outline-offset: 2px;
 }
 

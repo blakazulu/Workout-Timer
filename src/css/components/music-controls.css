@@ -4,12 +4,12 @@
 .music-controls {
   @apply border border-solid;
   backdrop-filter: blur(15px);
-  background: rgba(10, 10, 10, 0.8);
-  border-color: rgba(255, 0, 150, 0.3);
+  background: rgba(20, 24, 33, 0.8);
+  border-color: rgba(255, 93, 115, 0.3);
   border-radius: var(--radius-xl);
-  box-shadow: 0 0 30px rgba(255, 0, 150, 0.2),
+  box-shadow: 0 0 30px rgba(255, 93, 115, 0.2),
   0 8px 32px rgba(0, 0, 0, 0.5),
-  inset 0 1px 0 rgba(255, 0, 150, 0.1);
+  inset 0 1px 0 rgba(255, 93, 115, 0.1);
   padding: var(--spacing-md);
 }
 
@@ -25,7 +25,7 @@
 
 .music-title {
   @apply flex-1 overflow-hidden truncate whitespace-nowrap font-bold tracking-wider;
-  color: #ff0096;
+  color: #ff5d73;
   font-family: var(--font-family-base);
   font-size: var(--font-size-xs);
 }
@@ -34,15 +34,15 @@
   @apply flex items-center justify-center flex-shrink-0 cursor-pointer p-0;
   @apply w-6 h-6 rounded-full border border-solid transition-all duration-300;
   anchor-name: --music-info-btn;
-  background: rgba(255, 0, 150, 0.1);
-  border-color: #ff0096;
-  color: #ff0096;
+  background: rgba(255, 93, 115, 0.1);
+  border-color: #ff5d73;
+  color: #ff5d73;
 }
 
 .music-info-btn:hover {
   @apply scale-110;
-  background: rgba(255, 0, 150, 0.2);
-  box-shadow: 0 0 15px rgba(255, 0, 150, 0.5);
+  background: rgba(255, 93, 115, 0.2);
+  box-shadow: 0 0 15px rgba(255, 93, 115, 0.5);
 }
 
 .music-tooltip {
@@ -53,9 +53,9 @@
   @apply fixed m-0 mt-2 overflow-y-auto border-2 border-solid text-white font-semibold leading-relaxed -translate-x-1/2 transition-all duration-200;
   backdrop-filter: blur(10px);
   background: rgba(0, 0, 0, 0.98);
-  border-color: #ff0096;
+  border-color: #ff5d73;
   border-radius: var(--radius-lg);
-  box-shadow: 0 0 30px rgba(255, 0, 150, 0.6);
+  box-shadow: 0 0 30px rgba(255, 93, 115, 0.6);
   font-size: var(--font-size-sm);
   inset: auto;
   left: anchor(center);
@@ -116,7 +116,7 @@
 
 .music-tooltip-title {
   @apply break-words font-bold;
-  color: #ff0096;
+  color: #ff5d73;
   font-size: var(--font-size-md);
   margin-bottom: var(--spacing-sm);
 }
@@ -133,12 +133,12 @@
 
 .music-tooltip-label {
   @apply font-bold min-w-[80px];
-  color: #6464ff;
+  color: #7c8cff;
 }
 
 .music-tooltip-value {
   @apply flex-1 break-words;
-  color: #00ffc8;
+  color: #2ee6b8;
 }
 
 .music-player {
@@ -149,16 +149,16 @@
 .music-btn {
   @apply flex items-center justify-center flex-shrink-0 cursor-pointer;
   @apply w-10 h-10 rounded-full border-2 border-solid transition-all duration-300;
-  background: rgba(255, 0, 150, 0.1);
-  border-color: #ff0096;
-  box-shadow: 0 0 15px rgba(255, 0, 150, 0.3);
-  color: #ff0096;
+  background: rgba(255, 93, 115, 0.1);
+  border-color: #ff5d73;
+  box-shadow: 0 0 15px rgba(255, 93, 115, 0.3);
+  color: #ff5d73;
 }
 
 .music-btn:hover {
   @apply scale-105;
-  background: rgba(255, 0, 150, 0.2);
-  box-shadow: 0 0 25px rgba(255, 0, 150, 0.5);
+  background: rgba(255, 93, 115, 0.2);
+  box-shadow: 0 0 25px rgba(255, 93, 115, 0.5);
 }
 
 .music-btn:active {
@@ -185,7 +185,7 @@
 
 .music-time {
   @apply text-center min-w-[35px] font-semibold;
-  color: #6464ff;
+  color: #7c8cff;
   font-family: var(--font-family-display);
   font-size: var(--font-size-xxs);
 }
@@ -203,7 +203,7 @@
 .progress-bar-bg {
   @apply absolute w-full rounded-full;
   /* Centered within the touch area */
-  background: rgba(100, 100, 255, 0.15);
+  background: rgba(124, 140, 255, 0.15);
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
   height: 8px;
   top: 50%;
@@ -213,8 +213,8 @@
 
 .progress-bar-fill {
   @apply absolute rounded-full w-0;
-  background: linear-gradient(90deg, #ff0096, #6464ff);
-  box-shadow: 0 0 12px rgba(255, 0, 150, 0.6), 0 2px 8px rgba(100, 100, 255, 0.3);
+  background: linear-gradient(90deg, #ff5d73, #7c8cff);
+  box-shadow: 0 0 12px rgba(255, 93, 115, 0.6), 0 2px 8px rgba(124, 140, 255, 0.3);
   height: 8px;
   top: 50%;
   transform: translateY(-50%);
@@ -230,9 +230,9 @@
 
 .progress-bar-handle {
   @apply absolute rounded-full pointer-events-none;
-  background: #ff0096;
+  background: #ff5d73;
   border: 2px solid white;
-  box-shadow: 0 0 8px rgba(255, 0, 150, 0.6), 0 2px 4px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 8px rgba(255, 93, 115, 0.6), 0 2px 4px rgba(0, 0, 0, 0.3);
   height: 16px;
   left: 0%;
   margin-left: -8px;
@@ -251,7 +251,7 @@
   }
 
   .progress-bar-container:hover .progress-bar-bg {
-    background: rgba(100, 100, 255, 0.25);
+    background: rgba(124, 140, 255, 0.25);
   }
 }
 
@@ -280,7 +280,7 @@
 
 /* Active/dragging state */
 .progress-bar-container.dragging .progress-bar-handle {
-  box-shadow: 0 0 16px rgba(255, 0, 150, 1), 0 3px 8px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 16px rgba(255, 93, 115, 1), 0 3px 8px rgba(0, 0, 0, 0.4);
   height: 20px;
   margin-left: -10px;
   margin-top: -10px;
@@ -289,9 +289,9 @@
 }
 
 .progress-bar-container.dragging .progress-bar-fill {
-  box-shadow: 0 0 16px rgba(255, 0, 150, 0.8), 0 3px 8px rgba(100, 100, 255, 0.4);
+  box-shadow: 0 0 16px rgba(255, 93, 115, 0.8), 0 3px 8px rgba(124, 140, 255, 0.4);
 }
 
 .progress-bar-container.dragging .progress-bar-bg {
-  background: rgba(100, 100, 255, 0.3);
+  background: rgba(124, 140, 255, 0.3);
 }

@@ -5,6 +5,8 @@
 
 import {isFavorite, toggleFavorite} from "../modules/favorites.js";
 import {updateFavoriteButton, updateFavoritesBadge} from "../modules/favorites-ui.js";
+import {escapeHtml as escapeHtmlSafe} from "./dom.js";
+import {extractVideoId} from "./youtube-search.js";
 
 /**
  * Create a favorite button HTML element
@@ -154,31 +156,7 @@ function extractSongData(element) {
  * @returns {string} Video ID or empty string
  */
 function extractVideoIdFromUrl(url) {
-  if (!url) return "";
-
-  try {
-    // Handle youtube.com/watch?v= format
-    if (url.includes("youtube.com/watch")) {
-      const urlObj = new URL(url);
-      return urlObj.searchParams.get("v") || "";
-    }
-
-    // Handle youtu.be/ format
-    if (url.includes("youtu.be/")) {
-      const match = url.match(/youtu\.be\/([^?&]+)/);
-      return match ? match[1] : "";
-    }
-
-    // Handle youtube.com/embed/ format
-    if (url.includes("youtube.com/embed/")) {
-      const match = url.match(/youtube\.com\/embed\/([^?&]+)/);
-      return match ? match[1] : "";
-    }
-  } catch (error) {
-    console.error("Failed to extract video ID:", error);
-  }
-
-  return "";
+  return extractVideoId(url) || "";
 }
 
 /**
@@ -237,14 +215,17 @@ function updateButtonState(button, isFavorited) {
  * @param {boolean} isFavorited - New favorite status
  */
 function syncFavoriteButtons(videoId, isFavorited) {
-  const buttons = document.querySelectorAll(`[data-action="toggle-favorite"][data-video-id="${videoId}"]`);
+  // Escape the ID: a stored ID containing quotes or backslashes would otherwise
+  // make querySelectorAll throw after the favorite was already saved
+  const safeId = cssEscape(videoId);
+  const buttons = document.querySelectorAll(`[data-action="toggle-favorite"][data-video-id="${safeId}"]`);
 
   buttons.forEach(button => {
     updateButtonState(button, isFavorited);
   });
 
   // Also update any favorite badges in history items
-  const historyItems = document.querySelectorAll(`[data-video-id="${videoId}"]`);
+  const historyItems = document.querySelectorAll(`[data-video-id="${safeId}"]`);
   historyItems.forEach(item => {
     if (isFavorited) {
       item.classList.add("is-favorited");
@@ -276,10 +257,20 @@ export function refreshAllFavoriteButtons() {
  * @returns {string}
  */
 function escapeHtml(text) {
-  if (!text) return "";
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
+  return escapeHtmlSafe(text);
+}
+
+/**
+ * Escape a value for use inside a CSS attribute selector
+ * @param {string} value
+ * @returns {string}
+ */
+function cssEscape(value) {
+  const str = String(value);
+  if (typeof CSS !== "undefined" && typeof CSS.escape === "function") {
+    return CSS.escape(str);
+  }
+  return str.replace(/["\\]/g, "\\$&");
 }
 
 /**

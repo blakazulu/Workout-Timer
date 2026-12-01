@@ -68,7 +68,7 @@ export function render(instance) {
            data-title="${escapeHtml(result.title)}"
            data-channel="${escapeHtml(result.description || "")}"
            data-thumbnail="${isVideo ? escapeHtml(result.thumbnail || "") : ""}"
-           data-duration="${isVideo ? (result.duration || 0) : ""}">
+           data-duration="${isVideo ? escapeHtml(result.duration || 0) : ""}">
         ${hasThumbnail ? `
           <img src="${escapeHtml(result.thumbnail)}"
                alt="${escapeHtml(result.title)}"

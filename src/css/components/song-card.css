@@ -16,9 +16,9 @@
 }
 
 .song-card:hover {
-  background: linear-gradient(135deg, rgba(0, 255, 200, 0.12), rgba(100, 100, 255, 0.12));
-  border-color: rgba(0, 255, 200, 0.4);
-  box-shadow: 0 0 30px rgba(0, 255, 200, 0.3),
+  background: linear-gradient(135deg, rgba(46, 230, 184, 0.12), rgba(124, 140, 255, 0.12));
+  border-color: rgba(46, 230, 184, 0.4);
+  box-shadow: 0 0 30px rgba(46, 230, 184, 0.3),
   0 4px 16px rgba(0, 0, 0, 0.6);
   transform: translateY(-2px);
 }
@@ -29,7 +29,7 @@
 
 /* Left accent bar - starts BELOW the thumbnail */
 .song-card::before {
-  background: linear-gradient(180deg, #00ffc8, #6464ff);
+  background: linear-gradient(180deg, #2ee6b8, #7c8cff);
   bottom: 0;
   content: '';
   left: 0;
@@ -49,7 +49,7 @@
 /* Thumbnail */
 .song-card-thumbnail {
   @apply w-full border-b border-solid;
-  border-color: rgba(0, 255, 200, 0.3);
+  border-color: rgba(46, 230, 184, 0.3);
   border-radius: 12px 12px 0 0;
   height: 180px;
   object-fit: cover;
@@ -57,27 +57,27 @@
 }
 
 .song-card:hover .song-card-thumbnail {
-  border-color: rgba(0, 255, 200, 0.6);
-  box-shadow: 0 0 15px rgba(0, 255, 200, 0.4);
+  border-color: rgba(46, 230, 184, 0.6);
+  box-shadow: 0 0 15px rgba(46, 230, 184, 0.4);
 }
 
 /* No thumbnail fallback */
 .song-card-no-thumbnail {
   @apply w-full flex items-center justify-center border-b border-solid;
-  background: rgba(100, 100, 255, 0.1);
-  border-color: rgba(0, 255, 200, 0.3);
+  background: rgba(124, 140, 255, 0.1);
+  border-color: rgba(46, 230, 184, 0.3);
   border-radius: 12px 12px 0 0;
   height: 140px;
 }
 
 .song-card-no-thumbnail svg {
-  color: rgba(100, 100, 255, 0.4);
+  color: rgba(124, 140, 255, 0.4);
   height: 40px;
   width: 40px;
 }
 
 .song-card:hover .song-card-no-thumbnail {
-  border-color: rgba(0, 255, 200, 0.6);
+  border-color: rgba(46, 230, 184, 0.6);
 }
 
 /* Bottom section - 2 column grid */
@@ -96,7 +96,7 @@
 }
 
 .song-card-title {
-  color: #00ffc8;
+  color: #2ee6b8;
   font-family: var(--font-family-base);
   font-size: 15px;
   font-weight: 600;
@@ -126,18 +126,18 @@
 }
 
 .song-card-duration {
-  color: #6464ff;
+  color: #7c8cff;
   flex-shrink: 0;
   font-family: var(--font-family-display);
   font-size: 13px;
   font-weight: 600;
   text-align: center;
-  text-shadow: 0 0 8px rgba(100, 100, 255, 0.5);
+  text-shadow: 0 0 8px rgba(124, 140, 255, 0.5);
 }
 
 .song-card:hover .song-card-duration {
-  color: #ff0096;
-  text-shadow: 0 0 12px rgba(255, 0, 150, 0.6);
+  color: #ff5d73;
+  text-shadow: 0 0 12px rgba(255, 93, 115, 0.6);
 }
 
 /* ============================================
@@ -145,7 +145,7 @@
    ============================================ */
 
 .song-card.is-favorited::before {
-  background: linear-gradient(180deg, #ff0096, #6464ff);
+  background: linear-gradient(180deg, #ff5d73, #7c8cff);
   opacity: 0.8;
 }
 

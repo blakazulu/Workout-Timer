@@ -4,8 +4,45 @@
  */
 
 import {expect, test} from "@playwright/test";
-import {SELECTORS} from "../helpers/selectors.js";
-import {waitForApp} from "../helpers/test-helpers.js";
+import {openPlanSelector, setInputValue, waitForAppReady as waitForApp} from "../helpers/test-helpers.js";
+
+/** Stepper row for a setup input (the visible control; the input itself is visually hidden) */
+const stepperRow = (page, inputId) => page.locator(`.stepper-row[data-stepper="${inputId}"]`);
+
+/** Select the first built-in plan (Beginner HIIT) through the plan selector */
+async function selectFirstPreset(page) {
+  await openPlanSelector(page);
+  await page.click('[data-mode="preset"]');
+  await page.waitForTimeout(300);
+  await page.locator("#planList .plan-card").first().click();
+  await page.waitForTimeout(500);
+}
+
+/** Create a one-segment custom plan through the plan builder UI, then select it */
+async function createAndSelectCustomPlan(page, name, description = "") {
+  await openPlanSelector(page);
+  await page.click('[data-mode="custom"]');
+  await page.waitForTimeout(300);
+  await page.click("#createCustomPlanBtn");
+  await expect(page.locator("#planBuilderPopover")).toBeVisible();
+
+  // Add a segment (the Add button stays disabled until a type is chosen)
+  await page.click("#addSegmentBtn");
+  await page.selectOption("#segmentTypeSelect", "work");
+  await page.click("#confirmSegmentBtn");
+
+  // Step 2: details
+  await page.click("#nextToStep2Btn");
+  await page.fill("#planName", name);
+  if (description) await page.fill("#planDescription", description);
+  await page.click("#savePlanBtn");
+
+  // Builder closes and the selector reopens on My Plans
+  const card = page.locator("#planList .plan-card", {hasText: name});
+  await expect(card).toBeVisible();
+  await card.click();
+  await page.waitForTimeout(500);
+}
 
 test.describe("Dynamic Settings Panel", () => {
   test.beforeEach(async ({page}) => {
@@ -24,25 +61,15 @@ test.describe("Dynamic Settings Panel", () => {
     await expect(presetSettings).toBeHidden();
     await expect(customSettings).toBeHidden();
 
-    // Should show all 4 inputs
-    await expect(page.locator("#duration")).toBeVisible();
-    await expect(page.locator("#alertTime")).toBeVisible();
-    await expect(page.locator("#repetitions")).toBeVisible();
-    await expect(page.locator("#restTime")).toBeVisible();
+    // Should show all 4 steppers (each wraps its input)
+    for (const id of ["duration", "alertTime", "repetitions", "restTime"]) {
+      await expect(stepperRow(page, id)).toBeVisible();
+      await expect(page.locator(`#${id}`)).toBeAttached();
+    }
   });
 
   test("should switch to preset settings when preset plan selected", async ({page}) => {
-    // Open plan selector
-    await page.click(SELECTORS.plans.selectPlanBtn);
-
-    // Switch to preset mode
-    await page.click('[data-mode="preset"]');
-    await page.waitForTimeout(300);
-
-    // Select first preset plan (Beginner HIIT)
-    const firstPreset = page.locator(".plan-card").first();
-    await firstPreset.click();
-    await page.waitForTimeout(500);
+    await selectFirstPreset(page);
 
     // Preset settings should now be visible
     const presetSettings = page.locator("#presetSettings");
@@ -60,80 +87,38 @@ test.describe("Dynamic Settings Panel", () => {
     await expect(page.locator("#presetPlanDuration")).not.toBeEmpty();
     await expect(page.locator("#presetPlanSegments")).toContainText("segment");
 
-    // Should show segments preview
-    const segmentsContainer = page.locator("#presetSegmentsContainer");
-    await expect(segmentsContainer).toBeVisible();
-    const segmentItems = segmentsContainer.locator(".segment-preview-item");
-    await expect(segmentItems.first()).toBeVisible();
+    // Should offer a details button (segments are shown in the builder, read-only)
+    await expect(page.locator("#viewPresetDetailsBtn")).toBeVisible();
 
-    // Should only show 2 inputs (alert time and repetitions)
-    await expect(page.locator("#alertTimePreset")).toBeVisible();
-    await expect(page.locator("#repetitionsPreset")).toBeVisible();
+    // Should only show 2 steppers (alert time and repetitions)
+    await expect(stepperRow(page, "alertTimePreset")).toBeVisible();
+    await expect(stepperRow(page, "repetitionsPreset")).toBeVisible();
 
-    // Duration and rest time inputs should not exist in this view
-    await expect(page.locator("#duration")).toBeHidden();
-    await expect(page.locator("#restTime")).toBeHidden();
+    // Duration and rest time controls should not be shown in this view
+    await expect(stepperRow(page, "duration")).toBeHidden();
+    await expect(stepperRow(page, "restTime")).toBeHidden();
   });
 
   test("should show read-only segments for preset plans", async ({page}) => {
-    // Select a preset plan
-    await page.click(SELECTORS.plans.selectPlanBtn);
-    await page.click('[data-mode="preset"]');
-    await page.waitForTimeout(300);
+    await selectFirstPreset(page);
 
-    const firstPreset = page.locator(".plan-card").first();
-    await firstPreset.click();
-    await page.waitForTimeout(500);
+    // The details button opens the builder in view-only mode
+    await page.click("#viewPresetDetailsBtn");
+    const builder = page.locator("#planBuilderPopover");
+    await expect(builder).toBeVisible();
+    await expect(builder).toHaveAttribute("data-view-only", "true");
+    await expect(page.locator("#planBuilderTitle")).toHaveText("Plan Details");
 
-    // Check segments are displayed
-    const segmentItems = page.locator("#presetSegmentsContainer .segment-preview-item");
-    const count = await segmentItems.count();
-    expect(count).toBeGreaterThan(0);
-
-    // Each segment should have type, name, and duration
-    const firstSegment = segmentItems.first();
-    await expect(firstSegment.locator(".segment-preview-type")).toBeVisible();
-    await expect(firstSegment.locator(".segment-preview-name")).toBeVisible();
-    await expect(firstSegment.locator(".segment-preview-duration")).toBeVisible();
-
-    // Segments should not be editable (no cursor pointer for non-custom plans)
-    const cursor = await firstSegment.evaluate(el => window.getComputedStyle(el).cursor);
-    expect(cursor).not.toBe("pointer");
+    // Segments are listed with type and duration
+    const segmentCards = page.locator("#segmentsList .segment-card");
+    expect(await segmentCards.count()).toBeGreaterThan(0);
+    const firstSegment = segmentCards.first();
+    await expect(firstSegment.locator(".segment-type-badge")).toBeVisible();
+    await expect(firstSegment.locator(".segment-duration")).toBeVisible();
   });
 
   test("should switch to custom settings when custom plan selected", async ({page}) => {
-    // First create a custom plan
-    await page.click(SELECTORS.plans.selectPlanBtn);
-    await page.click('[data-mode="custom"]');
-    await page.waitForTimeout(300);
-
-    // Click create custom plan button
-    await page.click("#createCustomPlanBtn");
-    await page.waitForTimeout(500);
-
-    // Add a segment
-    await page.click("#addSegmentBtn");
-    await page.waitForTimeout(300);
-    await page.click("#confirmSegmentBtn");
-    await page.waitForTimeout(300);
-
-    // Go to step 2
-    await page.click("#nextToStep2Btn");
-    await page.waitForTimeout(300);
-
-    // Fill plan details
-    await page.fill("#planName", "Test Custom Plan");
-    await page.fill("#planDescription", "Test description");
-
-    // Save plan
-    await page.click("#savePlanBtn");
-    await page.waitForTimeout(500);
-
-    // Plan selector should open, select the custom plan
-    await page.waitForTimeout(300);
-    const customPlanCard = page.locator('.plan-card:has-text("Test Custom Plan")');
-    await customPlanCard.click();
-    await page.waitForTimeout(500);
+    await createAndSelectCustomPlan(page, "Test Custom Plan", "Test description");
 
     // Custom settings should now be visible
     const customSettings = page.locator("#customSettings");
@@ -154,98 +139,51 @@ test.describe("Dynamic Settings Panel", () => {
     // Should show edit button
     await expect(page.locator("#editCustomPlanBtn")).toBeVisible();
 
-    // Should show segments preview
-    const segmentsContainer = page.locator("#customSegmentsContainer");
-    await expect(segmentsContainer).toBeVisible();
-
-    // Should only show 2 inputs (alert time and repetitions)
-    await expect(page.locator("#alertTimeCustom")).toBeVisible();
-    await expect(page.locator("#repetitionsCustom")).toBeVisible();
+    // Should only show 2 steppers (alert time and repetitions)
+    await expect(stepperRow(page, "alertTimeCustom")).toBeVisible();
+    await expect(stepperRow(page, "repetitionsCustom")).toBeVisible();
   });
 
   test("should allow editing custom plan from settings panel", async ({page}) => {
-    // Create and select a custom plan (reusing logic from previous test)
-    await page.click(SELECTORS.plans.selectPlanBtn);
-    await page.click('[data-mode="custom"]');
-    await page.waitForTimeout(300);
-    await page.click("#createCustomPlanBtn");
-    await page.waitForTimeout(500);
-    await page.click("#addSegmentBtn");
-    await page.waitForTimeout(300);
-    await page.click("#confirmSegmentBtn");
-    await page.waitForTimeout(300);
-    await page.click("#nextToStep2Btn");
-    await page.waitForTimeout(300);
-    await page.fill("#planName", "Edit Test Plan");
-    await page.click("#savePlanBtn");
-    await page.waitForTimeout(500);
-    const customPlanCard = page.locator('.plan-card:has-text("Edit Test Plan")');
-    await customPlanCard.click();
-    await page.waitForTimeout(500);
+    await createAndSelectCustomPlan(page, "Edit Test Plan");
 
     // Click edit button
     await page.click("#editCustomPlanBtn");
     await page.waitForTimeout(300);
 
-    // Plan builder should open
+    // Plan builder should open in edit mode
     const builderPopover = page.locator("#planBuilderPopover");
     await expect(builderPopover).toBeVisible();
+    await expect(page.locator("#planBuilderTitle")).toContainText("Edit");
   });
 
   test("should show editable segments for custom plans", async ({page}) => {
-    // Create and select a custom plan
-    await page.click(SELECTORS.plans.selectPlanBtn);
-    await page.click('[data-mode="custom"]');
-    await page.waitForTimeout(300);
-    await page.click("#createCustomPlanBtn");
-    await page.waitForTimeout(500);
-    await page.click("#addSegmentBtn");
-    await page.waitForTimeout(300);
-    await page.click("#confirmSegmentBtn");
-    await page.waitForTimeout(300);
-    await page.click("#nextToStep2Btn");
-    await page.waitForTimeout(300);
-    await page.fill("#planName", "Click Test Plan");
-    await page.click("#savePlanBtn");
-    await page.waitForTimeout(500);
-    const customPlanCard = page.locator('.plan-card:has-text("Click Test Plan")');
-    await customPlanCard.click();
-    await page.waitForTimeout(500);
+    await createAndSelectCustomPlan(page, "Click Test Plan");
 
-    // Check segments are clickable
-    const segmentItems = page.locator("#customSegmentsContainer .segment-preview-item");
-    const firstSegment = segmentItems.first();
-
-    // Segment should have pointer cursor
-    const cursor = await firstSegment.evaluate(el => window.getComputedStyle(el).cursor);
-    expect(cursor).toBe("pointer");
-
-    // Clicking segment should open plan builder
-    await firstSegment.click();
-    await page.waitForTimeout(300);
-
+    // Editing from the settings panel lists the plan's segments with edit controls
+    await page.click("#editCustomPlanBtn");
     const builderPopover = page.locator("#planBuilderPopover");
     await expect(builderPopover).toBeVisible();
+    await expect(builderPopover).not.toHaveAttribute("data-view-only", "true");
+
+    const firstSegment = page.locator("#segmentsList .segment-card").first();
+    await expect(firstSegment).toHaveAttribute("data-type", "work");
+    await expect(firstSegment.locator(".segment-edit-btn")).toBeVisible();
+    await expect(firstSegment.locator(".segment-delete-btn")).toBeVisible();
   });
 
   test("should switch back to simple settings when Quick Start selected", async ({page}) => {
     // First select a preset plan
-    await page.click(SELECTORS.plans.selectPlanBtn);
-    await page.click('[data-mode="preset"]');
-    await page.waitForTimeout(300);
-    const firstPreset = page.locator(".plan-card").first();
-    await firstPreset.click();
-    await page.waitForTimeout(500);
+    await selectFirstPreset(page);
 
     // Verify preset settings are shown
     await expect(page.locator("#presetSettings")).toBeVisible();
 
     // Now switch back to simple mode
-    await page.click(SELECTORS.plans.selectPlanBtn);
+    await openPlanSelector(page);
     await page.click('[data-mode="simple"]');
     await page.waitForTimeout(300);
-    const quickStart = page.locator('.plan-card:has-text("Quick Start")');
-    await quickStart.click();
+    await page.locator("#planList .quick-start-card").click();
     await page.waitForTimeout(500);
 
     // Simple settings should now be visible
@@ -256,25 +194,19 @@ test.describe("Dynamic Settings Panel", () => {
     await expect(page.locator("#presetSettings")).toBeHidden();
     await expect(page.locator("#customSettings")).toBeHidden();
 
-    // All 4 inputs should be visible again
-    await expect(page.locator("#duration")).toBeVisible();
-    await expect(page.locator("#alertTime")).toBeVisible();
-    await expect(page.locator("#repetitions")).toBeVisible();
-    await expect(page.locator("#restTime")).toBeVisible();
+    // All 4 steppers should be visible again
+    for (const id of ["duration", "alertTime", "repetitions", "restTime"]) {
+      await expect(stepperRow(page, id)).toBeVisible();
+    }
   });
 
   test("should persist alert time and repetitions across plan types", async ({page}) => {
     // Set alert time and repetitions in simple mode
-    await page.fill("#alertTime", "5");
-    await page.fill("#repetitions", "10");
+    await setInputValue(page, "#alertTime", 5);
+    await setInputValue(page, "#repetitions", 10);
 
     // Switch to preset plan
-    await page.click(SELECTORS.plans.selectPlanBtn);
-    await page.click('[data-mode="preset"]');
-    await page.waitForTimeout(300);
-    const firstPreset = page.locator(".plan-card").first();
-    await firstPreset.click();
-    await page.waitForTimeout(500);
+    await selectFirstPreset(page);
 
     // Alert time and repetitions should maintain their values
     const alertTimePreset = await page.inputValue("#alertTimePreset");
@@ -283,5 +215,40 @@ test.describe("Dynamic Settings Panel", () => {
     // Values should be set (may be from plan defaults)
     expect(parseInt(alertTimePreset)).toBeGreaterThan(0);
     expect(parseInt(repetitionsPreset)).toBeGreaterThan(0);
+  });
+
+  test("changing preset repetitions keeps the typed value and reloads the plan with it", async ({page}) => {
+    await page.evaluate(async () => {
+      const {selectPlan} = await import("/src/js/ui/plan-selector.js");
+      selectPlan("preset-beginner-hiit");
+    });
+    await expect(page.locator("#presetSettings")).toBeVisible();
+
+    const repetitions = page.locator("#repetitionsPreset");
+    await setInputValue(page, "#repetitionsPreset", 5);
+
+    await expect(repetitions).toHaveValue("5");
+    const maxRound = await page.evaluate(() => {
+      const segments = window.getTimer().planSegments || [];
+      return Math.max(0, ...segments.map(s => s.roundNumber || 0));
+    });
+    expect(maxRound).toBe(5);
+  });
+
+  test("toggling smart repetition does not reset the repetitions value", async ({page}) => {
+    await page.evaluate(async () => {
+      const {selectPlan} = await import("/src/js/ui/plan-selector.js");
+      selectPlan("preset-beginner-hiit");
+    });
+    await expect(page.locator("#presetSettings")).toBeVisible();
+
+    const repetitions = page.locator("#repetitionsPreset");
+    await setInputValue(page, "#repetitionsPreset", 4);
+    await page.locator("#smartRepetitionPreset").evaluate(el => {
+      el.checked = !el.checked;
+      el.dispatchEvent(new Event("change", {bubbles: true}));
+    });
+
+    await expect(repetitions).toHaveValue("4");
   });
 });

@@ -51,7 +51,10 @@ export const SELECTORS = {
   // YouTube Section
   youtubeUrl: "#youtubeUrl",
   loadYoutubeBtn: "#loadYoutubeBtn",
-  youtubeSection: ".youtube-section",
+  youtubeSection: ".music-picker",
+  musicSheet: "#musicSheet",
+  musicPill: "#musicPill",
+  runMusicBtn: "#runMusicBtn",
 
   // Overlays
   updateOverlay: "#updateOverlay",
@@ -62,10 +65,9 @@ export const SELECTORS = {
   songCardThumbnail: ".song-card-thumbnail",
   songCardChannel: ".song-card-channel",
 
-  // Mode Toggle
-  linkModeBtn: "#linkModeBtn",
-  moodModeBtn: "button.mode-toggle-btn[popovertarget=\"moodPopover\"]",
-  genreModeBtn: "button.mode-toggle-btn[popovertarget=\"genrePopover\"]"
+  // Music sources (inside the music sheet)
+  moodModeBtn: "button.music-source[popovertarget=\"moodPopover\"]",
+  genreModeBtn: "button.music-source[popovertarget=\"genrePopover\"]"
 };
 
 /**

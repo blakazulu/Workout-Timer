@@ -505,7 +505,7 @@ test.describe("Timer Module - Segment Mode", () => {
   test("should handle segment mode vs simple mode distinction", async ({page}) => {
     const modeCheck = await page.evaluate(() => {
       const isSegmentMode = (segments) => {
-        return segments && Array.isArray(segments) && segments.length > 0;
+        return Boolean(segments && Array.isArray(segments) && segments.length > 0);
       };
 
       const segmentPlan = [
@@ -557,3 +557,284 @@ test.describe("Timer Module - Segment Mode", () => {
     expect(soundMapping.finalComplete).toBe("triple-beep");
   });
 });
+
+/**
+ * Real Timer module behavior (imports the live singleton used by the app).
+ * Audio is replaced by a stub that captures "sound finished" callbacks so tests
+ * control exactly when an end-of-interval sound finishes.
+ */
+test.describe("Timer Module - Real timer behavior", () => {
+  test.beforeEach(async ({page}) => {
+    await page.goto("/");
+    await page.waitForSelector("#settings", {state: "visible"});
+
+    await page.evaluate(async () => {
+      const {getTimer} = await import("/src/js/modules/timer.js");
+      const t = getTimer();
+      const captured = [];
+      t.audio = {
+        playAlert() {},
+        vibrate() {},
+        resumeContext() {},
+        playComplete(cb) { captured.push(cb); },
+        playRestEnd(cb) { captured.push(cb); },
+        playFinalComplete(cb) { captured.push(cb); }
+      };
+      // Tests that load segments directly run without an active plan
+      localStorage.removeItem("workout-timer-active-plan");
+      window.__t = t;
+      window.__captured = captured;
+      window.__threeSegments = [
+        {type: "hiit-work", name: "A", duration: 10, soundCue: "complete"},
+        {type: "complete-rest", name: "B", duration: 20, soundCue: "complete"},
+        {type: "hiit-work", name: "C", duration: 30, soundCue: "complete"}
+      ];
+    });
+  });
+
+  test("pausing during the end-of-interval sound and resuming continues to the next segment", async ({page}) => {
+    const result = await page.evaluate(() => {
+      const t = window.__t;
+      const cap = window.__captured;
+      t.loadPlanSegments(window.__threeSegments, 1, false);
+      t.start();
+      t.targetEndTime = Date.now() - 10; // segment A ends
+      t.tick();
+      const staleCallback = cap.pop();
+      t.start(); // pause while the bell plays
+      staleCallback(); // bell finishes while paused
+      t.start(); // resume
+      const replayed = cap.pop();
+      if (replayed) replayed();
+      const out = {index: t.currentSegmentIndex, time: t.currentTime, running: t.isRunning};
+      t.reset();
+      return out;
+    });
+
+    expect(result.index).toBe(1);
+    expect(result.time).toBe(20);
+    expect(result.running).toBe(true);
+  });
+
+  test("a stale sound callback after NEW TIMER does not skip the first segment", async ({page}) => {
+    const result = await page.evaluate(() => {
+      const t = window.__t;
+      const cap = window.__captured;
+      t.loadPlanSegments(window.__threeSegments, 1, false);
+      t.start();
+      t.targetEndTime = Date.now() - 10;
+      t.tick();
+      const staleCallback = cap.pop();
+      t.newTimer();
+      t.start(); // fresh start before the old bell finished
+      staleCallback();
+      const out = {index: t.currentSegmentIndex, time: t.currentTime};
+      t.reset();
+      return out;
+    });
+
+    expect(result.index).toBe(0);
+    expect(result.time).toBe(10);
+  });
+
+  test("start/pause is ignored while the final workout sound plays", async ({page}) => {
+    const result = await page.evaluate(() => {
+      const t = window.__t;
+      const cap = window.__captured;
+      t.loadPlanSegments([{type: "hiit-work", name: "Only", duration: 5, soundCue: "complete"}], 1, false);
+      t.start();
+      t.targetEndTime = Date.now() - 10;
+      t.tick(); // final segment ends -> final sound
+      t.start(); // user taps PAUSE during the final bells
+      const runningDuringFinal = t.isRunning;
+      cap.pop()(); // final sound ends
+      return {runningDuringFinal, runningAfter: t.isRunning, label: t.startBtn.textContent};
+    });
+
+    expect(result.runningDuringFinal).toBe(true);
+    expect(result.runningAfter).toBe(false);
+    expect(result.label).toBe("START");
+  });
+
+  test("resuming a preset with smart repetition keeps the current segment", async ({page}) => {
+    const result = await page.evaluate(async () => {
+      const {setActivePlan} = await import("/src/js/modules/plans/storage.js");
+      const t = window.__t;
+      setActivePlan("preset-beginner-hiit");
+      document.querySelector("#repetitionsPreset").value = "3";
+      document.querySelector("#smartRepetitionPreset").checked = true;
+      t.start();
+      const total = t.planSegments.length;
+      t.currentSegmentIndex = 4;
+      t.currentTime = 12;
+      t.targetEndTime = Date.now() + 12000;
+      t.start(); // pause
+      t.start(); // resume
+      const out = {index: t.currentSegmentIndex, total, after: t.planSegments.length, time: t.currentTime};
+      t.reset();
+      return out;
+    });
+
+    expect(result.index).toBe(4);
+    expect(result.after).toBe(result.total);
+    expect(result.time).toBe(12);
+  });
+
+  test("preset alert time input is used instead of the Quick Start one", async ({page}) => {
+    const alertTime = await page.evaluate(async () => {
+      const {setActivePlan} = await import("/src/js/modules/plans/storage.js");
+      const t = window.__t;
+      setActivePlan("preset-beginner-hiit");
+      document.querySelector("#alertTime").value = "3";
+      document.querySelector("#alertTimePreset").value = "10";
+      t.start();
+      const value = t.alertTime;
+      t.reset();
+      return value;
+    });
+
+    expect(alertTime).toBe(10);
+  });
+
+  test("empty, negative and out-of-range inputs are sanitized on start", async ({page}) => {
+    const result = await page.evaluate(async () => {
+      const {setActivePlan} = await import("/src/js/modules/plans/storage.js");
+      const t = window.__t;
+      setActivePlan("quick-start");
+      const $ = (s) => document.querySelector(s);
+
+      $("#duration").value = "";
+      $("#repetitions").value = "2";
+      $("#restTime").value = "10";
+      t.start();
+      const empty = {duration: t.duration, time: t.currentTime, input: $("#duration").value};
+      t.newTimer();
+
+      $("#duration").value = "99999";
+      $("#repetitions").value = "0";
+      $("#restTime").value = "-4";
+      t.start();
+      const outOfRange = {
+        duration: t.duration,
+        repetitions: t.repetitions,
+        restTime: t.restTime,
+        segments: t.planSegments.map(s => s.duration),
+        inputs: [$("#duration").value, $("#repetitions").value, $("#restTime").value]
+      };
+      t.reset();
+      return {empty, outOfRange};
+    });
+
+    expect(result.empty).toEqual({duration: 30, time: 30, input: "30"});
+    expect(result.outOfRange.duration).toBe(3600);
+    expect(result.outOfRange.repetitions).toBe(1);
+    expect(result.outOfRange.restTime).toBe(0);
+    expect(result.outOfRange.segments).toEqual([3600]);
+    expect(result.outOfRange.inputs).toEqual(["3600", "1", "0"]);
+  });
+
+  test("Quick Start picks up a rest time change even without a change event", async ({page}) => {
+    const segments = await page.evaluate(async () => {
+      const {setActivePlan} = await import("/src/js/modules/plans/storage.js");
+      const t = window.__t;
+      const $ = (s) => document.querySelector(s);
+      setActivePlan("quick-start");
+      $("#duration").value = "30";
+      $("#repetitions").value = "3";
+      $("#restTime").value = "10";
+      t.start();
+      t.newTimer();
+      $("#restTime").value = "20"; // e.g. typed on mobile, START tapped without blur
+      t.start();
+      const out = t.planSegments.map(s => s.duration);
+      t.reset();
+      return out;
+    });
+
+    expect(segments).toEqual([30, 20, 30, 20, 30]);
+  });
+
+  test("segments with missing or invalid durations are dropped", async ({page}) => {
+    const result = await page.evaluate(() => {
+      const t = window.__t;
+      t.loadPlanSegments([
+        {type: "hiit-work", name: "bad", duration: "abc"},
+        {type: "hiit-work", name: "zero", duration: 0},
+        {type: "hiit-work", name: "negative", duration: -5},
+        {type: "hiit-work", name: "ok", duration: 5}
+      ], 1, false);
+      const valid = {names: t.planSegments.map(s => s.name), segmentMode: t.isSegmentMode};
+
+      t.loadPlanSegments([{type: "hiit-work", name: "bad", duration: null}], 1, false);
+      return {valid, allInvalidSegmentMode: t.isSegmentMode};
+    });
+
+    expect(result.valid.names).toEqual(["ok"]);
+    expect(result.valid.segmentMode).toBe(true);
+    expect(result.allInvalidSegmentMode).toBe(false);
+  });
+
+  test("returning from background skips segments that fully elapsed", async ({page}) => {
+    const result = await page.evaluate(() => {
+      const t = window.__t;
+      t.loadPlanSegments([
+        {type: "hiit-work", name: "A", duration: 3, soundCue: "complete"},
+        {type: "complete-rest", name: "B", duration: 3, soundCue: "complete"},
+        {type: "hiit-work", name: "C", duration: 30, soundCue: "complete"}
+      ], 1, false);
+      t.start();
+      // Segment A ended 4.5s ago: B (3s) fully elapsed, 1.5s into C
+      t.targetEndTime = Date.now() - 4500;
+      document.dispatchEvent(new Event("visibilitychange"));
+      const out = {index: t.currentSegmentIndex, time: t.currentTime, sounds: window.__captured.length};
+      t.reset();
+      return out;
+    });
+
+    expect(result.index).toBe(2);
+    expect(result.time).toBeGreaterThanOrEqual(28);
+    expect(result.time).toBeLessThanOrEqual(29);
+    expect(result.sounds).toBe(0);
+  });
+
+  test("iOS visibility change does not request a second wake lock", async ({page}) => {
+    const result = await page.evaluate(() => {
+      const t = window.__t;
+      const manager = t.wakeLock;
+      let requests = 0;
+      const originalRequest = manager.request;
+      manager.request = async () => { requests++; return true; };
+      manager.wakeLock = {release: async () => {}}; // a lock is held
+      // The manager only re-acquires a lock that is still wanted (taken and not released)
+      const originalWanted = manager.wanted;
+      manager.wanted = true;
+      t.isIOS = true;
+      t.isRunning = true;
+      t.targetEndTime = null;
+      document.dispatchEvent(new Event("visibilitychange"));
+      t.isRunning = false;
+      t.isIOS = false;
+      manager.request = originalRequest;
+      manager.wakeLock = null;
+      manager.wanted = originalWanted;
+      return {requests, supported: manager.isSupported};
+    });
+
+    expect(result.requests).toBe(result.supported ? 1 : 0);
+  });
+
+  test("starting the timer resumes a suspended AudioContext", async ({page}) => {
+    const calls = await page.evaluate(() => {
+      const t = window.__t;
+      let resumed = 0;
+      t.audio.resumeContext = () => { resumed++; };
+      t.loadPlanSegments(window.__threeSegments, 1, false);
+      t.start();
+      t.reset();
+      return resumed;
+    });
+
+    expect(calls).toBe(1);
+  });
+});
+

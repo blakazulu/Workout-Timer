@@ -17,8 +17,8 @@
 /* Favorite Icon in Meta */
 .history-item-favorite-icon {
   @apply flex items-center;
-  color: #ff0096;
-  filter: drop-shadow(0 0 4px rgba(255, 0, 150, 0.6));
+  color: #ff5d73;
+  filter: drop-shadow(0 0 4px rgba(255, 93, 115, 0.6));
 }
 
 .history-item-favorite-icon svg {

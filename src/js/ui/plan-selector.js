@@ -316,6 +316,18 @@ function createPlanCard(plan, mode) {
     selectPlan(plan.id);
   });
 
+  // Keyboard: cards are focusable and Enter/Space selects (unless focus is on an inner button)
+  card.tabIndex = 0;
+  card.setAttribute("role", "button");
+  card.setAttribute("aria-label", `${plan.name}${isActive ? " (active)" : ""}`);
+  card.addEventListener("keydown", (e) => {
+    if (e.target !== card) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      selectPlan(plan.id);
+    }
+  });
+
   // Edit button handler (custom plans only)
   if (mode === "custom") {
     const editBtn = card.querySelector(".plan-edit-btn");
@@ -372,23 +384,29 @@ export function selectPlan(planId) {
   // Update active plan display
   updateActivePlanDisplay();
 
+  // Re-render so the Active badge moves to the newly selected card
+  renderPlanList(currentMode);
+
   // Close plan selector
   const selectorPopover = $("#planSelectorPopover");
   if (selectorPopover) {
     selectorPopover.hidePopover();
   }
 
-  // Apply plan settings to timer inputs (for simple mode backward compatibility)
-  if (plan.mode === "simple" || plan.duration !== undefined) {
+  // Apply Quick Start settings to the simple timer inputs.
+  // Only for the simple plan: presets also have a "duration" (their total length),
+  // which used to overwrite the Quick Start work duration (e.g. 15 min intervals).
+  // "??" keeps a rest time of 0 (|| turned it into 10).
+  if (plan.mode === "simple") {
     const durationInput = $("#duration");
     const alertTimeInput = $("#alertTime");
     const repetitionsInput = $("#repetitions");
     const restTimeInput = $("#restTime");
 
-    if (durationInput) durationInput.value = plan.duration || 30;
-    if (alertTimeInput) alertTimeInput.value = plan.alertTime || 3;
-    if (repetitionsInput) repetitionsInput.value = plan.repetitions || 3;
-    if (restTimeInput) restTimeInput.value = plan.restTime || 10;
+    if (durationInput) durationInput.value = plan.duration ?? 30;
+    if (alertTimeInput) alertTimeInput.value = plan.alertTime ?? 3;
+    if (repetitionsInput) repetitionsInput.value = plan.repetitions ?? 3;
+    if (restTimeInput) restTimeInput.value = plan.restTime ?? 10;
   }
 
   // Emit event for timer to load plan segments
@@ -499,10 +517,20 @@ function deletePlanWithConfirmation(planId) {
   // Add click handler for confirmation
   newConfirmBtn.addEventListener("click", () => {
     console.log(`[PlanSelector] Confirm delete clicked for: ${planId}`);
+    const wasActive = loadActivePlan() === planId;
     const success = deletePlan(planId);
 
     if (success) {
       console.log(`[PlanSelector] Plan deleted successfully: ${planId}`);
+
+      // The active plan is gone: switch to Quick Start so the timer and the
+      // settings panel stop using the deleted plan's segments
+      if (wasActive) {
+        const quickStart = getPlanById("quick-start");
+        if (quickStart && setActivePlan("quick-start")) {
+          eventBus.emit("plan:selected", {plan: quickStart});
+        }
+      }
 
       // Close modal
       modal.hidePopover();
@@ -543,6 +571,25 @@ function deletePlanWithConfirmation(planId) {
     }
   };
   modal.addEventListener("click", handleBackdropClick);
+
+  // A manual popover's backdrop is not hit-testable, so clicks outside the dialog land on
+  // the page behind it. Close on any click outside the dialog box while it is open.
+  const dialogBox = modal.querySelector(".delete-modal-content") || modal;
+  const handleOutsideClick = (e) => {
+    if (!modal.matches(":popover-open")) {
+      document.removeEventListener("click", handleOutsideClick, true);
+      return;
+    }
+    if (dialogBox.contains(e.target)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    document.removeEventListener("click", handleOutsideClick, true);
+    modal.removeEventListener("click", handleBackdropClick);
+    modal.hidePopover();
+    reopenSelector();
+  };
+  // Registered after the click that opened the modal has finished
+  setTimeout(() => document.addEventListener("click", handleOutsideClick, true), 0);
 
   // Show modal (this will close the plan selector even in manual mode)
   console.log("[PlanSelector] Showing delete confirmation modal");

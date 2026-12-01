@@ -1,63 +1,58 @@
 @reference "../../global.css";
 
-/* YouTube Controls */
+/* Search / paste-a-link row */
 .youtube-controls {
-  display: flex;
-  gap: var(--spacing-sm);
+  @apply flex relative;
+  gap: 8px;
 }
 
 .youtube-controls input {
-  background: rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(255, 0, 150, 0.3);
-  border-radius: var(--radius-sm);
-  color: #ff0096;
-  flex: 1;
+  @apply flex-1 min-w-0 outline-none;
+  background: var(--pulse-bg);
+  border: 1px solid var(--pulse-line);
+  border-radius: var(--pulse-radius);
+  color: var(--pulse-text);
   font-family: var(--font-family-base);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  outline: none;
-  padding: var(--spacing-sm);
-  transition: all 0.3s ease;
+  font-size: 16px; /* 16px stops iOS from zooming in on focus */
+  padding: 14px;
+  transition: border-color 0.15s;
+}
+
+.youtube-controls input::placeholder {
+  color: var(--pulse-muted);
 }
 
 .youtube-controls input:focus {
-  border-color: #ff0096;
-  box-shadow: 0 0 15px rgba(255, 0, 150, 0.3);
+  border-color: var(--pulse-work);
 }
 
 .youtube-controls button {
-  background: linear-gradient(135deg, #ff0096, #6464ff);
-  border: none;
-  border-radius: var(--radius-sm);
-  box-shadow: 0 0 15px rgba(255, 0, 150, 0.3);
-  color: var(--text-primary);
-  cursor: pointer;
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing);
-  padding: var(--spacing-sm) var(--spacing-lg);
-  text-transform: uppercase;
-  transition: all 0.3s ease;
+  @apply grid place-items-center flex-none cursor-pointer border-0;
+  background: var(--pulse-work);
+  border-radius: var(--pulse-radius);
+  width: 52px;
+  transition: transform 0.12s var(--pulse-ease);
 }
 
-.youtube-controls button:hover {
-  box-shadow: 0 0 25px rgba(255, 0, 150, 0.5);
-  transform: translateY(-2px);
+.youtube-controls button:active {
+  transform: scale(0.94);
 }
 
-/* SVG icon sizing for loadYoutubeBtn */
 .youtube-controls button .svg-icon {
-  height: 1.5em !important;
-  width: 1.5em !important;
+  filter: brightness(0);
+  height: 22px;
+  width: 22px;
 }
 
 .youtube-loading,
 .youtube-error {
-  border-radius: var(--radius-md);
-  bottom: var(--spacing-xl);
-  font-size: var(--font-size-xs);
+  border-radius: var(--pulse-radius);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+  color: var(--pulse-text);
+  font-size: 14px;
   left: 50%;
   min-width: 250px;
-  padding: var(--spacing-md);
+  padding: 14px 16px;
   position: fixed;
   text-align: center;
   transform: translateX(-50%);
@@ -65,11 +60,11 @@
 }
 
 .youtube-loading {
-  background: rgba(255, 87, 34, 0.9);
-  color: var(--text-primary);
+  background: var(--pulse-surface-2);
+  border: 1px solid var(--pulse-line);
 }
 
 .youtube-error {
-  background: rgba(255, 0, 110, 0.9);
-  color: var(--text-primary);
+  background: var(--pulse-danger);
+  color: #2a0a10;
 }

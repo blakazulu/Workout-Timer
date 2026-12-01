@@ -1,11 +1,25 @@
-<!-- Timer Display -->
+<!-- Timer Display (running workout) -->
 <div class="timer-display hidden" id="timerDisplay">
-  <div class="timer-value" id="timerValue">00:00</div>
-  <div class="rep-counter" id="repCounter">Ready</div>
+  <div class="run-head">
+    <span class="phase-tag" id="phaseTag">Work</span>
+    <span class="run-progress" id="runProgress"></span>
+    <span class="rep-counter" id="repCounter">Ready</span>
+  </div>
 
-  <!-- Segment Timeline (shown in segment mode) -->
+  <div class="dial">
+    <svg aria-hidden="true" class="dial-svg" viewBox="0 0 300 300">
+      <circle class="dial-track" cx="150" cy="150" r="136"/>
+      <circle class="dial-progress" cx="150" cy="150" id="timerRing" pathLength="1" r="136"/>
+    </svg>
+    <div class="dial-center">
+      <div aria-live="off" class="timer-value" id="timerValue">00:00</div>
+    </div>
+  </div>
+
+  <p class="timer-next" id="timerNext"></p>
+
+  <!-- Segment Timeline (shown in plan mode) -->
   <div class="segment-timeline hidden" id="segmentTimeline">
-    <!-- Top Slot - Previous/Start -->
     <div class="segment-item" id="segmentPrevious">
       <div class="segment-icon">
         <img alt="Previous" class="svg-icon" src="/svg-icons/check-validation/checkmark-circle-01.svg"/>
@@ -15,8 +29,6 @@
         <span class="segment-duration">2:00</span>
       </div>
     </div>
-
-    <!-- Middle Slot - Current (ACTIVE) -->
     <div class="segment-item active" id="segmentCurrent">
       <div class="segment-icon">
         <img alt="Current" class="svg-icon" src="/svg-icons/energy/fire.svg"/>
@@ -26,8 +38,6 @@
         <span class="segment-duration">0:30</span>
       </div>
     </div>
-
-    <!-- Bottom Slot - Next/Complete -->
     <div class="segment-item" id="segmentNext">
       <div class="segment-icon">
         <img alt="Next" class="svg-icon" src="/svg-icons/media/pause.svg"/>
@@ -39,5 +49,5 @@
     </div>
   </div>
 
-  <div class="gesture-hint">Double tap to start • Swipe down for new timer</div>
+  <div class="gesture-hint">Double tap to pause - swipe down to end</div>
 </div>

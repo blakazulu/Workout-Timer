@@ -36,8 +36,17 @@ class Analytics {
       return;
     }
 
-    // Allow user to opt-out via localStorage
-    const hasOptedOut = localStorage.getItem("analytics_opt_out") === "true";
+    // Allow user to opt-out via localStorage.
+    // Reading storage can throw (blocked cookies/storage, some private modes);
+    // analytics must never break app startup, so treat that as "disabled".
+    let hasOptedOut;
+    try {
+      hasOptedOut = localStorage.getItem("analytics_opt_out") === "true";
+    } catch (error) {
+      console.warn("[Analytics] Storage unavailable, analytics disabled:", error);
+      this.enabled = false;
+      return;
+    }
     if (hasOptedOut) {
       console.log("[Analytics] User has opted out");
       this.enabled = false;
@@ -189,11 +198,19 @@ class Analytics {
    * Allow user to opt out of analytics
    */
   optOut() {
-    localStorage.setItem("analytics_opt_out", "true");
+    try {
+      localStorage.setItem("analytics_opt_out", "true");
+    } catch (error) {
+      console.warn("[Analytics] Could not persist opt-out:", error);
+    }
     this.enabled = false;
 
     if (this.initialized) {
-      posthog.opt_out_capturing();
+      try {
+        posthog.opt_out_capturing();
+      } catch (error) {
+        console.error("[Analytics] Error opting out:", error);
+      }
     }
 
     console.log("[Analytics] User opted out");
@@ -203,11 +220,19 @@ class Analytics {
    * Allow user to opt in to analytics
    */
   optIn() {
-    localStorage.removeItem("analytics_opt_out");
+    try {
+      localStorage.removeItem("analytics_opt_out");
+    } catch (error) {
+      console.warn("[Analytics] Could not clear opt-out:", error);
+    }
     this.enabled = true;
 
     if (this.initialized) {
-      posthog.opt_in_capturing();
+      try {
+        posthog.opt_in_capturing();
+      } catch (error) {
+        console.error("[Analytics] Error opting in:", error);
+      }
     }
 
     console.log("[Analytics] User opted in");

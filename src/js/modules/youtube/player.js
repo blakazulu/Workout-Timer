@@ -3,6 +3,7 @@
  */
 
 import {$} from "../../utils/dom.js";
+import {extractVideoId} from "../../utils/youtube-search.js";
 
 export class YouTubePlayer {
   constructor(elementId) {
@@ -19,6 +20,7 @@ export class YouTubePlayer {
     this.originalUrl = ""; // Store original URL for history
     this.onEmbeddingError = null; // Callback for embedding errors (101/150)
     this._loadingTimeout = null;
+    this.historySaved = false; // True once the current video has been recorded in history
 
     // Load YouTube IFrame API
     this.loadAPI();
@@ -55,20 +57,9 @@ export class YouTubePlayer {
    * @returns {string|null} Video ID or null
    */
   extractVideoId(url) {
-    if (!url) return null;
-
-    let videoId = "";
-
-    // Handle youtube.com/watch?v= format
-    if (url.includes("youtube.com/watch")) {
-      videoId = url.split("v=")[1]?.split("&")[0];
-    }
-    // Handle youtu.be/ format
-    else if (url.includes("youtu.be/")) {
-      videoId = url.split("/").pop()?.split("?")[0];
-    }
-
-    return videoId || null;
+    // Shared parser: handles shorts/embed/live/music/m./youtu.be links and
+    // rejects anything that is not a valid 11-character video ID
+    return extractVideoId(url);
   }
 
   /**

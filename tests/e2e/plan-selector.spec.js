@@ -8,7 +8,8 @@ import {
   clearStorage,
   waitForAppReady,
   wait,
-  disablePostHog
+  disablePostHog,
+  getActivePlanName
 } from "../helpers/test-helpers.js";
 
 test.describe("Plan Selector - Opening and Closing", () => {
@@ -20,7 +21,7 @@ test.describe("Plan Selector - Opening and Closing", () => {
   });
 
   test("should open plan selector when clicking active plan button", async ({page}) => {
-    const selectPlanBtn = page.locator("#selectPlanBtn");
+    const selectPlanBtn = page.locator("#settingsPlanBtn");
     await selectPlanBtn.click();
     await wait(300);
 
@@ -32,7 +33,7 @@ test.describe("Plan Selector - Opening and Closing", () => {
 
   test("should close plan selector when clicking close button", async ({page}) => {
     // Open selector
-    await page.locator("#selectPlanBtn").click();
+    await page.locator("#settingsPlanBtn").click();
     await wait(300);
 
     // Close it
@@ -47,10 +48,10 @@ test.describe("Plan Selector - Opening and Closing", () => {
   });
 
   test("should display plan selector header", async ({page}) => {
-    await page.locator("#selectPlanBtn").click();
+    await page.locator("#settingsPlanBtn").click();
     await wait(300);
 
-    const header = page.locator(".plan-selector-popover h3");
+    const header = page.locator(".plan-selector-header h3");
     const headerText = await header.textContent();
 
     expect(headerText).toContain("Select Workout Plan");
@@ -63,7 +64,7 @@ test.describe("Plan Selector - Mode Tabs", () => {
     await page.goto("/");
     await waitForAppReady(page);
     await clearStorage(page);
-    await page.locator("#selectPlanBtn").click();
+    await page.locator("#settingsPlanBtn").click();
     await wait(300);
   });
 
@@ -75,7 +76,7 @@ test.describe("Plan Selector - Mode Tabs", () => {
   });
 
   test("should show Simple, Built-in Plans, and My Plans tabs", async ({page}) => {
-    const tabTexts = await page.locator(".plan-mode-tab").allTextContents();
+    const tabTexts = (await page.locator(".plan-mode-tab").allTextContents()).map(t => t.trim());
 
     expect(tabTexts).toContain("Simple");
     expect(tabTexts).toContain("Built-in Plans");
@@ -133,7 +134,7 @@ test.describe("Plan Selector - Simple Mode", () => {
     await page.goto("/");
     await waitForAppReady(page);
     await clearStorage(page);
-    await page.locator("#selectPlanBtn").click();
+    await page.locator("#settingsPlanBtn").click();
     await wait(300);
   });
 
@@ -145,17 +146,17 @@ test.describe("Plan Selector - Simple Mode", () => {
   });
 
   test("should show current settings in Quick Start card", async ({page}) => {
-    const planCard = page.locator(".plan-card").first();
+    const planCard = page.locator(".quick-start-card");
     const cardText = await planCard.textContent();
 
-    // Should show duration, rest, reps
-    expect(cardText).toMatch(/\d+s work/);
-    expect(cardText).toMatch(/\d+s rest/);
-    expect(cardText).toMatch(/\d+ sets/);
+    // Quick Start card lists the settings it controls
+    expect(cardText).toContain("Duration");
+    expect(cardText).toContain("Rest Time");
+    expect(cardText).toContain("Repetitions");
   });
 
   test("should select Quick Start when clicked", async ({page}) => {
-    const quickStartCard = page.locator(".plan-card").first();
+    const quickStartCard = page.locator(".quick-start-card");
     await quickStartCard.click();
     await wait(500);
 
@@ -164,10 +165,9 @@ test.describe("Plan Selector - Simple Mode", () => {
     const isOpen = await popover.evaluate(el => el.matches(":popover-open"));
     expect(isOpen).toBe(false);
 
-    // Active plan display should update
-    const activePlanName = page.locator("#currentPlanName");
-    const name = await activePlanName.textContent();
-    expect(name).toBe("Quick Start");
+    // Setup screen shows the Quick Start (simple) layout
+    await expect(page.locator("#simpleSettings")).toBeVisible();
+    expect(await getActivePlanName(page)).toBe("Quick Start");
   });
 });
 
@@ -177,7 +177,7 @@ test.describe("Plan Selector - Built-in Plans Mode", () => {
     await page.goto("/");
     await waitForAppReady(page);
     await clearStorage(page);
-    await page.locator("#selectPlanBtn").click();
+    await page.locator("#settingsPlanBtn").click();
     await wait(300);
 
     // Switch to Built-in Plans tab
@@ -186,31 +186,31 @@ test.describe("Plan Selector - Built-in Plans Mode", () => {
   });
 
   test("should display 12 preset plans", async ({page}) => {
-    const planCards = page.locator(".plan-card");
+    const planCards = page.locator("#planList .plan-card");
     const count = await planCards.count();
 
     expect(count).toBe(12);
   });
 
   test("should show plan names and descriptions", async ({page}) => {
-    const firstCard = page.locator(".plan-card").first();
-    const hasName = await firstCard.locator(".plan-card-title").count();
-    const hasDescription = await firstCard.locator(".plan-card-description").count();
+    const firstCard = page.locator("#planList .plan-card").first();
+    const hasName = await firstCard.locator(".plan-name").count();
+    const hasDescription = await firstCard.locator(".plan-description").count();
 
     expect(hasName).toBeGreaterThan(0);
     expect(hasDescription).toBeGreaterThan(0);
   });
 
   test("should show duration for each preset", async ({page}) => {
-    const firstCard = page.locator(".plan-card").first();
+    const firstCard = page.locator("#planList .plan-card").first();
     const cardText = await firstCard.textContent();
 
-    // Should contain duration info (minutes)
-    expect(cardText).toMatch(/\d+ min/);
+    // Should contain duration info (mm:ss)
+    expect(cardText).toMatch(/Total Duration - \d{2}:\d{2}/);
   });
 
   test("should show segment count for each preset", async ({page}) => {
-    const firstCard = page.locator(".plan-card").first();
+    const firstCard = page.locator("#planList .plan-card").first();
     const cardText = await firstCard.textContent();
 
     // Should contain segment count
@@ -218,8 +218,8 @@ test.describe("Plan Selector - Built-in Plans Mode", () => {
   });
 
   test("should select preset plan when clicked", async ({page}) => {
-    const firstPreset = page.locator(".plan-card").first();
-    const presetName = await firstPreset.locator(".plan-card-title").textContent();
+    const firstPreset = page.locator("#planList .plan-card").first();
+    const presetName = await firstPreset.locator(".plan-name").textContent();
 
     await firstPreset.click();
     await wait(500);
@@ -229,33 +229,32 @@ test.describe("Plan Selector - Built-in Plans Mode", () => {
     const isOpen = await popover.evaluate(el => el.matches(":popover-open"));
     expect(isOpen).toBe(false);
 
-    // Active plan display should update
-    const activePlanName = page.locator("#currentPlanName");
-    const name = await activePlanName.textContent();
-    expect(name).toBe(presetName);
+    // Setup screen shows the selected preset
+    await expect(page.locator("#presetSettings")).toBeVisible();
+    expect(await getActivePlanName(page)).toBe(presetName);
   });
 
   test("should show active badge on selected plan", async ({page}) => {
     // Select first preset
-    const firstPreset = page.locator(".plan-card").first();
+    const firstPreset = page.locator("#planList .plan-card").first();
     await firstPreset.click();
     await wait(500);
 
     // Reopen selector
-    await page.locator("#selectPlanBtn").click();
+    await page.locator("#settingsPlanBtn").click();
     await wait(300);
     await page.locator(".plan-mode-tab[data-mode='preset']").click();
     await wait(300);
 
     // First card should have active badge
-    const activeBadge = page.locator(".plan-card.active-plan .active-badge");
+    const activeBadge = page.locator("#planList .plan-card.active-plan .active-badge");
     const isVisible = await activeBadge.isVisible();
 
     expect(isVisible).toBe(true);
   });
 
   test("should have Beginner HIIT preset", async ({page}) => {
-    const cards = page.locator(".plan-card");
+    const cards = page.locator("#planList .plan-card");
     const allTexts = await cards.allTextContents();
     const hasBeginner = allTexts.some(text => text.includes("Beginner HIIT"));
 
@@ -263,7 +262,7 @@ test.describe("Plan Selector - Built-in Plans Mode", () => {
   });
 
   test("should have Tabata Protocol preset", async ({page}) => {
-    const cards = page.locator(".plan-card");
+    const cards = page.locator("#planList .plan-card");
     const allTexts = await cards.allTextContents();
     const hasTabata = allTexts.some(text => text.includes("Tabata"));
 
@@ -277,7 +276,7 @@ test.describe("Plan Selector - My Plans Mode", () => {
     await page.goto("/");
     await waitForAppReady(page);
     await clearStorage(page);
-    await page.locator("#selectPlanBtn").click();
+    await page.locator("#settingsPlanBtn").click();
     await wait(300);
 
     // Switch to My Plans tab
@@ -349,7 +348,7 @@ test.describe("Plan Selector - My Plans Mode", () => {
       savePlan({
         name: "Editable Plan",
         mode: "custom",
-        segments: []
+        segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
       });
     });
 
@@ -359,8 +358,8 @@ test.describe("Plan Selector - My Plans Mode", () => {
     await page.locator(".plan-mode-tab[data-mode='custom']").click();
     await wait(300);
 
-    const editBtn = page.locator(".plan-edit-btn").first();
-    const deleteBtn = page.locator(".plan-delete-btn").first();
+    const editBtn = page.locator("#planList .plan-edit-btn").first();
+    const deleteBtn = page.locator("#planList .plan-delete-btn").first();
 
     const editVisible = await editBtn.isVisible();
     const deleteVisible = await deleteBtn.isVisible();
@@ -376,7 +375,7 @@ test.describe("Plan Selector - My Plans Mode", () => {
       savePlan({
         name: "Edit Me",
         mode: "custom",
-        segments: []
+        segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
       });
     });
 
@@ -387,7 +386,7 @@ test.describe("Plan Selector - My Plans Mode", () => {
     await wait(300);
 
     // Click edit button
-    const editBtn = page.locator(".plan-edit-btn").first();
+    const editBtn = page.locator("#planList .plan-edit-btn").first();
     await editBtn.click();
     await wait(500);
 
@@ -407,7 +406,7 @@ test.describe("Plan Selector - My Plans Mode", () => {
       savePlan({
         name: "Delete Me",
         mode: "custom",
-        segments: []
+        segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
       });
     });
 
@@ -418,7 +417,7 @@ test.describe("Plan Selector - My Plans Mode", () => {
     await wait(300);
 
     // Click delete button
-    const deleteBtn = page.locator(".plan-delete-btn").first();
+    const deleteBtn = page.locator("#planList .plan-delete-btn").first();
     await deleteBtn.click();
     await wait(300);
 
@@ -440,7 +439,7 @@ test.describe("Plan Selector - My Plans Mode", () => {
       savePlan({
         name: "Cancel Delete",
         mode: "custom",
-        segments: []
+        segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
       });
     });
 
@@ -451,7 +450,7 @@ test.describe("Plan Selector - My Plans Mode", () => {
     await wait(300);
 
     // Click delete button
-    const deleteBtn = page.locator(".plan-delete-btn").first();
+    const deleteBtn = page.locator("#planList .plan-delete-btn").first();
     await deleteBtn.click();
     await wait(300);
 
@@ -483,7 +482,7 @@ test.describe("Plan Selector - My Plans Mode", () => {
       savePlan({
         name: "Confirm Delete",
         mode: "custom",
-        segments: []
+        segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
       });
     });
 
@@ -494,7 +493,7 @@ test.describe("Plan Selector - My Plans Mode", () => {
     await wait(300);
 
     // Click delete button
-    const deleteBtn = page.locator(".plan-delete-btn").first();
+    const deleteBtn = page.locator("#planList .plan-delete-btn").first();
     await deleteBtn.click();
     await wait(300);
 
@@ -526,7 +525,7 @@ test.describe("Plan Selector - My Plans Mode", () => {
       savePlan({
         name: "Backdrop Test",
         mode: "custom",
-        segments: []
+        segments: [{type: "warmup", duration: 60, name: "Warm-up"}]
       });
     });
 
@@ -537,13 +536,14 @@ test.describe("Plan Selector - My Plans Mode", () => {
     await wait(300);
 
     // Click delete button
-    const deleteBtn = page.locator(".plan-delete-btn").first();
+    const deleteBtn = page.locator("#planList .plan-delete-btn").first();
     await deleteBtn.click();
     await wait(300);
 
-    // Click on modal backdrop (the modal element itself, not its content)
+    // Click on the modal backdrop (top-left corner of the viewport, outside the
+    // modal box; clicks on ::backdrop are dispatched to the modal element)
     const modal = page.locator("#deleteConfirmationModal");
-    await modal.click({position: {x: 5, y: 5}});
+    await page.mouse.click(5, 5);
     await wait(300);
 
     // Modal should be closed
@@ -566,51 +566,44 @@ test.describe("Plan Selector - Active Plan Display", () => {
   });
 
   test("should show 'Quick Start' by default", async ({page}) => {
-    const activePlanName = page.locator("#currentPlanName");
-    const name = await activePlanName.textContent();
-
-    expect(name).toBe("Quick Start");
+    await expect(page.locator("#simpleSettings")).toBeVisible();
+    expect(await getActivePlanName(page)).toBe("Quick Start");
   });
 
   test("should update display when selecting different plan", async ({page}) => {
     // Open selector and select preset
-    await page.locator("#selectPlanBtn").click();
+    await page.locator("#settingsPlanBtn").click();
     await wait(300);
     await page.locator(".plan-mode-tab[data-mode='preset']").click();
     await wait(300);
 
-    const firstPreset = page.locator(".plan-card").first();
-    const presetName = await firstPreset.locator(".plan-card-title").textContent();
+    const firstPreset = page.locator("#planList .plan-card").first();
+    const presetName = await firstPreset.locator(".plan-name").textContent();
     await firstPreset.click();
     await wait(500);
 
     // Check updated display
-    const activePlanName = page.locator("#currentPlanName");
-    const name = await activePlanName.textContent();
-
-    expect(name).toBe(presetName);
+    expect(await getActivePlanName(page)).toBe(presetName);
   });
 
   test("should persist active plan selection", async ({page}) => {
     // Select a preset plan
-    await page.locator("#selectPlanBtn").click();
+    await page.locator("#settingsPlanBtn").click();
     await wait(300);
     await page.locator(".plan-mode-tab[data-mode='preset']").click();
     await wait(300);
-    await page.locator(".plan-card").first().click();
+    await page.locator("#planList .plan-card").first().click();
     await wait(500);
 
-    const selectedName = await page.locator("#currentPlanName").textContent();
+    const selectedName = await getActivePlanName(page);
+    expect(selectedName).not.toBe("Quick Start");
 
     // Reload page
     await page.reload();
     await waitForAppReady(page);
 
     // Active plan should still be set
-    const activePlanName = page.locator("#currentPlanName");
-    const name = await activePlanName.textContent();
-
-    expect(name).toBe(selectedName);
+    expect(await getActivePlanName(page)).toBe(selectedName);
   });
 });
 
@@ -623,7 +616,7 @@ test.describe("Plan Selector - Accessibility", () => {
   });
 
   test("should be keyboard accessible - open with Enter", async ({page}) => {
-    const selectPlanBtn = page.locator("#selectPlanBtn");
+    const selectPlanBtn = page.locator("#settingsPlanBtn");
     await selectPlanBtn.focus();
     await page.keyboard.press("Enter");
     await wait(300);
@@ -635,7 +628,7 @@ test.describe("Plan Selector - Accessibility", () => {
   });
 
   test("should be keyboard accessible - close with Escape", async ({page}) => {
-    await page.locator("#selectPlanBtn").click();
+    await page.locator("#settingsPlanBtn").click();
     await wait(300);
 
     await page.keyboard.press("Escape");
@@ -648,7 +641,7 @@ test.describe("Plan Selector - Accessibility", () => {
   });
 
   test("should be keyboard accessible - navigate tabs with Tab key", async ({page}) => {
-    await page.locator("#selectPlanBtn").click();
+    await page.locator("#settingsPlanBtn").click();
     await wait(300);
 
     // Focus first tab
@@ -662,12 +655,12 @@ test.describe("Plan Selector - Accessibility", () => {
   });
 
   test("plan cards should be clickable with Enter key", async ({page}) => {
-    await page.locator("#selectPlanBtn").click();
+    await page.locator("#settingsPlanBtn").click();
     await wait(300);
     await page.locator(".plan-mode-tab[data-mode='preset']").click();
     await wait(300);
 
-    const firstCard = page.locator(".plan-card").first();
+    const firstCard = page.locator("#planList .plan-card").first();
     await firstCard.focus();
     await page.keyboard.press("Enter");
     await wait(500);
@@ -677,5 +670,81 @@ test.describe("Plan Selector - Accessibility", () => {
     const isOpen = await popover.evaluate(el => el.matches(":popover-open"));
 
     expect(isOpen).toBe(false);
+  });
+});
+
+test.describe("Plan Selector - Quick Start settings integrity", () => {
+  test.beforeEach(async ({page}) => {
+    await disablePostHog(page);
+    await page.goto("/");
+    await waitForAppReady(page);
+    await clearStorage(page);
+  });
+
+  test("selecting a preset does not overwrite the Quick Start inputs", async ({page}) => {
+    const values = await page.evaluate(async () => {
+      const $ = (s) => document.querySelector(s);
+      $("#duration").value = "45";
+      $("#restTime").value = "15";
+      const {selectPlan} = await import("/src/js/ui/plan-selector.js");
+      selectPlan("preset-beginner-hiit");
+      return {duration: $("#duration").value, restTime: $("#restTime").value};
+    });
+
+    expect(values).toEqual({duration: "45", restTime: "15"});
+  });
+
+  test("selecting Quick Start keeps a rest time of 0", async ({page}) => {
+    await page.evaluate(() => {
+      localStorage.setItem("workout-timer-settings", JSON.stringify({
+        duration: 40, alertTime: 3, repetitions: 4, restTime: 0
+      }));
+    });
+    await page.reload();
+    await waitForAppReady(page);
+
+    const restTime = await page.evaluate(async () => {
+      const {selectPlan} = await import("/src/js/ui/plan-selector.js");
+      selectPlan("quick-start");
+      return document.querySelector("#restTime").value;
+    });
+
+    expect(restTime).toBe("0");
+  });
+
+  test("deleting the active custom plan falls back to Quick Start", async ({page}) => {
+    await page.evaluate(async () => {
+      const {savePlan} = await import("/src/js/modules/plans/storage.js");
+      const {selectPlan} = await import("/src/js/ui/plan-selector.js");
+      const result = savePlan({
+        name: "Doomed Plan",
+        mode: "custom",
+        segments: [{type: "work", name: "Doomed Work", duration: 42}]
+      });
+      selectPlan(result.planId);
+    });
+    await expect(page.locator("#customSettings")).toBeVisible();
+
+    await page.locator("#settingsPlanBtn").click();
+    await wait(300);
+    await page.locator(".plan-mode-tab[data-mode='custom']").click();
+    await wait(300);
+    await page.locator("#planList .plan-delete-btn").first().click();
+    await wait(300);
+    await page.locator("#confirmDeleteBtn").click();
+    await wait(500);
+
+    const state = await page.evaluate(async () => {
+      const {loadActivePlan} = await import("/src/js/modules/plans/storage.js");
+      const segments = window.getTimer().planSegments || [];
+      return {
+        activePlan: loadActivePlan(),
+        segmentNames: segments.map(s => s.name)
+      };
+    });
+
+    expect(state.activePlan).toBe("quick-start");
+    expect(state.segmentNames).not.toContain("Doomed Work");
+    await expect(page.locator("#simpleSettings")).toBeVisible();
   });
 });

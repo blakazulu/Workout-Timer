@@ -32,7 +32,7 @@ export function renderFavorites(loadYouTubeModule, showNotification) {
     console.log(`  ${index + 1}. ${title} - ${channel} (${videoId})`);
 
     const thumbnail = song.thumbnail
-      ? `<img src="${song.thumbnail}" alt="${escapeHtml(title)}" class="song-card-thumbnail" loading="lazy">`
+      ? `<img src="${escapeHtml(song.thumbnail)}" alt="${escapeHtml(title)}" class="song-card-thumbnail" loading="lazy">`
       : `<div class="song-card-no-thumbnail">
            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
              <polygon points="5 3 19 12 5 21 5 3"></polygon>

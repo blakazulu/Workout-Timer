@@ -2,6 +2,8 @@
  * Favorites UI Utils - Utility functions
  */
 
+import {escapeHtml as escapeHtmlSafe} from "../../utils/dom.js";
+
 /**
  * Format duration in seconds to MM:SS or HH:MM:SS
  * @param {number} seconds
@@ -29,7 +31,5 @@ export function formatDuration(seconds) {
  * @returns {string}
  */
 export function escapeHtml(text) {
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
+  return escapeHtmlSafe(text);
 }

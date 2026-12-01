@@ -8,6 +8,16 @@
  * See: /netlify/functions/posthog-proxy.js
  */
 
+import {getAdminKey, logout} from "./auth.js";
+
+/**
+ * Headers for the admin proxy: the server checks the admin key on every call
+ * @returns {Object}
+ */
+function proxyHeaders() {
+  return {"Content-Type": "application/json", "x-admin-key": getAdminKey() ?? ""};
+}
+
 const PROJECT_ID = "235590"; // Your PostHog project ID
 
 /**
@@ -19,11 +29,16 @@ export async function queryPostHog(query) {
   try {
     const response = await fetch("/.netlify/functions/posthog-proxy", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: proxyHeaders(),
       body: JSON.stringify({query})
     });
+
+    // Key no longer accepted (changed on the server or session expired): back to login
+    if (response.status === 401) {
+      logout();
+      window.location.reload();
+      throw new Error("Admin session is no longer valid");
+    }
 
     if (!response.ok) {
       throw new Error(`PostHog query failed: ${response.statusText}`);
@@ -876,7 +891,7 @@ export async function checkProxyHealth() {
   try {
     const response = await fetch("/.netlify/functions/posthog-proxy", {
       method: "POST",
-      headers: {"Content-Type": "application/json"},
+      headers: proxyHeaders(),
       body: JSON.stringify({
         query: {
           kind: "TrendsQuery",

@@ -27,16 +27,9 @@ export function initPWAInstall() {
   // Detect if running as installed PWA
   detectStandaloneMode();
 
-  // TEST MODE: Show banner after 3 seconds on mobile (even without beforeinstallprompt)
-  // Remove this in production or when beforeinstallprompt works
-  if (window.innerWidth < 768 && !isStandalone()) {
-    setTimeout(() => {
-      if (!hasShownBanner) {
-        console.log("TEST MODE: Showing install banner");
-        showInstallBanner();
-      }
-    }, 3000);
-  }
+  // The banner is shown only from handleBeforeInstallPrompt, i.e. when the browser can
+  // actually install the app. (A forced "test mode" banner used to appear on every phone,
+  // including iOS, where its Install button could do nothing.)
 }
 
 /**

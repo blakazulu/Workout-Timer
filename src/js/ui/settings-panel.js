@@ -7,6 +7,9 @@ import {getPlanById, loadActivePlan} from "../modules/plans/index.js";
 import {eventBus} from "../core/event-bus.js";
 import {formatTime} from "../utils/time.js";
 
+// Marks "plan:selected" events this panel emits itself after an input change
+const SETTINGS_PANEL_SOURCE = "settings-panel";
+
 /**
  * Initialize settings panel
  */
@@ -14,7 +17,16 @@ export function initSettingsPanel() {
   console.log("[SettingsPanel] Initializing dynamic settings panel...");
 
   // Listen for plan selection events
-  eventBus.on("plan:selected", ({plan}) => {
+  eventBus.on("plan:selected", (data = {}) => {
+    const {plan, source} = data || {};
+    // setActivePlan() also emits "plan:selected" with only {planId, planName, mode}
+    if (!plan) return;
+
+    // Re-emitted by this panel after the user changed repetitions / smart repetition:
+    // the timer reloads the plan, but the inputs must keep what the user typed
+    // (re-populating them reset repetitions back to the plan default of 3)
+    if (source === SETTINGS_PANEL_SOURCE) return;
+
     console.log("[SettingsPanel] Plan selected, updating panel:", plan.mode);
     updateSettingsPanel(plan);
   });
@@ -51,25 +63,33 @@ export function initSettingsPanel() {
   const repetitionsPresetInput = document.getElementById("repetitionsPreset");
   const repetitionsCustomInput = document.getElementById("repetitionsCustom");
 
+  // Reload the active plan into the timer with the new values (without
+  // re-populating the inputs, see the "plan:selected" listener above)
+  const reloadActivePlan = (reason) => {
+    console.log(`[SettingsPanel] ${reason} changed, reloading plan`);
+    const plan = getPlanById(loadActivePlan());
+    if (plan) {
+      eventBus.emit("plan:selected", {plan, source: SETTINGS_PANEL_SOURCE});
+    }
+  };
+
+  // Keep typed repetitions inside the input's min/max (1-99)
+  const clampRepetitions = (input) => {
+    const value = parseInt(input.value, 10);
+    input.value = Number.isFinite(value) ? Math.min(99, Math.max(1, value)) : 3;
+  };
+
   if (repetitionsPresetInput) {
     repetitionsPresetInput.addEventListener("change", () => {
-      console.log("[SettingsPanel] Preset repetitions changed, reloading plan");
-      const activePlanId = loadActivePlan();
-      const plan = getPlanById(activePlanId);
-      if (plan) {
-        eventBus.emit("plan:selected", {plan});
-      }
+      clampRepetitions(repetitionsPresetInput);
+      reloadActivePlan("Preset repetitions");
     });
   }
 
   if (repetitionsCustomInput) {
     repetitionsCustomInput.addEventListener("change", () => {
-      console.log("[SettingsPanel] Custom repetitions changed, reloading plan");
-      const activePlanId = loadActivePlan();
-      const plan = getPlanById(activePlanId);
-      if (plan) {
-        eventBus.emit("plan:selected", {plan});
-      }
+      clampRepetitions(repetitionsCustomInput);
+      reloadActivePlan("Custom repetitions");
     });
   }
 
@@ -79,23 +99,13 @@ export function initSettingsPanel() {
 
   if (smartRepetitionPresetCheckbox) {
     smartRepetitionPresetCheckbox.addEventListener("change", () => {
-      console.log("[SettingsPanel] Preset smart repetition changed, reloading plan");
-      const activePlanId = loadActivePlan();
-      const plan = getPlanById(activePlanId);
-      if (plan) {
-        eventBus.emit("plan:selected", {plan});
-      }
+      reloadActivePlan("Preset smart repetition");
     });
   }
 
   if (smartRepetitionCustomCheckbox) {
     smartRepetitionCustomCheckbox.addEventListener("change", () => {
-      console.log("[SettingsPanel] Custom smart repetition changed, reloading plan");
-      const activePlanId = loadActivePlan();
-      const plan = getPlanById(activePlanId);
-      if (plan) {
-        eventBus.emit("plan:selected", {plan});
-      }
+      reloadActivePlan("Custom smart repetition");
     });
   }
 

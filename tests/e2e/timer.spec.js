@@ -5,7 +5,15 @@
  */
 
 import {expect, test} from "@playwright/test";
-import {clearStorage, disablePostHog, mockAudioAPI, wait, waitForAppReady} from "../helpers/test-helpers.js";
+import {
+  clearStorage,
+  clickStepper,
+  disablePostHog,
+  holdButton,
+  mockAudioAPI,
+  wait,
+  waitForAppReady
+} from "../helpers/test-helpers.js";
 import {SELECTORS} from "../helpers/selectors.js";
 
 test.describe("Timer Functionality", () => {
@@ -58,10 +66,8 @@ test.describe("Timer Functionality", () => {
     await startButton.click();
     await wait(500);
 
-    // Button text should change (start button changes to show different text when running)
-    const buttonText = await startButton.textContent();
-    // Note: Actual implementation may vary - button might hide/show different elements
-    expect(buttonText).toBeDefined();
+    // Button text changes to PAUSE while running
+    await expect(startButton).toHaveText("PAUSE");
   });
 
   test("should reset timer when RESET button is clicked", async ({page}) => {
@@ -70,21 +76,18 @@ test.describe("Timer Functionality", () => {
     await startButton.click();
     await wait(2000);
 
-    // Click reset if visible
+    // End workout: the reset button needs a press-and-hold
     const resetButton = page.locator(SELECTORS.resetButton);
-    const isResetVisible = await resetButton.isVisible().catch(() => false);
+    await expect(resetButton).toBeVisible();
+    await holdButton(page, SELECTORS.resetButton);
 
-    if (isResetVisible) {
-      await resetButton.click();
-      await wait(500);
+    // After reset, should return to initial state (timer hidden, settings visible)
+    const timerDisplay = page.locator(SELECTORS.timerDisplay);
+    const settings = page.locator(SELECTORS.settings);
 
-      // After reset, should return to initial state (timer hidden, settings visible)
-      const timerDisplay = page.locator(SELECTORS.timerDisplay);
-      const settings = page.locator(SELECTORS.settings);
-
-      await expect(timerDisplay).toHaveClass(/hidden/);
-      await expect(settings).toBeVisible();
-    }
+    await expect(timerDisplay).toHaveClass(/hidden/);
+    await expect(settings).toBeVisible();
+    await expect(startButton).toHaveText("START");
   });
 
   test("should update rep counter during workout", async ({page}) => {
@@ -98,11 +101,11 @@ test.describe("Timer Functionality", () => {
     await startButton.click();
     await wait(1000);
 
-    // Now rep counter should be visible and showing rep info
-    await expect(repCounter).toBeVisible();
-    const repText = await repCounter.textContent();
-    expect(repText).toBeDefined();
-    expect(repText).toMatch(/Rep|Ready/i); // Should show "Ready" or "Rep X / Y"
+    // Run view is shown; the (visually hidden) rep counter holds the segment info.
+    // Quick Start defaults: 3 rounds with rest = 5 segments
+    await expect(page.locator(SELECTORS.timerDisplay)).toBeVisible();
+    await expect(repCounter).toHaveText("Work - Round 1 (1/5)");
+    await expect(page.locator("#runProgress")).toHaveText("Round 1 / 3");
   });
 
   test("should handle page reload gracefully", async ({page}) => {
@@ -128,17 +131,14 @@ test.describe("Timer Functionality", () => {
     const settings = page.locator(SELECTORS.settings);
     await expect(settings).toBeVisible();
 
-    // Check duration input
+    // Change duration with the stepper (default 30s, steps of 5 below a minute)
     const durationInput = page.locator(SELECTORS.durationInput);
-    if (await durationInput.isVisible()) {
-      // Change duration
-      await durationInput.fill("45");
-      await wait(500);
+    await expect(durationInput).toHaveValue("30");
+    await clickStepper(page, "duration", 1);
 
-      // Value should update
-      const value = await durationInput.inputValue();
-      expect(value).toBe("45");
-    }
+    // Value and the shown value should update
+    await expect(durationInput).toHaveValue("35");
+    await expect(page.locator('.stepper-row[data-stepper="duration"] [data-stepper-display]')).toHaveText("0:35");
   });
 
   test("should show settings panel on initialization", async ({page}) => {
@@ -179,5 +179,93 @@ test.describe("Timer Functionality", () => {
 
     // Should be in MM:SS or M:SS format
     expect(timeText).toMatch(/^\d{1,2}:\d{2}$/);
+  });
+});
+
+test.describe("Timer Keyboard Shortcuts", () => {
+  test.beforeEach(async ({page}) => {
+    await disablePostHog(page);
+    await mockAudioAPI(page);
+    await page.goto("/");
+    await clearStorage(page);
+    await waitForAppReady(page);
+  });
+
+  test("Space and R typed in a textarea are not hijacked", async ({page}) => {
+    await page.evaluate(() => {
+      const textarea = document.createElement("textarea");
+      textarea.id = "shortcutTestTextarea";
+      document.body.appendChild(textarea);
+    });
+    await page.locator("#shortcutTestTextarea").focus();
+    await page.keyboard.type("run fast");
+
+    const result = await page.evaluate(() => ({
+      value: document.querySelector("#shortcutTestTextarea").value,
+      running: window.getTimer().isRunning
+    }));
+
+    expect(result.value).toBe("run fast");
+    expect(result.running).toBe(false);
+  });
+
+  test("Ctrl+R / Cmd+R is left to the browser", async ({page}) => {
+    const result = await page.evaluate(() => {
+      const timer = window.getTimer();
+      let newTimerCalls = 0;
+      const original = timer.newTimer;
+      timer.newTimer = () => { newTimerCalls++; };
+      const results = [{ctrlKey: true}, {metaKey: true}].map(mods => {
+        const event = new KeyboardEvent("keydown", {
+          code: "KeyR", key: "r", bubbles: true, cancelable: true, ...mods
+        });
+        document.body.dispatchEvent(event);
+        return event.defaultPrevented;
+      });
+      timer.newTimer = original;
+      return {prevented: results, newTimerCalls};
+    });
+
+    expect(result.prevented).toEqual([false, false]);
+    expect(result.newTimerCalls).toBe(0);
+  });
+
+  test("holding Space (key repeat) does not keep toggling the timer", async ({page}) => {
+    const result = await page.evaluate(() => {
+      const timer = window.getTimer();
+      let toggles = 0;
+      const original = timer.start;
+      timer.start = () => { toggles++; };
+      const send = (repeat) => document.body.dispatchEvent(new KeyboardEvent("keydown", {
+        code: "Space", key: " ", bubbles: true, cancelable: true, repeat
+      }));
+      send(false);
+      send(true);
+      send(true);
+      timer.start = original;
+      return toggles;
+    });
+
+    expect(result).toBe(1);
+  });
+
+  test("Space on a focused button does not also toggle the timer", async ({page}) => {
+    const result = await page.evaluate(() => {
+      const timer = window.getTimer();
+      let toggles = 0;
+      const original = timer.start;
+      timer.start = () => { toggles++; };
+      const button = document.createElement("button");
+      button.type = "button";
+      document.body.appendChild(button);
+      button.dispatchEvent(new KeyboardEvent("keydown", {
+        code: "Space", key: " ", bubbles: true, cancelable: true
+      }));
+      timer.start = original;
+      button.remove();
+      return toggles;
+    });
+
+    expect(result).toBe(0);
   });
 });

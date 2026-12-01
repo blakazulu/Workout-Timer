@@ -98,7 +98,9 @@ class EventBus {
       console.log(`[EventBus] Emitting "${eventName}" to ${handlers.length} subscriber(s)`, data);
     }
 
-    handlers.forEach(handler => {
+    // Iterate over a snapshot: a handler that unsubscribes during emit (e.g. once())
+    // splices the live array, which made forEach skip the next handler
+    [...handlers].forEach(handler => {
       try {
         handler(data);
       } catch (error) {

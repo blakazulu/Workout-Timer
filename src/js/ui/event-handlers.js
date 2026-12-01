@@ -3,9 +3,10 @@
  * Handles all UI event listeners for controls, settings, and keyboard shortcuts
  */
 
+import {initHoldButton} from "./hold-button.js";
 import {$} from "../utils/dom.js";
 import {getTimer} from "../modules/timer.js";
-import {saveSettings} from "../modules/storage.js";
+import {sanitizeSettings, saveSettings} from "../modules/storage.js";
 import {loadActivePlan, createQuickStartPlan} from "../modules/plans/storage.js";
 
 /**
@@ -77,25 +78,10 @@ function setupTimerControls(timer) {
     }, {passive: false});
   }
 
-  // New Timer button (formerly Reset button)
+  // End workout button: must be held, so a stray tap can't end a session
   const resetBtn = $("#resetBtn");
   if (resetBtn) {
-    const handleNewTimer = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      timer.newTimer();
-    };
-
-    resetBtn.addEventListener("click", handleNewTimer);
-    resetBtn.addEventListener("touchstart", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-    }, {passive: false});
-    resetBtn.addEventListener("touchend", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      handleNewTimer(e);
-    }, {passive: false});
+    initHoldButton(resetBtn, () => timer.newTimer());
   }
 
   // Clear All button
@@ -350,12 +336,17 @@ function setupSettingsAutoSave() {
     const input = $(selector);
     if (input) {
       input.addEventListener("change", () => {
-        const newSettings = {
-          duration: parseInt($("#duration").value),
-          alertTime: parseInt($("#alertTime").value),
-          repetitions: parseInt($("#repetitions").value),
-          restTime: parseInt($("#restTime").value)
-        };
+        // Empty, negative or out-of-range values are corrected and shown back
+        const newSettings = sanitizeSettings({
+          duration: $("#duration").value,
+          alertTime: $("#alertTime").value,
+          repetitions: $("#repetitions").value,
+          restTime: $("#restTime").value
+        });
+        $("#duration").value = newSettings.duration;
+        $("#alertTime").value = newSettings.alertTime;
+        $("#repetitions").value = newSettings.repetitions;
+        $("#restTime").value = newSettings.restTime;
 
         // Save settings to localStorage
         saveSettings(newSettings);
@@ -389,14 +380,27 @@ function setupFormPrevention() {
  * @param {Object} timer - Timer instance
  */
 function setupKeyboardShortcuts(timer) {
+  // Fields where Space and R are text the user is typing
+  const TEXT_ENTRY = "input, textarea, select, [contenteditable]:not([contenteditable='false'])";
+  // Elements that Space already activates natively
+  const SPACE_ACTIVATED = "button, a[href], summary, [role='button'], [role='checkbox'], [role='switch']";
+
   document.addEventListener("keydown", (e) => {
-    // Space bar to start/pause
-    if (e.code === "Space" && !e.target.matches("input")) {
+    // Leave browser/OS shortcuts (Ctrl+R / Cmd+R reload, etc.) alone
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    const target = e.target instanceof Element ? e.target : null;
+    if (target?.closest(TEXT_ENTRY)) return;
+
+    // Space bar to start/pause (holding it down must not keep toggling)
+    if (e.code === "Space") {
+      if (e.repeat || target?.closest(SPACE_ACTIVATED)) return;
       e.preventDefault();
       timer.start();
     }
     // R key to start new timer
-    if (e.code === "KeyR" && !e.target.matches("input")) {
+    if (e.code === "KeyR") {
+      if (e.repeat) return;
       e.preventDefault();
       timer.newTimer();
     }

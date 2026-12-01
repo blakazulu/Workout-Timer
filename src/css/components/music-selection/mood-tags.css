@@ -21,10 +21,10 @@
 
 .mood-tag {
   align-items: center;
-  background: linear-gradient(135deg, rgba(0, 255, 200, 0.08), rgba(100, 100, 255, 0.1));
-  border: 2px solid rgba(0, 255, 200, 0.3);
+  background: linear-gradient(135deg, rgba(46, 230, 184, 0.08), rgba(124, 140, 255, 0.1));
+  border: 2px solid rgba(46, 230, 184, 0.3);
   clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
-  color: #00ffc8;
+  color: #2ee6b8;
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -87,7 +87,7 @@
 
 /* Animated background gradient */
 .mood-tag::before {
-  background: linear-gradient(135deg, rgba(0, 255, 200, 0.2), rgba(100, 100, 255, 0.2));
+  background: linear-gradient(135deg, rgba(46, 230, 184, 0.2), rgba(124, 140, 255, 0.2));
   content: '';
   inset: 0;
   opacity: 0;
@@ -98,7 +98,7 @@
 
 /* Outer glow on hover */
 .mood-tag::after {
-  background: linear-gradient(135deg, rgba(0, 255, 200, 0.5), rgba(100, 100, 255, 0.5));
+  background: linear-gradient(135deg, rgba(46, 230, 184, 0.5), rgba(124, 140, 255, 0.5));
   clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
   content: '';
   filter: blur(8px);
@@ -118,10 +118,10 @@
 }
 
 .mood-tag:hover {
-  border-color: rgba(0, 255, 200, 0.7);
-  box-shadow: 0 0 40px rgba(0, 255, 200, 0.5),
-  inset 0 0 30px rgba(0, 255, 200, 0.15);
-  text-shadow: 0 0 12px rgba(0, 255, 200, 1);
+  border-color: rgba(46, 230, 184, 0.7);
+  box-shadow: 0 0 40px rgba(46, 230, 184, 0.5),
+  inset 0 0 30px rgba(46, 230, 184, 0.15);
+  text-shadow: 0 0 12px rgba(46, 230, 184, 1);
   transform: scale(1.08);
   z-index: 10;
 }
@@ -179,8 +179,8 @@
 }
 
 .mood-tag:nth-child(9) .mood-icon {
-  /* Steady - Teal (#00ffc8) */
-  filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(104%) contrast(101%) drop-shadow(0 0 10px rgba(0, 255, 200, 0.6)) !important;
+  /* Steady - Teal (#2ee6b8) */
+  filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(104%) contrast(101%) drop-shadow(0 0 10px rgba(46, 230, 184, 0.6)) !important;
 }
 
 /* Mobile responsive icon sizing */
@@ -234,7 +234,7 @@
 }
 
 .mood-tag:nth-child(9):hover .mood-icon {
-  filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(104%) contrast(101%) drop-shadow(0 0 20px rgba(0, 255, 200, 1)) !important;
+  filter: brightness(0) saturate(100%) invert(89%) sepia(36%) saturate(2561%) hue-rotate(102deg) brightness(104%) contrast(101%) drop-shadow(0 0 20px rgba(46, 230, 184, 1)) !important;
 }
 
 .mood-tag span:last-child {

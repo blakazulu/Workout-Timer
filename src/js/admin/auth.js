@@ -1,34 +1,35 @@
 /**
  * Admin Authentication Module
- * Handles password protection for the admin dashboard
  *
- * SECURITY NOTE: This is a basic password protection system intended for
- * development/demo purposes only. In production, use proper authentication
- * with server-side validation, bcrypt hashing, and JWT tokens.
- *
- * Password: "123" (stored as SHA-256 hash for basic obfuscation)
- * Session persists until browser close (sessionStorage)
+ * The admin password is checked on the server: the Netlify function `posthog-proxy`
+ * compares it with the ADMIN_DASHBOARD_KEY environment variable on every request.
+ * The browser only keeps the key the admin typed (sessionStorage, cleared when the
+ * tab closes, and after 2 hours) so it can send it with each analytics query.
  */
 
-const AUTH_SESSION_KEY = "admin_authenticated";
+const AUTH_KEY_STORAGE = "admin_key";
 const AUTH_TIMESTAMP_KEY = "admin_auth_timestamp";
-
-// SHA-256 hash of "123" password for basic obfuscation
-// Generated via: echo -n "123" | sha256sum
-const PASSWORD_HASH = "a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3";
+const SESSION_MS = 2 * 60 * 60 * 1000;
+const PROXY_URL = "/.netlify/functions/posthog-proxy";
 
 /**
- * Hash a password using SHA-256
- * @param {string} password - Plain text password
- * @returns {Promise<string>} Hashed password
+ * The admin key for this session, or null when not signed in / expired
+ * @returns {string|null}
  */
-async function hashPassword(password) {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(password);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  const hashHex = hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
-  return hashHex;
+export function getAdminKey() {
+  try {
+    const key = sessionStorage.getItem(AUTH_KEY_STORAGE);
+    const timestamp = parseInt(sessionStorage.getItem(AUTH_TIMESTAMP_KEY), 10);
+    if (!key || !Number.isFinite(timestamp)) return null;
+    if (Date.now() - timestamp > SESSION_MS) {
+      logout();
+      return null;
+    }
+    return key;
+  } catch (error) {
+    console.error("[Admin Auth] Error reading session:", error);
+    return null;
+  }
 }
 
 /**
@@ -36,58 +37,36 @@ async function hashPassword(password) {
  * @returns {boolean} Authentication status
  */
 export function isAuthenticated() {
-  try {
-    const authToken = sessionStorage.getItem(AUTH_SESSION_KEY);
-    const timestamp = sessionStorage.getItem(AUTH_TIMESTAMP_KEY);
-
-    if (!authToken || !timestamp) {
-      return false;
-    }
-
-    // Check if auth token is valid (simple check)
-    const isValid = authToken === "true";
-
-    // Optional: Add session timeout (e.g., 2 hours)
-    const authTime = parseInt(timestamp, 10);
-    const now = Date.now();
-    const twoHours = 2 * 60 * 60 * 1000;
-
-    if (now - authTime > twoHours) {
-      logout();
-      return false;
-    }
-
-    return isValid;
-  } catch (error) {
-    console.error("[Admin Auth] Error checking authentication:", error);
-    return false;
-  }
+  return getAdminKey() !== null;
 }
 
 /**
- * Authenticate with password
- * @param {string} password - Password to verify
- * @returns {Promise<boolean>} Authentication result
+ * Verify a password with the server and start a session if it is right
+ * @param {string} password - Password typed by the admin
+ * @returns {Promise<boolean>} True when the server accepted the password
+ * @throws {Error} When the server can't be reached or admin access isn't configured
  */
 export async function authenticate(password) {
-  try {
-    const hashedInput = await hashPassword(password);
+  const response = await fetch(PROXY_URL, {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "x-admin-key": password},
+    body: JSON.stringify({verify: true})
+  });
 
-    if (hashedInput === PASSWORD_HASH) {
-      // Set authentication token in sessionStorage
-      sessionStorage.setItem(AUTH_SESSION_KEY, "true");
-      sessionStorage.setItem(AUTH_TIMESTAMP_KEY, Date.now().toString());
-
-      console.log("[Admin Auth] Authentication successful");
-      return true;
-    } else {
-      console.warn("[Admin Auth] Authentication failed - invalid password");
-      return false;
-    }
-  } catch (error) {
-    console.error("[Admin Auth] Error during authentication:", error);
+  if (response.status === 401) {
+    console.warn("[Admin Auth] Authentication failed - invalid password");
     return false;
   }
+  if (!response.ok) {
+    throw new Error(response.status === 503
+      ? "Admin access is not configured on the server (ADMIN_DASHBOARD_KEY)."
+      : `Login failed (${response.status}).`);
+  }
+
+  sessionStorage.setItem(AUTH_KEY_STORAGE, password);
+  sessionStorage.setItem(AUTH_TIMESTAMP_KEY, Date.now().toString());
+  console.log("[Admin Auth] Authentication successful");
+  return true;
 }
 
 /**
@@ -95,8 +74,10 @@ export async function authenticate(password) {
  */
 export function logout() {
   try {
-    sessionStorage.removeItem(AUTH_SESSION_KEY);
+    sessionStorage.removeItem(AUTH_KEY_STORAGE);
     sessionStorage.removeItem(AUTH_TIMESTAMP_KEY);
+    // Older versions stored a plain "true" flag here
+    sessionStorage.removeItem("admin_authenticated");
     console.log("[Admin Auth] Logged out");
   } catch (error) {
     console.error("[Admin Auth] Error during logout:", error);
@@ -124,8 +105,5 @@ export function getAuthTimestamp() {
 export function getSessionDuration() {
   const timestamp = getAuthTimestamp();
   if (!timestamp) return 0;
-
-  const now = Date.now();
-  const durationMs = now - timestamp;
-  return Math.floor(durationMs / 1000 / 60);
+  return Math.floor((Date.now() - timestamp) / 1000 / 60);
 }

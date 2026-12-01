@@ -249,3 +249,118 @@ test.describe("Audio Module - Unit Tests", () => {
     expect(result).toBe(true);
   });
 });
+
+/**
+ * Real AudioManager behavior with fake sound elements
+ */
+test.describe("Audio Module - AudioManager", () => {
+  test.beforeEach(async ({page}) => {
+    await page.goto("/");
+    await page.evaluate(async () => {
+      const {AudioManager} = await import("/src/js/modules/audio.js");
+      window.__AudioManager = AudioManager;
+      // Minimal HTMLAudioElement stand-in that lets the test fire "ended"
+      window.__makeFakeSound = () => {
+        const listeners = {};
+        return {
+          paused: true,
+          ended: false,
+          currentTime: 0,
+          readyState: 0,
+          volume: 1,
+          plays: 0,
+          loads: 0,
+          load() { this.loads++; }, // like the real element: returns undefined
+          play() { this.plays++; this.paused = false; this.ended = false; return Promise.resolve(); },
+          addEventListener(type, fn) { (listeners[type] ||= []).push(fn); },
+          removeEventListener(type, fn) {
+            listeners[type] = (listeners[type] || []).filter(l => l !== fn);
+          },
+          finish() {
+            this.paused = true;
+            this.ended = true;
+            [...(listeners.ended || [])].forEach(fn => fn());
+          }
+        };
+      };
+    });
+  });
+
+  test("iOS playback does not throw and actually plays the sound", async ({page}) => {
+    const result = await page.evaluate(() => {
+      const am = new window.__AudioManager();
+      am.isIOS = true;
+      const sound = window.__makeFakeSound();
+      am.sounds.roundEnd = sound;
+      let error = null;
+      try {
+        am.playComplete(() => {});
+      } catch (e) {
+        error = e.message;
+      }
+      return {error, plays: sound.plays};
+    });
+
+    expect(result.error).toBeNull();
+    expect(result.plays).toBe(1);
+  });
+
+  test("iOS queue plays a sound requested while the same sound is still playing", async ({page}) => {
+    const result = await page.evaluate(async () => {
+      const am = new window.__AudioManager();
+      am.isIOS = true;
+      const sound = window.__makeFakeSound();
+      am.sounds.restEnd = sound;
+      const tick = () => new Promise(r => setTimeout(r, 20));
+
+      let firstDone = false;
+      let secondDone = false;
+      am.playSound("restEnd", () => { firstDone = true; });
+      await tick();
+      am.playSound("restEnd", () => { secondDone = true; }); // still playing -> queued
+      await tick();
+      sound.finish(); // first playback ends
+      await tick();
+      sound.finish(); // queued playback ends
+      await tick();
+      return {firstDone, secondDone, plays: sound.plays, queue: am.audioQueue.length};
+    });
+
+    expect(result.firstDone).toBe(true);
+    expect(result.secondDone).toBe(true);
+    expect(result.plays).toBe(2);
+    expect(result.queue).toBe(0);
+  });
+
+  test("resumeContext also resumes an iOS 'interrupted' AudioContext", async ({page}) => {
+    const resumed = await page.evaluate(async () => {
+      const am = new window.__AudioManager();
+      let calls = 0;
+      am.audioContext = {state: "interrupted", resume: async () => { calls++; }};
+      await am.resumeContext();
+      return calls;
+    });
+
+    expect(resumed).toBe(1);
+  });
+
+  test("beep tries to resume a suspended AudioContext", async ({page}) => {
+    const resumed = await page.evaluate(() => {
+      const am = new window.__AudioManager();
+      let calls = 0;
+      const param = {value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {}};
+      am.audioContext = {
+        state: "suspended",
+        currentTime: 0,
+        destination: {},
+        resume: async () => { calls++; },
+        createOscillator: () => ({frequency: param, connect() {}, start() {}, stop() {}}),
+        createGain: () => ({gain: param, connect() {}})
+      };
+      am.beep(800, 0.1);
+      return calls;
+    });
+
+    expect(resumed).toBe(1);
+  });
+});

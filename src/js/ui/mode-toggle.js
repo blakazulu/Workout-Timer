@@ -9,6 +9,7 @@ import {getGenreSongs, getMoodPlaylists, isMoodQuery} from "../data/music-librar
 import {updateFavoriteButton} from "../modules/favorites-ui.js";
 import {createFavoriteButtonHTML, setupFavoriteButtons} from "../utils/favorite-button.js";
 import {escapeHtml, formatDuration} from "./library-ui.js";
+import {extractVideoId} from "../utils/youtube-search.js";
 
 /**
  * Set up music mode toggle (Mood/Genre)
@@ -143,7 +144,7 @@ function showMusicSelection(items, query, isMood, sourcePopover, loadYouTubeModu
       const duration = formatDuration(item.duration);
       const videoId = extractVideoIdFromUrl(item.url);
       return `
-        <div class="song-card" data-url="${escapeHtml(item.url)}" data-video-id="${escapeHtml(videoId)}" data-index="${index}" data-duration="${item.duration}" data-title="${escapeHtml(item.title)}" data-channel="${escapeHtml(item.channel)}" data-thumbnail="${escapeHtml(item.thumbnail)}">
+        <div class="song-card" data-url="${escapeHtml(item.url)}" data-video-id="${escapeHtml(videoId)}" data-index="${index}" data-duration="${escapeHtml(item.duration)}" data-title="${escapeHtml(item.title)}" data-channel="${escapeHtml(item.channel)}" data-thumbnail="${escapeHtml(item.thumbnail)}">
           <img src="${escapeHtml(item.thumbnail)}" alt="${escapeHtml(item.title)}" class="song-card-thumbnail" loading="lazy">
           <div class="song-card-bottom">
             <div class="song-card-info">
@@ -198,31 +199,7 @@ function showMusicSelection(items, query, isMood, sourcePopover, loadYouTubeModu
  * @returns {string} Video ID or empty string
  */
 function extractVideoIdFromUrl(url) {
-  if (!url) return "";
-
-  try {
-    // Handle youtube.com/watch?v= format
-    if (url.includes("youtube.com/watch")) {
-      const urlObj = new URL(url);
-      return urlObj.searchParams.get("v") || "";
-    }
-
-    // Handle youtu.be/ format
-    if (url.includes("youtu.be/")) {
-      const match = url.match(/youtu\.be\/([^?&]+)/);
-      return match ? match[1] : "";
-    }
-
-    // Handle youtube.com/embed/ format
-    if (url.includes("youtube.com/embed/")) {
-      const match = url.match(/youtube\.com\/embed\/([^?&]+)/);
-      return match ? match[1] : "";
-    }
-  } catch (error) {
-    console.error("Failed to extract video ID:", error);
-  }
-
-  return "";
+  return extractVideoId(url) || "";
 }
 
 /**

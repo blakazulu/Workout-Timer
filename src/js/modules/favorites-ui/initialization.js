@@ -26,6 +26,11 @@ function setupFavoriteButton(youtubeModule, showNotification) {
   const favoriteBtn = $("#musicFavoriteBtn");
   if (!favoriteBtn) return;
 
+  // Attach the click handler only once. A second listener would toggle the
+  // favorite twice per click (add then remove), so the heart would seem dead.
+  if (favoriteBtn.dataset.favoriteHandlerAttached === "true") return;
+  favoriteBtn.dataset.favoriteHandlerAttached = "true";
+
   favoriteBtn.addEventListener("click", () => {
     if (!youtubeModule || !youtubeModule.isReady) {
       showNotification("No song loaded", true);

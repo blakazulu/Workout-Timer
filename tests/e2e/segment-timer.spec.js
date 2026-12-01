@@ -1,6 +1,12 @@
 /**
  * E2E Tests for Segment-Based Timer Execution
  * Tests timer behavior with workout plan segments
+ *
+ * Notes on the current UI:
+ * - #repCounter is visually hidden but still gets the segment text while running
+ *   ("<name> (i/n)") and "Ready" when idle, so tests read its textContent.
+ * - The countdown is in #timerValue (MM:SS), #timerDisplay is the whole run view.
+ * - #resetBtn ("end workout") only fires after a press-and-hold.
  */
 
 import {expect, test} from "@playwright/test";
@@ -9,262 +15,167 @@ import {
   waitForAppReady,
   wait,
   disablePostHog,
-  mockAudioAPI
+  mockAudioAPI,
+  holdButton,
+  openPlanSelector
 } from "../helpers/test-helpers.js";
+
+/**
+ * Save a custom plan with the given segments, make it active and reload.
+ * repetitions: 1 so the plan runs exactly once (the default of 3 rounds would
+ * repeat the work segments with auto-inserted recovery between rounds).
+ */
+async function setupPlan(page, name, segments) {
+  await page.evaluate(async ({name, segments}) => {
+    const {savePlan, setActivePlan} = await import("/src/js/modules/plans/storage.js");
+    const result = savePlan({name, mode: "custom", repetitions: 1, segments});
+    if (!result.success) throw new Error(result.errors.join(", "));
+    setActivePlan(result.planId);
+  }, {name, segments});
+
+  await page.reload();
+  await waitForAppReady(page);
+  await expect(page.locator("#customSettings")).toBeVisible();
+  await expect(page.locator("#repetitionsCustom")).toHaveValue("1");
+}
+
+/** Click START and read the countdown in the same task (before the first tick) */
+async function startAndReadTime(page) {
+  return await page.evaluate(() => {
+    document.getElementById("startBtn").click();
+    return document.getElementById("timerValue").textContent;
+  });
+}
+
+const beforeEachBase = async ({page}) => {
+  await disablePostHog(page);
+  await mockAudioAPI(page);
+  await page.goto("/");
+  await waitForAppReady(page);
+  await clearStorage(page);
+};
 
 test.describe("Segment Timer - Basic Execution", () => {
   test.beforeEach(async ({page}) => {
-    await disablePostHog(page);
-    await mockAudioAPI(page);
-    await page.goto("/");
-    await waitForAppReady(page);
-    await clearStorage(page);
-
-    // Create and select a simple 2-segment plan
-    await page.evaluate(async () => {
-      const {savePlan, setActivePlan} = await import("/src/js/modules/plans/storage.js");
-
-      const result = savePlan({
-        name: "Test Segment Plan",
-        mode: "custom",
-        segments: [
-          {
-            type: "hiit-work",
-            duration: 5,
-            intensity: "hard",
-            name: "Work",
-            soundCue: "alert"
-          },
-          {
-            type: "complete-rest",
-            duration: 3,
-            intensity: "light",
-            name: "Rest",
-            soundCue: "complete"
-          }
-        ]
-      });
-
-      setActivePlan(result.planId);
-
-      // Load segments into timer
-      const {getTimer} = await import("/src/js/modules/timer.js");
-      const timer = getTimer();
-      const plan = await import("/src/js/modules/plans/storage.js");
-      const loadedPlan = plan.getPlanById(result.planId);
-      timer.loadPlanSegments(loadedPlan.segments);
-    });
-
-    await page.reload();
-    await waitForAppReady(page);
+    await beforeEachBase({page});
+    await setupPlan(page, "Test Segment Plan", [
+      {type: "hiit-work", duration: 5, intensity: "hard", name: "Work", soundCue: "alert"},
+      {type: "complete-rest", duration: 3, intensity: "light", name: "Rest", soundCue: "complete"}
+    ]);
   });
 
   test("should display segment name instead of rep counter", async ({page}) => {
     const repCounter = page.locator("#repCounter");
-    const text = await repCounter.textContent();
+    await expect(repCounter).toHaveText("Ready");
 
-    expect(text).toContain("Work");
-    expect(text).toContain("(1/2)");
+    await page.locator("#startBtn").click();
+
+    await expect(repCounter).toContainText("Work");
+    await expect(repCounter).toContainText("(1/2)");
   });
 
   test("should show correct initial time for first segment", async ({page}) => {
-    const timerDisplay = page.locator("#timerDisplay");
-    const text = await timerDisplay.textContent();
+    const initial = await startAndReadTime(page);
 
-    expect(text).toBe("0:05");
+    expect(initial).toBe("00:05");
+    await expect(page.locator("#timerDisplay")).toBeVisible();
   });
 
   test("should countdown segment time when started", async ({page}) => {
-    const startBtn = page.locator("#timerStartBtn");
-    await startBtn.click();
-    await wait(2000);
+    await page.locator("#startBtn").click();
 
-    const timerDisplay = page.locator("#timerDisplay");
-    const text = await timerDisplay.textContent();
-
-    expect(text).toBe("0:03");
+    // 5s segment: shows 00:03 about two seconds in
+    await expect(page.locator("#timerValue")).toHaveText("00:03", {timeout: 4000});
   });
 
   test("should transition to next segment after completion", async ({page}) => {
-    const startBtn = page.locator("#timerStartBtn");
-    await startBtn.click();
-    await wait(6000); // Wait for first segment to complete
+    await page.locator("#startBtn").click();
 
     const repCounter = page.locator("#repCounter");
-    const text = await repCounter.textContent();
-
-    expect(text).toContain("Rest");
-    expect(text).toContain("(2/2)");
+    await expect(repCounter).toContainText("(2/2)", {timeout: 10000});
+    await expect(repCounter).toContainText("Rest");
   });
 
   test("should update timer display for new segment duration", async ({page}) => {
-    const startBtn = page.locator("#timerStartBtn");
-    await startBtn.click();
-    await wait(6000); // Wait for first segment to complete
+    await page.locator("#startBtn").click();
 
-    const timerDisplay = page.locator("#timerDisplay");
-    const text = await timerDisplay.textContent();
+    await expect(page.locator("#repCounter")).toContainText("(2/2)", {timeout: 10000});
 
-    // Should show rest duration (3 seconds)
-    expect(text).toBe("0:03");
+    // Rest segment is 3 seconds long
+    const remaining = await page.evaluate(() => window.getTimer().currentTime);
+    expect(remaining).toBeGreaterThan(0);
+    expect(remaining).toBeLessThanOrEqual(3);
+    await expect(page.locator("#timerValue")).toHaveText(/^00:0[0-3]$/);
   });
 
   test("should complete workout after all segments finish", async ({page}) => {
-    const startBtn = page.locator("#timerStartBtn");
-    await startBtn.click();
-    await wait(9000); // Wait for all segments (5s + 3s + buffer)
+    await page.locator("#startBtn").click();
 
-    const repCounter = page.locator("#repCounter");
-    const text = await repCounter.textContent();
-
-    expect(text).toContain("Complete");
+    await expect(page.locator("#repCounter")).toContainText("Complete", {timeout: 15000});
   });
 
   test("should show start button again after completion", async ({page}) => {
-    const startBtn = page.locator("#timerStartBtn");
+    const startBtn = page.locator("#startBtn");
     await startBtn.click();
-    await wait(9000);
+    await expect(startBtn).toHaveText("PAUSE");
 
-    const buttonText = await startBtn.textContent();
-
-    expect(buttonText).toBe("START");
+    await expect(startBtn).toHaveText("START", {timeout: 15000});
+    // Back on the setup screen
+    await expect(page.locator("#timerDisplay")).toBeHidden();
+    await expect(page.locator("#settings")).toBeVisible();
   });
 });
 
 test.describe("Segment Timer - Display Updates", () => {
   test.beforeEach(async ({page}) => {
-    await disablePostHog(page);
-    await mockAudioAPI(page);
-    await page.goto("/");
-    await waitForAppReady(page);
-    await clearStorage(page);
-
-    // Create plan with distinct segment names
-    await page.evaluate(async () => {
-      const {savePlan, setActivePlan} = await import("/src/js/modules/plans/storage.js");
-      const {getTimer} = await import("/src/js/modules/timer.js");
-
-      const result = savePlan({
-        name: "Display Test Plan",
-        mode: "custom",
-        segments: [
-          {
-            type: "warmup",
-            duration: 3,
-            intensity: "light",
-            name: "Warmup Phase",
-            soundCue: "none"
-          },
-          {
-            type: "hiit-work",
-            duration: 3,
-            intensity: "very-hard",
-            name: "Sprint Phase",
-            soundCue: "alert"
-          },
-          {
-            type: "cooldown",
-            duration: 3,
-            intensity: "light",
-            name: "Cooldown Phase",
-            soundCue: "complete"
-          }
-        ]
-      });
-
-      setActivePlan(result.planId);
-
-      const timer = getTimer();
-      const plan = await import("/src/js/modules/plans/storage.js");
-      const loadedPlan = plan.getPlanById(result.planId);
-      timer.loadPlanSegments(loadedPlan.segments);
-    });
-
-    await page.reload();
-    await waitForAppReady(page);
+    await beforeEachBase({page});
+    await setupPlan(page, "Display Test Plan", [
+      {type: "warmup", duration: 3, intensity: "light", name: "Warmup Phase", soundCue: "none"},
+      {type: "hiit-work", duration: 3, intensity: "very-hard", name: "Sprint Phase", soundCue: "alert"},
+      {type: "cooldown", duration: 3, intensity: "light", name: "Cooldown Phase", soundCue: "complete"}
+    ]);
   });
 
   test("should show segment 1 of 3 initially", async ({page}) => {
-    const repCounter = page.locator("#repCounter");
-    const text = await repCounter.textContent();
+    await page.locator("#startBtn").click();
 
-    expect(text).toContain("(1/3)");
+    await expect(page.locator("#repCounter")).toContainText("(1/3)");
+    await expect(page.locator("#runProgress")).toHaveText("Block 1 / 3");
   });
 
   test("should update segment counter during execution", async ({page}) => {
-    const startBtn = page.locator("#timerStartBtn");
-    const repCounter = page.locator("#repCounter");
+    await page.locator("#startBtn").click();
 
-    await startBtn.click();
-    await wait(4000); // Move to segment 2
-
-    const text = await repCounter.textContent();
-
-    expect(text).toContain("(2/3)");
+    await expect(page.locator("#repCounter")).toContainText("(2/3)", {timeout: 8000});
+    await expect(page.locator("#runProgress")).toHaveText("Block 2 / 3");
   });
 
   test("should show all three segment names in sequence", async ({page}) => {
-    const startBtn = page.locator("#timerStartBtn");
     const repCounter = page.locator("#repCounter");
 
-    // Segment 1
-    let text = await repCounter.textContent();
-    expect(text).toContain("Warmup Phase");
+    await page.locator("#startBtn").click();
 
-    await startBtn.click();
+    // Segment 1
+    await expect(repCounter).toContainText("Warmup Phase");
 
     // Segment 2
-    await wait(4000);
-    text = await repCounter.textContent();
-    expect(text).toContain("Sprint Phase");
+    await expect(repCounter).toContainText("Sprint Phase", {timeout: 8000});
 
     // Segment 3
-    await wait(4000);
-    text = await repCounter.textContent();
-    expect(text).toContain("Cooldown Phase");
+    await expect(repCounter).toContainText("Cooldown Phase", {timeout: 8000});
   });
 });
 
 test.describe("Segment Timer - Pause and Resume", () => {
   test.beforeEach(async ({page}) => {
-    await disablePostHog(page);
-    await mockAudioAPI(page);
-    await page.goto("/");
-    await waitForAppReady(page);
-    await clearStorage(page);
-
-    await page.evaluate(async () => {
-      const {savePlan, setActivePlan} = await import("/src/js/modules/plans/storage.js");
-      const {getTimer} = await import("/src/js/modules/timer.js");
-
-      const result = savePlan({
-        name: "Pause Test Plan",
-        mode: "custom",
-        segments: [
-          {
-            type: "hiit-work",
-            duration: 10,
-            intensity: "hard",
-            name: "Work",
-            soundCue: "alert"
-          }
-        ]
-      });
-
-      setActivePlan(result.planId);
-
-      const timer = getTimer();
-      const plan = await import("/src/js/modules/plans/storage.js");
-      const loadedPlan = plan.getPlanById(result.planId);
-      timer.loadPlanSegments(loadedPlan.segments);
-    });
-
-    await page.reload();
-    await waitForAppReady(page);
+    await beforeEachBase({page});
+    await setupPlan(page, "Pause Test Plan", [
+      {type: "hiit-work", duration: 10, intensity: "hard", name: "Work", soundCue: "alert"}
+    ]);
   });
 
   test("should pause segment timer", async ({page}) => {
-    const startBtn = page.locator("#timerStartBtn");
+    const startBtn = page.locator("#startBtn");
 
     await startBtn.click();
     await wait(2000);
@@ -273,26 +184,27 @@ test.describe("Segment Timer - Pause and Resume", () => {
     await startBtn.click();
     await wait(500);
 
-    const timerDisplay = page.locator("#timerDisplay");
-    const pausedTime = await timerDisplay.textContent();
+    const timerValue = page.locator("#timerValue");
+    const pausedTime = await timerValue.textContent();
 
     await wait(2000);
 
-    const stillPausedTime = await timerDisplay.textContent();
+    const stillPausedTime = await timerValue.textContent();
 
     expect(pausedTime).toBe(stillPausedTime);
+    await expect(page.locator("body")).toHaveClass(/is-paused/);
   });
 
   test("should resume segment timer from paused state", async ({page}) => {
-    const startBtn = page.locator("#timerStartBtn");
+    const startBtn = page.locator("#startBtn");
 
     await startBtn.click();
     await wait(2000);
 
     // Pause
     await startBtn.click();
-    const timerDisplay = page.locator("#timerDisplay");
-    const pausedTime = await timerDisplay.textContent();
+    const timerValue = page.locator("#timerValue");
+    const pausedTime = await timerValue.textContent();
 
     await wait(1000);
 
@@ -300,319 +212,184 @@ test.describe("Segment Timer - Pause and Resume", () => {
     await startBtn.click();
     await wait(2000);
 
-    const resumedTime = await timerDisplay.textContent();
+    const resumedTime = await timerValue.textContent();
 
     expect(resumedTime).not.toBe(pausedTime);
   });
 
   test("should show PAUSE button when running", async ({page}) => {
-    const startBtn = page.locator("#timerStartBtn");
+    const startBtn = page.locator("#startBtn");
 
     await startBtn.click();
-    await wait(500);
 
-    const buttonText = await startBtn.textContent();
-
-    expect(buttonText).toBe("PAUSE");
+    await expect(startBtn).toHaveText("PAUSE");
   });
 
   test("should show RESUME button when paused", async ({page}) => {
-    const startBtn = page.locator("#timerStartBtn");
+    const startBtn = page.locator("#startBtn");
 
     await startBtn.click();
     await wait(500);
     await startBtn.click(); // Pause
-    await wait(500);
 
-    const buttonText = await startBtn.textContent();
-
-    expect(buttonText).toBe("RESUME");
+    await expect(startBtn).toHaveText("RESUME");
   });
 });
 
 test.describe("Segment Timer - Reset Functionality", () => {
   test.beforeEach(async ({page}) => {
-    await disablePostHog(page);
-    await mockAudioAPI(page);
-    await page.goto("/");
-    await waitForAppReady(page);
-    await clearStorage(page);
-
-    await page.evaluate(async () => {
-      const {savePlan, setActivePlan} = await import("/src/js/modules/plans/storage.js");
-      const {getTimer} = await import("/src/js/modules/timer.js");
-
-      const result = savePlan({
-        name: "Reset Test Plan",
-        mode: "custom",
-        segments: [
-          {
-            type: "hiit-work",
-            duration: 5,
-            intensity: "hard",
-            name: "Segment 1",
-            soundCue: "alert"
-          },
-          {
-            type: "complete-rest",
-            duration: 5,
-            intensity: "light",
-            name: "Segment 2",
-            soundCue: "complete"
-          }
-        ]
-      });
-
-      setActivePlan(result.planId);
-
-      const timer = getTimer();
-      const plan = await import("/src/js/modules/plans/storage.js");
-      const loadedPlan = plan.getPlanById(result.planId);
-      timer.loadPlanSegments(loadedPlan.segments);
-    });
-
-    await page.reload();
-    await waitForAppReady(page);
+    await beforeEachBase({page});
+    await setupPlan(page, "Reset Test Plan", [
+      {type: "hiit-work", duration: 5, intensity: "hard", name: "Segment 1", soundCue: "alert"},
+      {type: "complete-rest", duration: 5, intensity: "light", name: "Segment 2", soundCue: "complete"}
+    ]);
   });
 
   test("should reset to first segment", async ({page}) => {
-    const startBtn = page.locator("#timerStartBtn");
-    const resetBtn = page.locator("#timerResetBtn");
+    const repCounter = page.locator("#repCounter");
 
     // Run to second segment
-    await startBtn.click();
-    await wait(6000);
+    await page.locator("#startBtn").click();
+    await expect(repCounter).toContainText("Segment 2", {timeout: 10000});
 
-    const repCounter = page.locator("#repCounter");
-    let text = await repCounter.textContent();
-    expect(text).toContain("Segment 2");
+    // End workout (press and hold)
+    await holdButton(page, "#resetBtn");
+    await expect(repCounter).toHaveText("Ready");
+    await expect(page.locator("#settings")).toBeVisible();
 
-    // Reset
-    await resetBtn.click();
-    await wait(500);
-
-    text = await repCounter.textContent();
-    expect(text).toContain("Segment 1");
+    // Starting again begins at the first segment
+    await page.locator("#startBtn").click();
+    await expect(repCounter).toContainText("Segment 1");
   });
 
   test("should reset timer to first segment duration", async ({page}) => {
-    const startBtn = page.locator("#timerStartBtn");
-    const resetBtn = page.locator("#timerResetBtn");
-
-    await startBtn.click();
+    await page.locator("#startBtn").click();
     await wait(2000);
 
-    // Reset
-    await resetBtn.click();
-    await wait(500);
+    // End workout (press and hold)
+    await holdButton(page, "#resetBtn");
+    await expect(page.locator("#timerDisplay")).toBeHidden();
 
-    const timerDisplay = page.locator("#timerDisplay");
-    const text = await timerDisplay.textContent();
-
-    expect(text).toBe("0:05");
+    const initial = await startAndReadTime(page);
+    expect(initial).toBe("00:05");
   });
 
   test("should reset segment counter to 1/N", async ({page}) => {
-    const startBtn = page.locator("#timerStartBtn");
-    const resetBtn = page.locator("#timerResetBtn");
-
-    await startBtn.click();
-    await wait(6000); // Move to segment 2
-
-    await resetBtn.click();
-    await wait(500);
-
     const repCounter = page.locator("#repCounter");
-    const text = await repCounter.textContent();
 
-    expect(text).toContain("(1/2)");
+    await page.locator("#startBtn").click();
+    await expect(repCounter).toContainText("(2/2)", {timeout: 10000});
+
+    await holdButton(page, "#resetBtn");
+    await expect(repCounter).toHaveText("Ready");
+
+    await page.locator("#startBtn").click();
+    await expect(repCounter).toContainText("(1/2)");
+  });
+
+  test("a plain click on end workout does not reset", async ({page}) => {
+    await page.locator("#startBtn").click();
+    await expect(page.locator("#resetBtn")).toBeVisible();
+
+    await page.locator("#resetBtn").click();
+    await wait(300);
+
+    await expect(page.locator("#timerDisplay")).toBeVisible();
+    await expect(page.locator("#startBtn")).toHaveText("PAUSE");
   });
 });
 
-test.describe("Segment Timer - Simple Mode Compatibility", () => {
+test.describe("Segment Timer - Quick Start Compatibility", () => {
   test.beforeEach(async ({page}) => {
-    await disablePostHog(page);
-    await mockAudioAPI(page);
-    await page.goto("/");
-    await waitForAppReady(page);
-    await clearStorage(page);
+    await beforeEachBase({page});
 
     // Select Quick Start (simple mode)
-    await page.locator("#selectPlanBtn").click();
-    await wait(300);
-    await page.locator(".plan-card").first().click(); // Quick Start
+    await openPlanSelector(page);
+    await page.locator("#planList .quick-start-card").click();
     await wait(500);
   });
 
-  test("should use simple mode when Quick Start selected", async ({page}) => {
-    const repCounter = page.locator("#repCounter");
-    const text = await repCounter.textContent();
+  test("Quick Start runs its rounds as segments", async ({page}) => {
+    await page.locator("#startBtn").click();
 
-    // Simple mode shows "Rep X / Y", not segment names
-    expect(text).toMatch(/Rep \d+ \/ \d+/);
+    // Defaults: 3 rounds with rest = work, rest, work, rest, work
+    await expect(page.locator("#repCounter")).toHaveText("Work - Round 1 (1/5)");
+    await expect(page.locator("#runProgress")).toHaveText("Round 1 / 3");
+    await expect(page.locator("#phaseTag")).toHaveText("Work");
   });
 
-  test("should transition between work and rest in simple mode", async ({page}) => {
-    const startBtn = page.locator("#timerStartBtn");
-    const repCounter = page.locator("#repCounter");
+  test("should transition between work and rest in Quick Start", async ({page}) => {
+    // Shortest allowed work time so the rest phase comes quickly
+    await page.evaluate(() => {
+      const duration = document.getElementById("duration");
+      duration.value = "5";
+      duration.dispatchEvent(new Event("change", {bubbles: true}));
+    });
 
-    await startBtn.click();
-    await wait(2000);
+    await page.locator("#startBtn").click();
 
-    // Should still show Rep format
-    const text = await repCounter.textContent();
-    expect(text).toMatch(/Rep/);
+    await expect(page.locator("#repCounter")).toHaveText("Rest - Round 1 (2/5)", {timeout: 10000});
+    await expect(page.locator("body")).toHaveClass(/is-resting/);
+    await expect(page.locator("#runProgress")).toHaveText("Round 1 / 3");
   });
 
   test("should switch to segment mode when selecting preset plan", async ({page}) => {
     // Select a preset plan
-    await page.locator("#selectPlanBtn").click();
-    await wait(300);
+    await openPlanSelector(page);
     await page.locator(".plan-mode-tab[data-mode='preset']").click();
     await wait(300);
-    await page.locator(".plan-card").first().click();
+    await page.locator("#planList .plan-card").first().click();
     await wait(500);
 
-    const repCounter = page.locator("#repCounter");
-    const text = await repCounter.textContent();
+    await page.locator("#startBtn").click();
 
-    // Should now show segment name, not "Rep X / Y"
-    expect(text).not.toMatch(/^Rep \d+ \/ \d+$/);
-    expect(text).toContain("(");
-    expect(text).toContain("/");
-    expect(text).toContain(")");
+    // Shows the preset's first segment and counts blocks, not Quick Start rounds
+    const repCounter = page.locator("#repCounter");
+    await expect(repCounter).toContainText("Warm-up");
+    await expect(repCounter).toContainText("(1/");
+    await expect(page.locator("#runProgress")).toHaveText(/^Block 1 \/ \d+$/);
   });
 });
 
 test.describe("Segment Timer - Edge Cases", () => {
-  test.beforeEach(async ({page}) => {
-    await disablePostHog(page);
-    await mockAudioAPI(page);
-    await page.goto("/");
-    await waitForAppReady(page);
-    await clearStorage(page);
-  });
+  test.beforeEach(beforeEachBase);
 
   test("should handle single segment plan", async ({page}) => {
-    await page.evaluate(async () => {
-      const {savePlan, setActivePlan} = await import("/src/js/modules/plans/storage.js");
-      const {getTimer} = await import("/src/js/modules/timer.js");
+    await setupPlan(page, "Single Segment", [
+      {type: "hiit-work", duration: 3, intensity: "hard", name: "Only Segment", soundCue: "final-complete"}
+    ]);
 
-      const result = savePlan({
-        name: "Single Segment",
-        mode: "custom",
-        segments: [
-          {
-            type: "hiit-work",
-            duration: 3,
-            intensity: "hard",
-            name: "Only Segment",
-            soundCue: "final-complete"
-          }
-        ]
-      });
+    await page.locator("#startBtn").click();
 
-      setActivePlan(result.planId);
-
-      const timer = getTimer();
-      const plan = await import("/src/js/modules/plans/storage.js");
-      const loadedPlan = plan.getPlanById(result.planId);
-      timer.loadPlanSegments(loadedPlan.segments);
-    });
-
-    await page.reload();
-    await waitForAppReady(page);
-
-    const repCounter = page.locator("#repCounter");
-    const text = await repCounter.textContent();
-
-    expect(text).toContain("(1/1)");
+    await expect(page.locator("#repCounter")).toContainText("Only Segment (1/1)");
   });
 
   test("should handle many segments plan", async ({page}) => {
-    await page.evaluate(async () => {
-      const {savePlan, setActivePlan} = await import("/src/js/modules/plans/storage.js");
-      const {getTimer} = await import("/src/js/modules/timer.js");
-
-      // Create plan with 10 segments
-      const segments = [];
-      for (let i = 0; i < 10; i++) {
-        segments.push({
-          type: i % 2 === 0 ? "hiit-work" : "complete-rest",
-          duration: 2,
-          intensity: i % 2 === 0 ? "hard" : "light",
-          name: `Segment ${i + 1}`,
-          soundCue: "none"
-        });
-      }
-
-      const result = savePlan({
-        name: "Many Segments",
-        mode: "custom",
-        segments
+    const segments = [];
+    for (let i = 0; i < 10; i++) {
+      segments.push({
+        type: i % 2 === 0 ? "hiit-work" : "complete-rest",
+        duration: 2,
+        intensity: i % 2 === 0 ? "hard" : "light",
+        name: `Segment ${i + 1}`,
+        soundCue: "none"
       });
+    }
+    await setupPlan(page, "Many Segments", segments);
 
-      setActivePlan(result.planId);
+    await page.locator("#startBtn").click();
 
-      const timer = getTimer();
-      const plan = await import("/src/js/modules/plans/storage.js");
-      const loadedPlan = plan.getPlanById(result.planId);
-      timer.loadPlanSegments(loadedPlan.segments);
-    });
-
-    await page.reload();
-    await waitForAppReady(page);
-
-    const repCounter = page.locator("#repCounter");
-    const text = await repCounter.textContent();
-
-    expect(text).toContain("(1/10)");
+    await expect(page.locator("#repCounter")).toContainText("(1/10)");
   });
 
   test("should handle very short segment durations", async ({page}) => {
-    await page.evaluate(async () => {
-      const {savePlan, setActivePlan} = await import("/src/js/modules/plans/storage.js");
-      const {getTimer} = await import("/src/js/modules/timer.js");
+    await setupPlan(page, "Short Segments", [
+      {type: "hiit-work", duration: 1, intensity: "max", name: "Quick Burst", soundCue: "alert"},
+      {type: "complete-rest", duration: 1, intensity: "light", name: "Quick Rest", soundCue: "complete"}
+    ]);
 
-      const result = savePlan({
-        name: "Short Segments",
-        mode: "custom",
-        segments: [
-          {
-            type: "hiit-work",
-            duration: 1,
-            intensity: "max",
-            name: "Quick Burst",
-            soundCue: "alert"
-          },
-          {
-            type: "complete-rest",
-            duration: 1,
-            intensity: "light",
-            name: "Quick Rest",
-            soundCue: "complete"
-          }
-        ]
-      });
+    await page.locator("#startBtn").click();
 
-      setActivePlan(result.planId);
-
-      const timer = getTimer();
-      const plan = await import("/src/js/modules/plans/storage.js");
-      const loadedPlan = plan.getPlanById(result.planId);
-      timer.loadPlanSegments(loadedPlan.segments);
-    });
-
-    await page.reload();
-    await waitForAppReady(page);
-
-    const startBtn = page.locator("#timerStartBtn");
-    await startBtn.click();
-    await wait(1500); // Wait for first segment
-
-    const repCounter = page.locator("#repCounter");
-    const text = await repCounter.textContent();
-
-    expect(text).toContain("(2/2)");
+    await expect(page.locator("#repCounter")).toContainText("(2/2)", {timeout: 5000});
   });
 });

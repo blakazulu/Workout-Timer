@@ -32,8 +32,48 @@ interface VideoResult {
   channelTitle: string;
   thumbnail: string;
   duration: string;
+  durationSeconds: number;
   viewCount: string;
   url: string;
+}
+
+const DEFAULT_MAX_RESULTS = 5;
+const MAX_RESULTS_LIMIT = 10; // The app asks for 6; caps quota use per request
+const MAX_QUERY_LENGTH = 200;
+
+/**
+ * Clamp the requested result count to 1..MAX_RESULTS_LIMIT (NaN/garbage -> default)
+ */
+function parseMaxResults(raw: string | null): number {
+  const value = parseInt(raw ?? "", 10);
+  if (!Number.isFinite(value)) return DEFAULT_MAX_RESULTS;
+  return Math.min(Math.max(value, 1), MAX_RESULTS_LIMIT);
+}
+
+/**
+ * The Data API returns snippet titles/channel names HTML-escaped
+ * (e.g. "Rock &amp; Roll", "Don&#39;t Stop"). The client escapes text itself,
+ * so pass plain text or users see the entities literally.
+ */
+function decodeHtmlEntities(text: string): string {
+  if (!text) return "";
+  return text.replace(/&(#\d+|#x[0-9a-f]+|amp|lt|gt|quot|apos|#39);/gi, (entity, code: string) => {
+    const lower = code.toLowerCase();
+    if (lower === "amp") return "&";
+    if (lower === "lt") return "<";
+    if (lower === "gt") return ">";
+    if (lower === "quot") return "\"";
+    if (lower === "apos") return "'";
+    const num = lower.startsWith("#x") ? parseInt(lower.slice(2), 16) : parseInt(lower.slice(1), 10);
+    return Number.isFinite(num) && num > 0 && num <= 0x10ffff ? String.fromCodePoint(num) : entity;
+  });
+}
+
+function jsonResponse(body: unknown, status: number, extraHeaders: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", ...extraHeaders }
+  });
 }
 
 /**
@@ -76,39 +116,43 @@ export default async (req: Request, context: Context) => {
 
   // Parse query parameters
   const url = new URL(req.url);
-  const query = url.searchParams.get("q");
-  const maxResults = parseInt(url.searchParams.get("maxResults") || "5", 10);
+  const query = (url.searchParams.get("q") || "").trim();
+  const maxResults = parseMaxResults(url.searchParams.get("maxResults"));
 
-  if (!query || query.trim().length === 0) {
-    return new Response(JSON.stringify({ error: "Query parameter 'q' is required" }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" }
-    });
+  if (query.length === 0) {
+    return jsonResponse({ error: "Query parameter 'q' is required" }, 400);
+  }
+
+  if (query.length > MAX_QUERY_LENGTH) {
+    return jsonResponse({ error: `Query parameter 'q' must be at most ${MAX_QUERY_LENGTH} characters` }, 400);
   }
 
   try {
     // Step 1: Search for videos
     const searchUrl = `https://www.googleapis.com/youtube/v3/search?` +
       `part=snippet&type=video&q=${encodeURIComponent(query)}&` +
-      `maxResults=${maxResults}&key=${apiKey}`;
+      `maxResults=${maxResults}&key=${encodeURIComponent(apiKey)}`;
 
     const searchResponse = await fetch(searchUrl);
 
     if (!searchResponse.ok) {
       const errorText = await searchResponse.text();
       console.error("YouTube Search API error:", searchResponse.status, errorText);
-      return new Response(JSON.stringify({
+      // Don't pass upstream status through as-is: a 400/403 from Google (bad key,
+      // quota exceeded) is our failure, not the client's
+      const status = searchResponse.status === 429 || searchResponse.status === 403 ? 503 : 502;
+      return jsonResponse({
         error: "YouTube API error",
-        details: searchResponse.statusText
-      }), {
-        status: searchResponse.status,
-        headers: { "Content-Type": "application/json" }
-      });
+        upstreamStatus: searchResponse.status
+      }, status);
     }
 
     const searchData: YouTubeSearchResponse = await searchResponse.json();
 
-    if (!searchData.items || searchData.items.length === 0) {
+    // Skip malformed items (no video id) instead of crashing on them
+    const items = (searchData.items || []).filter(item => item?.id?.videoId && item.snippet);
+
+    if (items.length === 0) {
       return new Response(JSON.stringify({ results: [] }), {
         status: 200,
         headers: { "Content-Type": "application/json" }
@@ -116,7 +160,7 @@ export default async (req: Request, context: Context) => {
     }
 
     // Step 2: Get video details (duration, view count, etc.)
-    const videoIds = searchData.items.map(item => item.id.videoId).join(",");
+    const videoIds = items.map(item => item.id.videoId).join(",");
     const detailsUrl = `https://www.googleapis.com/youtube/v3/videos?` +
       `part=contentDetails,statistics&id=${videoIds}&key=${apiKey}`;
 
@@ -130,20 +174,22 @@ export default async (req: Request, context: Context) => {
     const detailsData: YouTubeVideoDetailsResponse = detailsResponse.ok
       ? await detailsResponse.json()
       : { items: [] };
+    const detailItems = Array.isArray(detailsData?.items) ? detailsData.items : [];
 
     // Step 3: Combine search results with details
-    const results: VideoResult[] = searchData.items.map(item => {
+    const results: VideoResult[] = items.map(item => {
       const videoId = item.id.videoId;
-      const details = detailsData.items.find(d => d.id === videoId);
+      const details = detailItems.find(d => d.id === videoId);
+      const isoDuration = details?.contentDetails?.duration || "PT0S";
 
       return {
         id: videoId,
-        title: item.snippet.title,
-        channelTitle: item.snippet.channelTitle,
-        thumbnail: item.snippet.thumbnails.medium?.url || item.snippet.thumbnails.high?.url || "",
-        duration: details?.contentDetails.duration || "PT0S",
-        durationSeconds: details ? parseDuration(details.contentDetails.duration) : 0,
-        viewCount: details?.statistics.viewCount || "0",
+        title: decodeHtmlEntities(item.snippet.title),
+        channelTitle: decodeHtmlEntities(item.snippet.channelTitle),
+        thumbnail: item.snippet.thumbnails?.medium?.url || item.snippet.thumbnails?.high?.url || "",
+        duration: isoDuration,
+        durationSeconds: parseDuration(isoDuration),
+        viewCount: details?.statistics?.viewCount || "0",
         url: `https://www.youtube.com/watch?v=${videoId}`
       };
     });
@@ -157,14 +203,9 @@ export default async (req: Request, context: Context) => {
     });
 
   } catch (error) {
+    // Log details server-side only; don't echo internal error messages to clients
     console.error("Error searching YouTube:", error);
-    return new Response(JSON.stringify({
-      error: "Internal server error",
-      message: error instanceof Error ? error.message : "Unknown error"
-    }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" }
-    });
+    return jsonResponse({ error: "Internal server error" }, 500);
   }
 };
 

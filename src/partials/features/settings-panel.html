@@ -1,35 +1,49 @@
 <!-- Timer Settings Panel -->
 <div class="settings" id="settings">
-  <div class="settings-header">
-    <label>Plan Settings</label>
-    <button aria-label="Select workout plan" class="settings-plan-btn" id="settingsPlanBtn"
-            popovertarget="planSelectorPopover">
-      <span>Choose Plan</span>
-      <img alt="Plan" class="svg-icon" src="/svg-icons/education/clipboard.svg"/>
-      <img alt="Change" class="svg-icon plan-selector-arrow" src="/svg-icons/arrows-round/arrow-right-01-round.svg"/>
-    </button>
-  </div>
 
   <!-- Simple Plan Layout (default) -->
-  <div class="settings-grid" id="simpleSettings">
-    <div class="setting-group">
-      <label for="duration">Duration</label>
-      <input id="duration" max="3600" min="5" type="number" value="30">
+  <div class="simple-settings" id="simpleSettings">
+    <div class="workout-summary">
+      <small>Total workout</small>
+      <span class="workout-total" id="workoutTotal">0:00</span>
     </div>
 
-    <div class="setting-group">
-      <label for="alertTime">Alert Time</label>
-      <input id="alertTime" max="60" min="1" type="number" value="3">
+    <div aria-label="Quick presets" class="quick-presets" role="group">
+      <button class="chip" data-quick-preset="30,10,8" type="button">30/10</button>
+      <button class="chip" data-quick-preset="20,10,8" type="button">Tabata</button>
+      <button class="chip" data-quick-preset="40,20,10" type="button">HIIT 40/20</button>
+      <button class="chip" data-quick-preset="60,0,10" type="button">EMOM</button>
+      <button class="chip" data-quick-preset="45,15,6" type="button">Circuit</button>
     </div>
 
-    <div class="setting-group">
-      <label for="repetitions">Repetitions</label>
-      <input id="repetitions" max="99" min="1" type="number" value="3">
-    </div>
+    <div class="stepper-rows">
+      <div class="stepper-row stepper-work" data-stepper="duration">
+        <label class="stepper-label" for="duration"><span>Work</span><b data-stepper-display></b></label>
+        <input class="stepper-input" id="duration" max="3600" min="5" type="number" value="30">
+        <button aria-label="Less work time" class="step-btn" data-step-dir="-1" type="button">-</button>
+        <button aria-label="More work time" class="step-btn" data-step-dir="1" type="button">+</button>
+      </div>
 
-    <div class="setting-group">
-      <label for="restTime">Rest Time</label>
-      <input id="restTime" max="300" min="0" type="number" value="10">
+      <div class="stepper-row stepper-rest" data-stepper="restTime">
+        <label class="stepper-label" for="restTime"><span>Rest</span><b data-stepper-display></b></label>
+        <input class="stepper-input" id="restTime" max="300" min="0" type="number" value="10">
+        <button aria-label="Less rest time" class="step-btn" data-step-dir="-1" type="button">-</button>
+        <button aria-label="More rest time" class="step-btn" data-step-dir="1" type="button">+</button>
+      </div>
+
+      <div class="stepper-row" data-stepper="repetitions">
+        <label class="stepper-label" for="repetitions"><span>Rounds</span><b data-stepper-display></b></label>
+        <input class="stepper-input" id="repetitions" max="99" min="1" type="number" value="3">
+        <button aria-label="Fewer rounds" class="step-btn" data-step-dir="-1" type="button">-</button>
+        <button aria-label="More rounds" class="step-btn" data-step-dir="1" type="button">+</button>
+      </div>
+
+      <div class="stepper-row stepper-row-compact" data-stepper="alertTime">
+        <label class="stepper-label" for="alertTime"><span>Countdown beeps</span><b data-stepper-display></b></label>
+        <input class="stepper-input" id="alertTime" max="60" min="1" type="number" value="3">
+        <button aria-label="Fewer countdown beeps" class="step-btn" data-step-dir="-1" type="button">-</button>
+        <button aria-label="More countdown beeps" class="step-btn" data-step-dir="1" type="button">+</button>
+      </div>
     </div>
   </div>
 
@@ -56,42 +70,41 @@
           <button aria-label="View plan details" class="plan-info-btn" id="viewPresetDetailsBtn"
                   title="View plan details">
             <img alt="Info" class="svg-icon" src="/svg-icons/alert-notification/information-circle.svg"/>
-            <span>View Details</span>
+            <span>Details</span>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Alert time and Repetitions inputs -->
-    <div class="settings-grid settings-grid-compact">
-      <div class="setting-group">
-        <label for="alertTimePreset">Alert Time</label>
-        <input id="alertTimePreset" max="60" min="1" type="number" value="3">
+    <div class="stepper-rows">
+      <div class="stepper-row" data-stepper="repetitionsPreset">
+        <label class="stepper-label" for="repetitionsPreset"><span>Rounds</span><b data-stepper-display></b></label>
+        <input class="stepper-input" id="repetitionsPreset" max="99" min="1" type="number" value="3">
+        <button aria-label="Fewer rounds" class="step-btn" data-step-dir="-1" type="button">-</button>
+        <button aria-label="More rounds" class="step-btn" data-step-dir="1" type="button">+</button>
       </div>
-
-      <div class="setting-group">
-        <label for="repetitionsPreset">Repetitions</label>
-        <input id="repetitionsPreset" max="99" min="1" type="number" value="3">
+      <div class="stepper-row stepper-row-compact" data-stepper="alertTimePreset">
+        <label class="stepper-label" for="alertTimePreset"><span>Countdown beeps</span><b data-stepper-display></b></label>
+        <input class="stepper-input" id="alertTimePreset" max="60" min="1" type="number" value="3">
+        <button aria-label="Fewer countdown beeps" class="step-btn" data-step-dir="-1" type="button">-</button>
+        <button aria-label="More countdown beeps" class="step-btn" data-step-dir="1" type="button">+</button>
       </div>
     </div>
 
-    <!-- Smart Repetition Toggle -->
     <div class="setting-group checkbox-group">
       <label class="checkbox-label">
-        <input type="checkbox" id="smartRepetitionPreset" checked>
-        <span>Smart repetition (warmup/cooldown once)</span>
-        <button type="button" class="info-icon" popovertarget="smart-rep-info-preset" aria-label="Info about smart repetition">
+        <input checked id="smartRepetitionPreset" type="checkbox">
+        <span>Warm-up and cool-down only once</span>
+        <button aria-label="Info about smart repetition" class="info-icon" popovertarget="smart-rep-info-preset" type="button">
           <img alt="Info" class="svg-icon" src="/svg-icons/alert-notification/information-circle.svg"/>
         </button>
       </label>
     </div>
 
-    <!-- Info Popover -->
-    <div popover id="smart-rep-info-preset" class="info-popover">
-      <strong>Smart Repetition</strong>
-      <p>Warmup and cooldown run once, only workout segments repeat with 30s recovery between rounds.</p>
-      <p><strong>Recommended</strong> for most workouts - saves time and prevents redundant warmups.</p>
-      <p>Uncheck to repeat entire plan including warmup/cooldown.</p>
+    <div class="info-popover" id="smart-rep-info-preset" popover>
+      <strong>Smart repetition</strong>
+      <p>Warm-up and cool-down run once. Only the workout blocks repeat, with 30s recovery between rounds.</p>
+      <p>Turn it off to repeat the whole plan, warm-up and cool-down included.</p>
     </div>
   </div>
 
@@ -122,36 +135,42 @@
       </div>
     </div>
 
-    <!-- Alert time and Repetitions inputs -->
-    <div class="settings-grid settings-grid-compact">
-      <div class="setting-group">
-        <label for="alertTimeCustom">Alert Time</label>
-        <input id="alertTimeCustom" max="60" min="1" type="number" value="3">
+    <div class="stepper-rows">
+      <div class="stepper-row" data-stepper="repetitionsCustom">
+        <label class="stepper-label" for="repetitionsCustom"><span>Rounds</span><b data-stepper-display></b></label>
+        <input class="stepper-input" id="repetitionsCustom" max="99" min="1" type="number" value="3">
+        <button aria-label="Fewer rounds" class="step-btn" data-step-dir="-1" type="button">-</button>
+        <button aria-label="More rounds" class="step-btn" data-step-dir="1" type="button">+</button>
       </div>
-
-      <div class="setting-group">
-        <label for="repetitionsCustom">Repetitions</label>
-        <input id="repetitionsCustom" max="99" min="1" type="number" value="3">
+      <div class="stepper-row stepper-row-compact" data-stepper="alertTimeCustom">
+        <label class="stepper-label" for="alertTimeCustom"><span>Countdown beeps</span><b data-stepper-display></b></label>
+        <input class="stepper-input" id="alertTimeCustom" max="60" min="1" type="number" value="3">
+        <button aria-label="Fewer countdown beeps" class="step-btn" data-step-dir="-1" type="button">-</button>
+        <button aria-label="More countdown beeps" class="step-btn" data-step-dir="1" type="button">+</button>
       </div>
     </div>
 
-    <!-- Smart Repetition Toggle -->
     <div class="setting-group checkbox-group">
       <label class="checkbox-label">
-        <input type="checkbox" id="smartRepetitionCustom" checked>
-        <span>Smart repetition (warmup/cooldown once)</span>
-        <button type="button" class="info-icon" popovertarget="smart-rep-info-custom" aria-label="Info about smart repetition">
+        <input checked id="smartRepetitionCustom" type="checkbox">
+        <span>Warm-up and cool-down only once</span>
+        <button aria-label="Info about smart repetition" class="info-icon" popovertarget="smart-rep-info-custom" type="button">
           <img alt="Info" class="svg-icon" src="/svg-icons/alert-notification/information-circle.svg"/>
         </button>
       </label>
     </div>
 
-    <!-- Info Popover -->
-    <div popover id="smart-rep-info-custom" class="info-popover">
-      <strong>Smart Repetition</strong>
-      <p>Warmup and cooldown run once, only workout segments repeat with 30s recovery between rounds.</p>
-      <p><strong>Recommended</strong> for most workouts - saves time and prevents redundant warmups.</p>
-      <p>Uncheck to repeat entire plan including warmup/cooldown.</p>
+    <div class="info-popover" id="smart-rep-info-custom" popover>
+      <strong>Smart repetition</strong>
+      <p>Warm-up and cool-down run once. Only the workout blocks repeat, with 30s recovery between rounds.</p>
+      <p>Turn it off to repeat the whole plan, warm-up and cool-down included.</p>
     </div>
   </div>
+
+  <!-- Plans entry point -->
+  <button aria-label="Select workout plan" class="settings-plan-btn" id="settingsPlanBtn"
+          popovertarget="planSelectorPopover" type="button">
+    <span>Plans: warm-up, cool-down and saved workouts</span>
+    <svg aria-hidden="true" class="plan-selector-arrow" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18"><path d="m9 18 6-6-6-6"/></svg>
+  </button>
 </div>

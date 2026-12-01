@@ -21,17 +21,21 @@ export class PlaybackControls {
         // Unmute when user explicitly starts playback
         this.player.player.unMute();
 
-        // Save to history when user actually plays (works on desktop and mobile)
-        try {
-          saveSongToHistory({
-            videoId: this.player.videoId,
-            title: this.player.videoTitle,
-            channel: this.player.videoChannel,
-            duration: this.getDuration(),
-            url: this.player.originalUrl
-          });
-        } catch (error) {
-          console.error("Failed to save song to history:", error);
+        // Save to history the first time a loaded video is played (works on desktop and mobile).
+        // play() also runs on every timer start/resume, which must not count as a new play.
+        if (!this.player.historySaved) {
+          try {
+            saveSongToHistory({
+              videoId: this.player.videoId,
+              title: this.player.videoTitle,
+              channel: this.player.videoChannel,
+              duration: this.getDuration(),
+              url: this.player.originalUrl
+            });
+            this.player.historySaved = true;
+          } catch (error) {
+            console.error("Failed to save song to history:", error);
+          }
         }
 
         // Emit analytics event

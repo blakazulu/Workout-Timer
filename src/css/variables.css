@@ -1,66 +1,82 @@
-/* CSS Variables */
+/* CSS Variables - "Pulse" design system
+   One dark surface family, two phase colors (work = teal, rest = periwinkle),
+   one danger color. Legacy variable names are kept and mapped onto the new palette
+   so older components (plans, library, popovers) inherit the look. */
 :root {
-  /* Colors */
-  --color-accent: #ff6b6b;
-  --border-alert: #ff006e;
-  --color-alert: #ff1744;
-  --backdrop-blur: 10px;
-  --bg-dark-primary: #121212;
-  --bg-dark-secondary: #1a1a1a;
+  /* Pulse palette */
+  --pulse-bg: #0b0d12;
+  --pulse-surface: #141821;
+  --pulse-surface-2: #1b202b;
+  --pulse-line: #262c39;
+  --pulse-text: #eef1f6;
+  --pulse-muted: #8a93a6;
+  --pulse-work: #2ee6b8;
+  --pulse-work-ink: #04241c;
+  --pulse-rest: #7c8cff;
+  --pulse-danger: #ff5d73;
+  --pulse-accent: var(--pulse-work);
+  --pulse-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --pulse-radius-sm: 12px;
+  --pulse-radius: 16px;
+  --pulse-radius-lg: 20px;
+  --pulse-radius-xl: 28px;
 
-  /* Backgrounds */
-  --font-family-base: 'Rajdhani', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-family-display: 'Orbitron', 'Rajdhani', monospace;
-  --transition-fast: 0.2s;
-  --bg-glass: rgba(255, 255, 255, 0.05);
-  --bg-glass-dark: rgba(0, 0, 0, 0.3);
-
-  /* Borders */
-  --radius-lg: 10px;
-  --spacing-lg: 20px;
-
-  /* Text */
-  --radius-md: 8px;
-  --spacing-md: 15px;
-
-  /* Spacing */
-  --transition-medium: 0.5s;
-  --border-primary: rgba(255, 87, 34, 0.3);
-  --color-primary: #ff5722;
-  --text-primary: #ffffff;
-  --color-primary-gradient-end: #ff006e;
-  --color-primary-gradient-start: #ff5722;
-
-  /* Border Radius */
-  --text-secondary: rgba(255, 255, 255, 0.8);
+  /* Typography */
+  --font-family-base: ui-rounded, "SF Pro Rounded", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-family-display: var(--font-family-base);
+  --font-size-xl: 80px;
   --font-size-lg: 36px;
   --font-size-md: 18px;
   --font-size-sm: 16px;
-  --font-size-xl: 80px;
-
-  /* Typography */
   --font-size-xs: 14px;
-  --font-size-xxs: 12px; /* Updated from 11px for mobile accessibility */
-  --radius-sm: 5px;
-  --spacing-sm: 10px;
-  --letter-spacing: 2px;
-  --letter-spacing-wide: 4px;
-  --color-warning: #ff006e;
-  --font-weight-black: 900;
-
+  --font-size-xxs: 12px;
+  --font-weight-normal: 500;
+  --font-weight-medium: 600;
   --font-weight-bold: 700;
   --font-weight-extra-bold: 800;
-  --font-weight-medium: 600;
-  --font-weight-normal: 500;
-  --radius-xl: 15px;
+  --font-weight-black: 800;
+  --letter-spacing: 0.02em;
+  --letter-spacing-wide: 0.06em;
 
-  --spacing-xl: 30px;
+  /* Legacy color names mapped to Pulse */
+  --color-primary: var(--pulse-work);
+  --color-primary-gradient-start: var(--pulse-work);
+  --color-primary-gradient-end: var(--pulse-work);
+  --color-accent: var(--pulse-rest);
+  --color-alert: var(--pulse-danger);
+  --color-warning: var(--pulse-danger);
+  --border-alert: var(--pulse-danger);
+  --border-primary: var(--pulse-line);
+  --text-primary: var(--pulse-text);
+  --text-secondary: var(--pulse-muted);
+  --bg-dark-primary: var(--pulse-bg);
+  --bg-dark-secondary: var(--pulse-surface);
+  --bg-glass: var(--pulse-surface);
+  --bg-glass-dark: var(--pulse-bg);
+  --bg-youtube: var(--pulse-surface);
+  --backdrop-blur: 16px;
+
+  /* Spacing */
   --spacing-xs: 8px;
-
-  /* Transitions */
-  --radius-xxl: 20px;
+  --spacing-sm: 10px;
+  --spacing-md: 15px;
+  --spacing-lg: 20px;
+  --spacing-xl: 30px;
   --spacing-xxl: 40px;
 
-  /* Effects */
-  --bg-youtube: rgba(255, 87, 34, 0.05);
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-xxl: 22px;
+
+  /* Motion */
+  --transition-fast: 0.2s;
+  --transition-medium: 0.5s;
+}
+
+/* During rest the accent follows the rest color */
+body.is-resting {
+  --pulse-accent: var(--pulse-rest);
 }

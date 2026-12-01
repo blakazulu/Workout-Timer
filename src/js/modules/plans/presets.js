@@ -787,6 +787,8 @@ export function duplicatePreset(presetId) {
 
   return {
     ...preset,
+    // Copy each segment, so editing the copy can never change the built-in preset
+    segments: (preset.segments || []).map((segment) => ({...segment})),
     id: crypto.randomUUID(),
     name: `${preset.name} (Copy)`,
     mode: "custom",

@@ -2,9 +2,14 @@
  * Video Loader - Handles video loading, error handling, and player callbacks
  */
 
+import {showNotification} from "../../core/notifications.js";
+
 export class VideoLoader {
   constructor(player) {
     this.player = player;
+    // Incremented on every loadVideo call; lets an older call that is still
+    // waiting for the IFrame API bail out instead of replacing a newer video
+    this.loadSeq = 0;
   }
 
   /**
@@ -26,6 +31,8 @@ export class VideoLoader {
       return false;
     }
 
+    const seq = ++this.loadSeq;
+
     console.log("⏳ Showing loading overlay...");
     this.showLoading();
 
@@ -34,6 +41,12 @@ export class VideoLoader {
       console.log("⏳ Waiting for YouTube API...");
       await this.player.waitForAPI();
       console.log("✅ YouTube API ready");
+
+      // A newer loadVideo call started while we were waiting: let it win
+      if (seq !== this.loadSeq) {
+        console.log("[VideoLoader] Skipping stale loadVideo call for:", videoId);
+        return false;
+      }
 
       if (!window.YT || !window.YT.Player) {
         console.error("❌ YouTube API not available");
@@ -44,10 +57,27 @@ export class VideoLoader {
       this.player.currentVideoId = videoId;
       this.player.originalUrl = url; // Store original URL for history
 
+      // The previous video's ready state and metadata no longer apply.
+      // Without this, play()/favorite during loading act on a half-created player
+      // with the old title, and the old 15s timeout can hide the new overlay early.
+      this.player.isReady = false;
+      this.player.historySaved = false;
+      this.player.videoTitle = "";
+      this.player.videoChannel = "";
+      this.player.videoId = "";
+      if (this.player._loadingTimeout) {
+        clearTimeout(this.player._loadingTimeout);
+        this.player._loadingTimeout = null;
+      }
+
       // Destroy existing player
       if (this.player.player) {
         console.log("🗑️ Destroying existing player...");
-        this.player.player.destroy();
+        try {
+          this.player.player.destroy();
+        } catch (error) {
+          console.warn("Failed to destroy previous player:", error);
+        }
         this.player.player = null;
       }
 
@@ -153,7 +183,10 @@ export class VideoLoader {
       // If channel name is missing, fetch from oEmbed API (more reliable)
       if (!this.player.videoChannel || this.player.videoChannel.trim() === "") {
         console.log("📡 Channel name missing, fetching from oEmbed...");
-        this.fetchChannelFromOEmbed(this.player.videoId).then(channelName => {
+        const requestedVideoId = this.player.videoId;
+        this.fetchChannelFromOEmbed(requestedVideoId).then(channelName => {
+          // Another video was loaded meanwhile: don't attach this channel to it
+          if (this.player.videoId !== requestedVideoId) return;
           if (channelName) {
             this.player.videoChannel = channelName;
             console.log("✅ Channel name from oEmbed:", channelName);
@@ -161,6 +194,7 @@ export class VideoLoader {
             this.player.videoChannel = "Unknown Channel";
           }
         }).catch(() => {
+          if (this.player.videoId !== requestedVideoId) return;
           this.player.videoChannel = "Unknown Channel";
         });
       }
@@ -269,9 +303,10 @@ export class VideoLoader {
       this.player.loadingOverlay.classList.add("hidden");
     }
 
-    // Show error message to user (you can enhance this with a toast notification)
+    // Non-blocking notification: alert() would freeze the page (and the
+    // workout timer) until the user dismisses it
     console.error("YouTube Error:", message);
-    alert(message);
+    showNotification(message, true);
   }
 
   /**
@@ -281,7 +316,8 @@ export class VideoLoader {
    */
   async fetchChannelFromOEmbed(videoId) {
     try {
-      const url = `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`;
+      const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+      const url = `https://www.youtube.com/oembed?url=${encodeURIComponent(watchUrl)}&format=json`;
       const response = await fetch(url);
 
       if (!response.ok) {

@@ -12,6 +12,8 @@ import {
   getPlayedAudio,
   mockAudioAPI,
   mockYouTubeAPI,
+  openMusicSheet,
+  setInputValue,
   wait,
   waitForAppReady
 } from "../helpers/test-helpers.js";
@@ -24,6 +26,9 @@ test.describe("Music and Audio Functionality", () => {
     await mockAudioAPI(page);
     await page.goto("/");
     await clearStorage(page);
+    // Reload so the app initializes from empty storage (it stores the active
+    // plan on init; clearing after init leaves the timer without one)
+    await page.reload();
     await waitForAppReady(page);
   });
 
@@ -35,7 +40,8 @@ test.describe("Music and Audio Functionality", () => {
   });
 
   test("should load YouTube player when URL is pasted", async ({page}) => {
-    // Find YouTube URL input
+    // Find YouTube URL input (inside the music sheet)
+    await openMusicSheet(page);
     const urlInput = page.locator(SELECTORS.youtubeUrl);
     await expect(urlInput).toBeVisible();
 
@@ -73,6 +79,7 @@ test.describe("Music and Audio Functionality", () => {
 
   test("should toggle play/pause when button is clicked", async ({page}) => {
     // Load a video first
+    await openMusicSheet(page);
     const urlInput = page.locator(SELECTORS.youtubeUrl);
     await urlInput.fill("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
 
@@ -137,11 +144,7 @@ test.describe("Music and Audio Functionality", () => {
 
   test("should play countdown sound before phase transition", async ({page}) => {
     // Set very short work time for faster testing
-    const durationInput = page.locator(SELECTORS.durationInput);
-    if (await durationInput.isVisible()) {
-      await durationInput.fill("5");
-      await wait(300);
-    }
+    await setInputValue(page, SELECTORS.durationInput, 5);
 
     // Start timer
     const startButton = page.locator(SELECTORS.startButton);
@@ -158,19 +161,15 @@ test.describe("Music and Audio Functionality", () => {
   });
 
   test("should play rest sound when entering rest phase", async ({page}) => {
-    // Set very short work time
-    const durationInput = page.locator(SELECTORS.durationInput);
-    if (await durationInput.isVisible()) {
-      await durationInput.fill("3");
-      await wait(300);
-    }
+    // Set the shortest allowed work time (min is 5s)
+    await setInputValue(page, SELECTORS.durationInput, 5);
 
     // Start timer
     const startButton = page.locator(SELECTORS.startButton);
     await startButton.click();
 
     // Wait for rest phase
-    await wait(4000);
+    await expect(page.locator(SELECTORS.repCounter)).toContainText("Rest", {timeout: 10000});
 
     // Check if rest sound was played
     const playedSounds = await getPlayedAudio(page);
@@ -178,36 +177,31 @@ test.describe("Music and Audio Functionality", () => {
   });
 
   test("should play complete sound when workout finishes", async ({page}) => {
-    // Set very short times and 1 set
-    const durationInput = page.locator(SELECTORS.durationInput);
-    const restInput = page.locator(SELECTORS.restTimeInput);
-    const repsInput = page.locator(SELECTORS.repetitionsInput);
+    // Set the shortest allowed times and 1 set
+    await setInputValue(page, SELECTORS.durationInput, 5);
+    await setInputValue(page, SELECTORS.restTimeInput, 5);
+    await setInputValue(page, SELECTORS.repetitionsInput, 1);
 
-    if (await durationInput.isVisible()) {
-      await durationInput.fill("2");
-      await restInput.fill("2");
-      await repsInput.fill("1");
-      await wait(300);
+    // Start timer
+    const startButton = page.locator(SELECTORS.startButton);
+    await startButton.click();
 
-      // Start timer
-      const startButton = page.locator(SELECTORS.startButton);
-      await startButton.click();
+    // Wait for completion
+    await expect(page.locator(SELECTORS.repCounter)).toContainText("Complete", {timeout: 10000});
 
-      // Wait for completion
-      await wait(5000);
-
-      // Check if complete sound was played
-      const playedSounds = await getPlayedAudio(page);
-      expect(Array.isArray(playedSounds)).toBe(true);
-    }
+    // Check if complete sound was played
+    const playedSounds = await getPlayedAudio(page);
+    expect(Array.isArray(playedSounds)).toBe(true);
   });
 
   test("should show YouTube section", async ({page}) => {
+    await openMusicSheet(page);
     const youtubeSection = page.locator(SELECTORS.youtubeSection);
     await expect(youtubeSection).toBeVisible();
   });
 
   test("should have YouTube URL input", async ({page}) => {
+    await openMusicSheet(page);
     const urlInput = page.locator(SELECTORS.youtubeUrl);
     await expect(urlInput).toBeVisible();
 
@@ -218,11 +212,13 @@ test.describe("Music and Audio Functionality", () => {
   });
 
   test("should have load YouTube button", async ({page}) => {
+    await openMusicSheet(page);
     const loadButton = page.locator(SELECTORS.loadYoutubeBtn);
     await expect(loadButton).toBeVisible();
   });
 
   test("should handle empty YouTube URL gracefully", async ({page}) => {
+    await openMusicSheet(page);
     const loadButton = page.locator(SELECTORS.loadYoutubeBtn);
     await loadButton.click();
     await wait(500);
@@ -257,14 +253,27 @@ test.describe("Music and Audio Functionality", () => {
     expect(audioInstances).toBeGreaterThanOrEqual(0);
   });
 
-  test("should support mode toggle buttons", async ({page}) => {
-    const linkModeBtn = page.locator(SELECTORS.linkModeBtn);
+  test("should support the music source buttons", async ({page}) => {
+    // The header pill opens the music sheet
+    await page.locator(SELECTORS.musicPill).click();
+    await expect(page.locator(SELECTORS.musicSheet)).toBeVisible();
+
     const moodModeBtn = page.locator(SELECTORS.moodModeBtn);
     const genreModeBtn = page.locator(SELECTORS.genreModeBtn);
 
-    await expect(linkModeBtn).toBeVisible();
+    await expect(page.locator(SELECTORS.youtubeUrl)).toBeVisible();
     await expect(moodModeBtn).toBeVisible();
     await expect(genreModeBtn).toBeVisible();
+    await expect(page.locator(SELECTORS.historyBtn)).toBeVisible();
+  });
+
+  test("should open the music sheet from the footer during a workout", async ({page}) => {
+    await page.locator(SELECTORS.startButton).click();
+    await expect(page.locator(SELECTORS.timerDisplay)).toBeVisible();
+
+    await page.locator(SELECTORS.runMusicBtn).click();
+    await expect(page.locator(SELECTORS.musicSheet)).toBeVisible();
+    await expect(page.locator(SELECTORS.youtubeUrl)).toBeVisible();
   });
 
   test("should remain functional even if player encounters issues", async ({page}) => {
@@ -276,6 +285,7 @@ test.describe("Music and Audio Functionality", () => {
     await expect(settings).toBeVisible();
 
     // YouTube input should work
+    await openMusicSheet(page);
     const urlInput = page.locator(SELECTORS.youtubeUrl);
     await expect(urlInput).toBeVisible();
   });

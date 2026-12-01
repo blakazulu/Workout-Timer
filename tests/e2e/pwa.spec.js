@@ -6,6 +6,7 @@
 
 import {expect, test} from "@playwright/test";
 import {disablePostHog, wait, waitForAppReady} from "../helpers/test-helpers.js";
+import {isDevEnvironment} from "../helpers/environment.js";
 import {SELECTORS} from "../helpers/selectors.js";
 
 test.describe("PWA Functionality", () => {
@@ -93,6 +94,10 @@ test.describe("PWA Functionality", () => {
   });
 
   test("should work offline after initial load", async ({page, context}) => {
+    // The dev server serves unbundled modules that the service worker does not
+    // precache, so an offline reload can only work against a production build
+    test.skip(isDevEnvironment(), "Offline mode needs a production build (dev server modules are not precached)");
+
     // Load app first time (to cache resources)
     await page.goto("/");
     await waitForAppReady(page);
@@ -131,17 +136,10 @@ test.describe("PWA Functionality", () => {
       // Go offline
       await context.setOffline(true);
 
-      // Reload page
-      try {
-        await page.reload({waitUntil: "load", timeout: 10000});
-        await waitForAppReady(page);
-
-        // App should still load from cache
-        const settings = page.locator(SELECTORS.settings);
-        await expect(settings).toBeVisible();
-      } catch (e) {
-        console.log("Offline reload failed (expected in dev):", e.message);
-      }
+      // Reload page: app should still load from cache
+      await page.reload({waitUntil: "load", timeout: 10000});
+      const settings = page.locator(SELECTORS.settings);
+      await expect(settings).toBeVisible({timeout: 10000});
     } else {
       // Dev mode - service worker/cache not available
       console.log(`Offline test skipped: ${cacheStatus.reason}`);

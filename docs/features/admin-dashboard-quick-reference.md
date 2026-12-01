@@ -177,7 +177,7 @@ cleanup();
 
 ### Can't log in
 
-**Fix:** Check password is `123`, verify sessionStorage is enabled
+**Fix:** The password is the value of the `ADMIN_DASHBOARD_KEY` environment variable in Netlify (checked on the server by `netlify/functions/posthog-proxy.js`). If it is not set, login reports that admin access is not configured. The old built-in password `123` no longer works.
 
 ### Metrics not updating
 

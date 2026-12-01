@@ -1,443 +1,324 @@
 @reference "../global.css";
 
-/* Settings Panel */
+/* ============================================
+   SETUP SCREEN (Pulse): total, quick presets, stepper rows
+   ============================================ */
+
 .settings {
-  @apply border border-solid;
-  backdrop-filter: blur(15px);
-  background: rgba(10, 10, 10, 0.7);
-  border-color: rgba(100, 100, 255, 0.2);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 0 30px rgba(100, 100, 255, 0.1),
-  0 8px 32px rgba(0, 0, 0, 0.5),
-  inset 0 1px 0 rgba(100, 100, 255, 0.1);
-  padding: var(--spacing-lg);
+  @apply flex flex-col;
+  gap: 14px;
 }
 
 .settings.hidden {
   @apply hidden;
 }
 
-.settings-header {
-  @apply flex items-center justify-between;
-  margin-bottom: var(--spacing-md);
+.simple-settings,
+.plan-card-container {
+  @apply flex flex-col;
+  gap: 14px;
 }
 
-.settings-header label {
-  @apply block mb-0 opacity-90 uppercase font-bold;
-  font-size: var(--font-size-xs);
-  letter-spacing: var(--letter-spacing);
+.simple-settings[hidden],
+.plan-card-container[hidden] {
+  @apply hidden;
 }
 
-/* Settings Plan Button */
+/* Total workout */
+.workout-summary small {
+  @apply block;
+  color: var(--pulse-muted);
+  font-size: 13px;
+}
+
+.workout-total {
+  @apply block;
+  font-size: 40px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+/* Quick presets: horizontal chip row that bleeds to the screen edge */
+.quick-presets {
+  @apply flex overflow-x-auto;
+  gap: 8px;
+  margin: 0 -20px;
+  overscroll-behavior-x: contain;
+  padding: 0 20px;
+  scrollbar-width: none;
+}
+
+.quick-presets::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  @apply flex-none cursor-pointer;
+  background: var(--pulse-surface);
+  border: 1px solid var(--pulse-line);
+  border-radius: var(--pulse-radius-sm);
+  color: var(--pulse-muted);
+  font-size: 13px;
+  padding: 9px 14px;
+  transition: transform 0.12s var(--pulse-ease), background-color 0.15s, color 0.15s;
+}
+
+.chip:active {
+  transform: scale(0.96);
+}
+
+.chip.is-on {
+  background: var(--pulse-work);
+  border-color: var(--pulse-work);
+  color: var(--pulse-work-ink);
+  font-weight: 600;
+}
+
+/* Stepper rows */
+.stepper-rows {
+  @apply grid;
+  gap: 10px;
+}
+
+.stepper-row {
+  @apply flex items-center;
+  background: var(--pulse-surface);
+  border: 1px solid var(--pulse-line);
+  border-radius: var(--pulse-radius-lg);
+  gap: 10px;
+  padding: 12px 12px 12px 18px;
+}
+
+.stepper-label {
+  @apply flex-1 min-w-0;
+}
+
+.stepper-label span {
+  @apply block;
+  color: var(--pulse-muted);
+  font-size: 13px;
+}
+
+.stepper-label b {
+  @apply block;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.stepper-work .stepper-label b {
+  color: var(--pulse-work);
+}
+
+.stepper-rest .stepper-label b {
+  color: var(--pulse-rest);
+}
+
+/* The real input stays in the DOM for storage and the timer; the visible value is the <b> */
+.stepper-input {
+  @apply absolute w-px h-px overflow-hidden opacity-0 pointer-events-none;
+  clip-path: inset(50%);
+}
+
+.step-btn {
+  @apply grid place-items-center flex-none cursor-pointer;
+  background: var(--pulse-surface-2);
+  border: 0;
+  border-radius: var(--pulse-radius);
+  color: var(--pulse-text);
+  font-size: 26px;
+  font-weight: 500;
+  height: 52px;
+  transition: transform 0.1s var(--pulse-ease), background-color 0.15s;
+  width: 52px;
+}
+
+.step-btn:active {
+  background: var(--pulse-line);
+  transform: scale(0.92);
+}
+
+.step-btn:disabled {
+  @apply cursor-default;
+  opacity: 0.35;
+}
+
+.stepper-row-compact {
+  padding-bottom: 8px;
+  padding-top: 8px;
+}
+
+.stepper-row-compact .stepper-label {
+  @apply flex items-baseline justify-between;
+  gap: 8px;
+  padding-right: 6px;
+}
+
+.stepper-row-compact .stepper-label span {
+  font-size: 14px;
+}
+
+.stepper-row-compact .stepper-label b {
+  font-size: 18px;
+}
+
+.stepper-row-compact .step-btn {
+  font-size: 22px;
+  height: 40px;
+  width: 40px;
+}
+
+/* Plans entry point */
 .settings-plan-btn {
-  @apply flex items-center gap-2 px-3 py-2 rounded-lg relative overflow-hidden;
-  @apply transition-all duration-300;
-  background: linear-gradient(135deg, rgba(100, 100, 255, 0.08) 0%, rgba(255, 0, 150, 0.08) 100%);
-  border: 2px solid rgba(100, 100, 255, 0.3);
-  cursor: pointer;
-}
-
-.settings-plan-btn::before {
-  animation: borderGlow 3s ease-in-out infinite;
-  background: linear-gradient(135deg, #6464ff, #ff0096, #00ffc8);
-  background-size: 200% 200%;
-  border-radius: 8px;
-  content: '';
-  inset: -2px;
-  opacity: 0;
-  position: absolute;
-  transition: opacity 0.3s ease;
-  z-index: -1;
-}
-
-.settings-plan-btn::after {
-  background: linear-gradient(
-          90deg,
-          transparent 0%,
-          rgba(255, 255, 255, 0.1) 50%,
-          transparent 100%
-  );
-  content: '';
-  inset: 0;
-  position: absolute;
-  transform: translateX(-100%);
-  transition: transform 0.6s ease;
-}
-
-.settings-plan-btn:hover::before {
-  opacity: 0.3;
-}
-
-.settings-plan-btn:hover::after {
-  transform: translateX(100%);
-}
-
-.settings-plan-btn:hover {
-  background: linear-gradient(135deg, rgba(100, 100, 255, 0.15) 0%, rgba(255, 0, 150, 0.15) 100%);
-  border-color: rgba(100, 100, 255, 0.6);
-  box-shadow: 0 0 30px rgba(100, 100, 255, 0.4),
-  0 4px 16px rgba(0, 0, 0, 0.6),
-  inset 0 0 30px rgba(100, 100, 255, 0.1);
-  transform: translateY(-2px);
+  @apply flex items-center justify-between w-full cursor-pointer text-left;
+  background: transparent;
+  border: 1px dashed var(--pulse-line);
+  border-radius: var(--pulse-radius);
+  color: var(--pulse-muted);
+  font-size: 14px;
+  gap: 12px;
+  padding: 14px 18px;
+  transition: background-color 0.15s, color 0.15s;
 }
 
 .settings-plan-btn:active {
-  transform: translateY(0) scale(0.98);
+  background: var(--pulse-surface);
 }
 
-.settings-plan-btn .svg-icon {
-  @apply w-5 h-5;
-  animation: iconPulse 2s ease-in-out infinite;
-  filter: brightness(0) invert(1) drop-shadow(0 0 8px rgba(100, 100, 255, 0.6));
-  position: relative;
-  transition: all 0.3s ease;
-  z-index: 1;
+@media (hover: hover) and (pointer: fine) {
+  .settings-plan-btn:hover {
+    color: var(--pulse-text);
+  }
+
+  .chip:hover {
+    color: var(--pulse-text);
+  }
+
+  .chip.is-on:hover {
+    color: var(--pulse-work-ink);
+  }
+
+  .step-btn:hover {
+    background: var(--pulse-line);
+  }
 }
 
-.settings-plan-btn:hover .svg-icon {
-  filter: brightness(0) invert(1) drop-shadow(0 0 12px rgba(100, 100, 255, 0.9));
-  transform: scale(1.1);
-}
-
-.settings-plan-btn .plan-selector-arrow {
-  @apply w-4 h-4;
-  animation: none;
-}
-
-.settings-grid {
-  @apply grid grid-cols-2;
-  gap: var(--spacing-md);
-}
-
-.setting-group {
-  @apply flex flex-col;
-}
-
-.setting-group label:not(.checkbox-label) {
-  @apply block opacity-90 font-bold;
-  font-size: var(--font-size-xs);
-  letter-spacing: var(--letter-spacing);
-  margin-bottom: var(--spacing-xs);
-}
-
-.setting-group input {
-  @apply w-full p-3 outline-none border border-solid font-semibold transition-all duration-300;
-  background: rgba(0, 0, 0, 0.5);
-  border-color: rgba(0, 255, 200, 0.2);
-  border-radius: var(--radius-md);
-  color: #00ffc8;
-  font-family: var(--font-family-base);
-  font-size: var(--font-size-md);
-}
-
-.setting-group input:focus {
-  background: rgba(0, 255, 200, 0.05);
-  border-color: #00ffc8;
-  box-shadow: 0 0 20px rgba(0, 255, 200, 0.3);
-}
-
-/* Compact grid for alert/repetitions only */
-.settings-grid-compact {
-  margin-top: var(--spacing-lg);
-}
-
-/* Plan Card Container in Settings */
-.plan-card-container {
-  @apply flex flex-col;
-  gap: 8px;
-}
-
-/* Plan card within settings inherits from plans.css but may need minor adjustments */
+/* Active plan card inside setup (base card styles come from plans.css) */
 .settings .plan-card {
   margin-bottom: 0;
 }
 
-/* Checkbox Group Styling - Clean single-line layout */
-.checkbox-group {
-  margin-top: var(--spacing-md);
-}
-
+/* Smart repetition checkbox */
 .checkbox-label {
   @apply flex items-center cursor-pointer;
+  background: var(--pulse-surface);
+  border: 1px solid var(--pulse-line);
+  border-radius: var(--pulse-radius);
+  gap: 12px;
+  min-height: 52px;
   padding: 10px 14px;
-  border-radius: var(--radius-md);
-  background: linear-gradient(135deg, rgba(10, 10, 10, 0.6) 0%, rgba(20, 20, 30, 0.6) 100%);
-  border: 1.5px solid rgba(100, 100, 255, 0.25);
-  transition: all 0.3s ease;
-  min-height: 42px;
-  gap: 10px;
-  position: relative;
-  overflow: hidden;
 }
 
-/* Simplified border glow effect */
-.checkbox-label::before {
-  content: '';
-  position: absolute;
-  inset: -1.5px;
-  background: linear-gradient(135deg, #6464ff, #00ffc8);
-  border-radius: var(--radius-md);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: -1;
-}
-
-.checkbox-label:hover::before {
-  opacity: 0.2;
-}
-
-.checkbox-label:hover {
-  background: linear-gradient(135deg, rgba(100, 100, 255, 0.1) 0%, rgba(0, 255, 200, 0.05) 100%);
-  border-color: rgba(100, 100, 255, 0.4);
-  box-shadow: 0 0 16px rgba(100, 100, 255, 0.15);
-}
-
-/* Checkbox styling - simple and clean */
 .checkbox-label input[type="checkbox"] {
-  @apply cursor-pointer;
+  @apply cursor-pointer flex-shrink-0 relative m-0;
   appearance: none;
-  width: 16px;
-  height: 16px;
-  background: rgba(0, 0, 0, 0.6);
-  border: 2px solid rgba(0, 255, 200, 0.3);
-  border-radius: 4px;
-  position: relative;
-  transition: all 0.25s ease;
-  flex-shrink: 0;
-  margin: 0;
-}
-
-.checkbox-label input[type="checkbox"]:hover {
-  border-color: rgba(0, 255, 200, 0.5);
-  box-shadow: 0 0 12px rgba(0, 255, 200, 0.25);
+  background: var(--pulse-bg);
+  border: 2px solid var(--pulse-line);
+  border-radius: 6px;
+  height: 22px;
+  transition: background-color 0.15s, border-color 0.15s;
+  width: 22px;
 }
 
 .checkbox-label input[type="checkbox"]:checked {
-  background: linear-gradient(135deg, #00ffc8 0%, #00d4a8 100%);
-  border-color: #00ffc8;
-  box-shadow: 0 0 16px rgba(0, 255, 200, 0.5);
+  background: var(--pulse-work);
+  border-color: var(--pulse-work);
 }
 
 .checkbox-label input[type="checkbox"]:checked::after {
+  border: solid var(--pulse-work-ink);
+  border-width: 0 2.5px 2.5px 0;
   content: '';
+  height: 11px;
+  left: 6px;
   position: absolute;
-  left: 4px;
-  top: 1px;
-  width: 4px;
-  height: 8px;
-  border: solid #0a0a0a;
-  border-width: 0 2px 2px 0;
+  top: 2px;
   transform: rotate(45deg);
-  animation: checkmarkPop 0.25s ease-out;
+  width: 6px;
 }
 
-@keyframes checkmarkPop {
-  0% {
-    transform: rotate(45deg) scale(0);
-    opacity: 0;
-  }
-  50% {
-    transform: rotate(45deg) scale(1.15);
-  }
-  100% {
-    transform: rotate(45deg) scale(1);
-    opacity: 1;
-  }
-}
-
-/* Text label - centered and clean */
 .checkbox-label span {
-  color: rgba(255, 255, 255, 0.9);
+  @apply flex-1;
+  color: var(--pulse-text);
   font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.2px;
   line-height: 1.3;
-  flex: 1;
-  margin: 0;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  transition: color 0.3s ease;
 }
 
-.checkbox-label:hover span {
-  color: rgba(255, 255, 255, 1);
-}
-
-.checkbox-label input[type="checkbox"]:checked ~ span {
-  color: #00ffc8;
-  text-shadow: 0 0 8px rgba(0, 255, 200, 0.4);
-}
-
-/* Info Icon Button - Compact and aligned */
 .info-icon {
-  @apply flex items-center justify-center;
-  width: 24px;
-  height: 24px;
-  background: rgba(100, 100, 255, 0.1);
-  border: 1.5px solid rgba(100, 100, 255, 0.3);
+  @apply flex items-center justify-center flex-shrink-0 cursor-pointer m-0 p-0;
+  background: var(--pulse-surface-2);
+  border: 0;
   border-radius: 50%;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  flex-shrink: 0;
-  margin: 0;
-  padding: 0;
-  position: relative;
-}
-
-.info-icon:hover {
-  background: rgba(100, 100, 255, 0.2);
-  border-color: rgba(100, 100, 255, 0.6);
-  box-shadow: 0 0 16px rgba(100, 100, 255, 0.4);
-  transform: scale(1.1);
-}
-
-.info-icon:active {
-  transform: scale(0.95);
+  height: 32px;
+  width: 32px;
 }
 
 .info-icon .svg-icon {
-  width: 14px;
-  height: 14px;
-  filter: brightness(0) invert(1) drop-shadow(0 0 4px rgba(100, 100, 255, 0.6));
-  opacity: 0.9;
-  transition: all 0.3s ease;
+  filter: brightness(0) invert(1);
+  height: 16px;
+  opacity: 0.7;
+  width: 16px;
 }
 
-.info-icon:hover .svg-icon {
-  opacity: 1;
-  filter: brightness(0) invert(1) drop-shadow(0 0 8px rgba(100, 100, 255, 0.9));
-}
-
-/* Info Popover */
+/* Info popover: centred card */
 .info-popover {
-  background: linear-gradient(135deg, rgba(10, 10, 10, 0.98) 0%, rgba(20, 20, 30, 0.98) 100%);
-  border: 2px solid rgba(100, 100, 255, 0.5);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 0 40px rgba(100, 100, 255, 0.3),
-              0 8px 32px rgba(0, 0, 0, 0.8),
-              inset 0 1px 0 rgba(100, 100, 255, 0.2);
-  padding: var(--spacing-lg);
-  max-width: 400px;
-  backdrop-filter: blur(20px);
-
-  /* Center on screen */
+  background: var(--pulse-surface);
+  border: 1px solid var(--pulse-line);
+  border-radius: var(--pulse-radius-lg);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  color: var(--pulse-text);
+  left: 50%;
+  margin: 0;
+  max-width: min(400px, calc(100vw - 40px));
+  padding: 20px;
   position: fixed;
   top: 50%;
-  left: 50%;
   transform: translate(-50%, -50%);
-  margin: 0;
 }
 
 .info-popover::backdrop {
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.6);
 }
 
 .info-popover:popover-open {
-  animation: popoverFadeIn 0.2s ease-out;
+  animation: infoPopIn 0.2s var(--pulse-ease);
 }
 
-@keyframes popoverFadeIn {
+@keyframes infoPopIn {
   from {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: translate(-50%, -50%) scale(0.96);
   }
 }
 
 .info-popover strong {
-  display: block;
-  color: #00ffc8;
-  font-size: var(--font-size-md);
+  @apply block;
+  font-size: 17px;
   font-weight: 700;
-  margin-bottom: var(--spacing-sm);
-  text-shadow: 0 0 10px rgba(0, 255, 200, 0.5);
+  margin-bottom: 8px;
 }
 
 .info-popover p {
-  color: rgba(255, 255, 255, 0.85);
-  font-size: var(--font-size-sm);
-  line-height: 1.6;
-  margin-bottom: var(--spacing-sm);
+  color: var(--pulse-muted);
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0 0 8px;
 }
 
 .info-popover p:last-child {
   margin-bottom: 0;
-}
-
-.info-popover p strong {
-  display: inline;
-  color: #ff0096;
-  font-size: inherit;
-  margin-bottom: 0;
-  text-shadow: 0 0 10px rgba(255, 0, 150, 0.5);
-}
-
-/* Mobile Responsive Styles for Info Popover */
-@media (max-width: 640px) {
-  .info-popover {
-    max-width: calc(100vw - 32px);  /* Leave 16px margin on each side */
-    padding: 1rem;                   /* Reduced from var(--spacing-lg) */
-    border-radius: 12px;
-    box-shadow: 0 0 30px rgba(100, 100, 255, 0.3),
-                0 6px 24px rgba(0, 0, 0, 0.8),
-                inset 0 1px 0 rgba(100, 100, 255, 0.2);
-  }
-
-  .info-popover strong {
-    font-size: 15px;                 /* Slightly smaller for mobile */
-    margin-bottom: 0.5rem;
-  }
-
-  .info-popover p {
-    font-size: 14px;                 /* Slightly smaller for mobile */
-    line-height: 1.5;
-    margin-bottom: 0.75rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .info-popover {
-    max-width: calc(100vw - 24px);  /* Tighter margins on small screens */
-    padding: 0.875rem;               /* Even more compact */
-    border-radius: 10px;
-  }
-
-  .info-popover strong {
-    font-size: 14px;
-  }
-
-  .info-popover p {
-    font-size: 13px;
-  }
-}
-
-/* YouTube Section */
-.youtube-section {
-  @apply border border-solid;
-  backdrop-filter: blur(15px);
-  background: rgba(10, 10, 10, 0.7);
-  border-color: rgba(100, 100, 255, 0.2);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 0 30px rgba(100, 100, 255, 0.1),
-  0 8px 32px rgba(0, 0, 0, 0.5),
-  inset 0 1px 0 rgba(100, 100, 255, 0.1);
-  padding: var(--spacing-lg);
-}
-
-.youtube-section.hidden {
-  @apply hidden;
-}
-
-.youtube-header {
-  @apply flex items-center justify-between;
-  margin-bottom: var(--spacing-md);
-}
-
-.youtube-section label {
-  @apply block mb-0 opacity-90 uppercase font-bold;
-  font-size: var(--font-size-xs);
-  letter-spacing: var(--letter-spacing);
 }

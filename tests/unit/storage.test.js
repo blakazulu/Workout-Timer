@@ -5,6 +5,54 @@
 
 import {expect, test} from "@playwright/test";
 
+test.describe("Storage Module - Settings sanitizing", () => {
+  test.beforeEach(async ({page}) => {
+    await page.goto("/");
+    await page.evaluate(async () => {
+      window.__storageModule = await import("/src/js/modules/storage.js");
+      localStorage.clear();
+    });
+  });
+
+  test("sanitizeSettings falls back to defaults and clamps to the input limits", async ({page}) => {
+    const result = await page.evaluate(() => {
+      const {sanitizeSettings} = window.__storageModule;
+      return {
+        invalid: sanitizeSettings({duration: NaN, alertTime: "", repetitions: null, restTime: "abc"}),
+        clamped: sanitizeSettings({duration: 99999, alertTime: 0, repetitions: -2, restTime: 9000}),
+        strings: sanitizeSettings({duration: "45", alertTime: "5", repetitions: "4", restTime: "0"}),
+        notAnObject: sanitizeSettings(null)
+      };
+    });
+
+    expect(result.invalid).toEqual({duration: 30, alertTime: 3, repetitions: 3, restTime: 10});
+    expect(result.clamped).toEqual({duration: 3600, alertTime: 1, repetitions: 1, restTime: 300});
+    expect(result.strings).toEqual({duration: 45, alertTime: 5, repetitions: 4, restTime: 0});
+    expect(result.notAnObject).toEqual({duration: 30, alertTime: 3, repetitions: 3, restTime: 10});
+  });
+
+  test("saving an emptied input does not store null", async ({page}) => {
+    const stored = await page.evaluate(() => {
+      // parseInt("") of a cleared field gives NaN, which JSON turns into null
+      window.__storageModule.saveSettings({duration: NaN, alertTime: 3, repetitions: 3, restTime: 0});
+      return JSON.parse(localStorage.getItem("workout-timer-settings"));
+    });
+
+    expect(stored).toEqual({duration: 30, alertTime: 3, repetitions: 3, restTime: 0});
+  });
+
+  test("loading corrupt stored values returns usable numbers", async ({page}) => {
+    const loaded = await page.evaluate(() => {
+      localStorage.setItem("workout-timer-settings", JSON.stringify({
+        duration: null, alertTime: "7", repetitions: 500, restTime: -1
+      }));
+      return window.__storageModule.loadSettings();
+    });
+
+    expect(loaded).toEqual({duration: 30, alertTime: 7, repetitions: 99, restTime: 0});
+  });
+});
+
 test.describe("Storage Module - Timer Settings", () => {
   test.beforeEach(async ({page}) => {
     await page.goto("/");

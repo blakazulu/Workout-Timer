@@ -2,7 +2,7 @@
  * UI Controls - Handles music controls display, progress bar, and UI synchronization
  */
 
-import {$} from "../../utils/dom.js";
+import {$, escapeHtml as escapeHtmlSafe} from "../../utils/dom.js";
 
 export class UIControls {
   constructor(player, playbackControls) {
@@ -42,7 +42,7 @@ export class UIControls {
             </div>
             <div class="music-tooltip-row">
               <span class="music-tooltip-label">Video ID:</span>
-              <span class="music-tooltip-value">${this.player.videoId}</span>
+              <span class="music-tooltip-value">${this.escapeHtml(this.player.videoId)}</span>
             </div>
           </div>
         `;
@@ -182,8 +182,6 @@ export class UIControls {
    * @returns {string} Escaped text
    */
   escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text;
-    return div.innerHTML;
+    return escapeHtmlSafe(text);
   }
 }

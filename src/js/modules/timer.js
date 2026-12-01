@@ -7,7 +7,9 @@ import {formatTime} from "../utils/time.js";
 import {getAudio} from "./audio.js";
 import {eventBus} from "../core/event-bus.js";
 import {getWakeLock} from "../utils/wake-lock.js";
+import {updateRunView} from "../ui/run-view.js";
 import {loadActivePlan, createQuickStartPlan, getPlanById} from "./plans/storage.js";
+import {sanitizeSettings} from "./storage.js";
 import {SEGMENT_TYPES, SEGMENT_CATEGORIES, SOUND_CUES, getSegmentType} from "./plans/segment-types.js";
 
 export class Timer {
@@ -25,6 +27,14 @@ export class Timer {
     this.isAlertActive = false;
     this.normalVolume = 100;
     this.transitionInProgress = false; // Prevent duplicate transition calls
+    // Incremented whenever a pending end-of-interval sound callback must be ignored
+    // (pause, new timer, reset) so a late callback cannot advance a different run
+    this.transitionToken = 0;
+    // True when the user paused while an end-of-interval sound was playing:
+    // resuming must finish that transition instead of restarting the workout
+    this.pendingTransition = false;
+    // True while the final "workout over" sound plays (start/pause is ignored then)
+    this.isFinishing = false;
 
     // Timestamp-based tracking for accurate timing even when screen is locked
     this.startTimestamp = null;
@@ -56,7 +66,6 @@ export class Timer {
     this.resetBtn = $("#resetBtn");
     this.clearAllBtn = $("#clearAllBtn");
     this.settings = $("#settings");
-    this.youtubeSection = $(".youtube-section");
 
     // Segment timeline elements
     this.segmentTimeline = $("#segmentTimeline");
@@ -164,6 +173,19 @@ export class Timer {
    * @param {boolean} smartRepetition - Use smart repetition (default: true)
    */
   loadPlanSegments(segments, repetitions = 1, smartRepetition = true) {
+    // Drop segments whose duration is not a positive number (corrupt or old stored plans).
+    // A NaN duration would freeze the countdown, 0 or negative would skip instantly.
+    if (Array.isArray(segments)) {
+      segments = segments
+        .filter(seg => seg && typeof seg === "object")
+        .map(seg => ({...seg, duration: Math.floor(Number(seg.duration))}))
+        .filter(seg => Number.isFinite(seg.duration) && seg.duration > 0)
+        .map(seg => ({
+          ...seg,
+          name: seg.name || getSegmentType(seg.type)?.name || "Segment"
+        }));
+    }
+
     if (!Array.isArray(segments) || segments.length === 0) {
       console.warn("[Timer] Invalid segments, disabling segment mode");
       this.planSegments = null;
@@ -303,7 +325,9 @@ export class Timer {
         console.log(`[Timer] Page visible - was in background for ${backgroundDuration.toFixed(1)}s`);
       }
 
-      // Recalculate current time based on actual elapsed time
+      // Skip segments that fully elapsed while the page was hidden/locked,
+      // then recalculate current time based on actual elapsed time
+      this.catchUpElapsedSegments();
       this.syncTimeFromTimestamp();
 
       // iOS: Play any missed alerts/sounds that occurred during background
@@ -325,10 +349,9 @@ export class Timer {
         this.missedAlerts = [];
       }
 
-      // iOS: Re-acquire wake lock if needed (iOS may have released it)
-      if (this.isIOS && this.wakeLock) {
-        this.wakeLock.request();
-      }
+      // Wake lock is re-acquired by the wake lock manager's own visibilitychange
+      // handler. Requesting it here too created a second lock that pause() could
+      // not release, keeping the screen on while paused.
 
       this.backgroundStartTime = null;
     } else if (document.visibilityState === "hidden" && this.isRunning) {
@@ -337,6 +360,54 @@ export class Timer {
 
       if (this.debugMode) {
         console.log("[Timer] Page hidden - tracking background time");
+      }
+    }
+  }
+
+  /**
+   * After the page was hidden (screen locked, app switched) timers are throttled or
+   * frozen, so the current segment may have ended long ago. Walk forward through every
+   * segment that fully elapsed in wall-clock time and land in the right one with its
+   * remaining time. If the whole plan elapsed, the last segment is left expired so the
+   * normal completion runs.
+   */
+  catchUpElapsedSegments() {
+    if (!this.isSegmentMode || !this.planSegments || this.transitionInProgress || !this.targetEndTime) {
+      return;
+    }
+
+    const now = Date.now();
+    let overshootMs = now - this.targetEndTime;
+    if (overshootMs <= 0) return;
+
+    let skipped = 0;
+    while (overshootMs > 0 && this.currentSegmentIndex < this.planSegments.length - 1) {
+      this.currentSegmentIndex++;
+      skipped++;
+      const segmentMs = this.planSegments[this.currentSegmentIndex].duration * 1000;
+
+      if (overshootMs < segmentMs) {
+        this.targetEndTime = now + (segmentMs - overshootMs);
+        overshootMs = 0;
+      } else {
+        overshootMs -= segmentMs;
+        this.targetEndTime = now - overshootMs;
+      }
+    }
+
+    if (skipped > 0) {
+      this.lastAlertSecond = null;
+      this.startTimestamp = now;
+      console.log(`[Timer] Caught up ${skipped} segment(s) that elapsed in the background`);
+
+      const segment = this.getCurrentSegment();
+      if (segment) {
+        eventBus.emit("segment:started", {
+          segmentType: segment.type,
+          segmentName: segment.name,
+          duration: segment.duration,
+          index: this.currentSegmentIndex
+        });
       }
     }
   }
@@ -363,72 +434,112 @@ export class Timer {
   /**
    * Start or resume the timer
    */
+  /**
+   * Read the timer settings from the inputs that belong to the active plan mode,
+   * sanitize them (empty, NaN, negative or out-of-range values) and write the
+   * corrected values back so the user sees what will actually run.
+   * @param {Object|null} activePlan - Active plan object
+   */
+  readSettingsFromInputs(activePlan) {
+    const mode = activePlan?.mode;
+    const alertInput = mode === "preset" ? $("#alertTimePreset")
+      : mode === "custom" ? $("#alertTimeCustom")
+        : $("#alertTime");
+    const repetitionsInput = mode === "preset" ? $("#repetitionsPreset")
+      : mode === "custom" ? $("#repetitionsCustom")
+        : $("#repetitions");
+    const durationInput = $("#duration");
+    const restInput = $("#restTime");
+
+    const settings = sanitizeSettings({
+      duration: durationInput?.value ?? this.duration,
+      alertTime: alertInput?.value ?? this.alertTime,
+      repetitions: repetitionsInput?.value ?? this.repetitions,
+      restTime: restInput?.value ?? this.restTime
+    });
+
+    this.duration = settings.duration;
+    this.alertTime = settings.alertTime;
+    this.repetitions = settings.repetitions;
+    this.restTime = settings.restTime;
+
+    // Alert time cannot exceed the work duration (simple settings only;
+    // plan segments have their own durations)
+    const isSimple = !mode || mode === "simple";
+    if (isSimple && this.alertTime > this.duration) {
+      this.alertTime = this.duration;
+    }
+
+    if (durationInput) durationInput.value = this.duration;
+    if (restInput) restInput.value = this.restTime;
+    if (alertInput) alertInput.value = this.alertTime;
+    if (repetitionsInput) repetitionsInput.value = this.repetitions;
+  }
+
+  /**
+   * Rebuild the plan segments from the active plan and the current settings.
+   * Only called on a fresh start, so pausing and resuming never reloads the plan
+   * (reloading resets the segment index to the first segment).
+   * @param {string|null} activePlanId - Active plan ID
+   * @param {Object|null} activePlan - Active plan object
+   */
+  rebuildActivePlanSegments(activePlanId, activePlan) {
+    if (!this.isSegmentMode || !activePlan) return;
+
+    if (activePlanId === "quick-start" || activePlan.mode === "simple") {
+      // Quick Start segments already contain every round, so no extra repetition
+      const quickStart = createQuickStartPlan({
+        duration: this.duration,
+        alertTime: this.alertTime,
+        repetitions: this.repetitions,
+        restTime: this.restTime
+      });
+      this.loadPlanSegments(quickStart.segments, 1, false);
+    } else if (Array.isArray(activePlan.segments) && activePlan.segments.length > 0) {
+      const smartInput = activePlan.mode === "preset"
+        ? $("#smartRepetitionPreset")
+        : $("#smartRepetitionCustom");
+      const smartRepetition = smartInput ? smartInput.checked : true;
+      this.loadPlanSegments(activePlan.segments, this.repetitions, smartRepetition);
+    }
+  }
+
+  /**
+   * Ignore any end-of-interval sound callback that is still pending
+   */
+  cancelPendingTransition() {
+    this.transitionToken++;
+    this.transitionInProgress = false;
+  }
+
   start() {
+    // The final "workout over" sound is playing: the workout is already done,
+    // so a tap must not pause (and then restart) it
+    if (this.isFinishing) return;
+
     if (!this.isRunning) {
-      // Read settings from input fields
-      // For repetitions, read from the appropriate input based on active plan mode
+      // Starting/resuming is a user gesture: unlock audio (mobile browsers keep the
+      // AudioContext suspended until then, and iOS can suspend it again later)
+      this.audio?.resumeContext?.();
+
       const activePlanId = loadActivePlan();
       const activePlan = getPlanById(activePlanId);
 
-      this.duration = parseInt($("#duration").value);
-      this.alertTime = parseInt($("#alertTime").value);
-      this.restTime = parseInt($("#restTime").value);
-
-      // Read repetitions from appropriate input based on plan mode
-      if (activePlan?.mode === "preset") {
-        this.repetitions = parseInt($("#repetitionsPreset")?.value || 3);
-      } else if (activePlan?.mode === "custom") {
-        this.repetitions = parseInt($("#repetitionsCustom")?.value || 3);
-      } else {
-        // Simple/Quick Start mode
-        this.repetitions = parseInt($("#repetitions").value);
-      }
-
-      // Validate alert time doesn't exceed duration
-      if (this.alertTime > this.duration) {
-        this.alertTime = this.duration;
-        $("#alertTime").value = this.alertTime;
-      }
-
-      // Handle plan regeneration when settings change
-      if (this.isSegmentMode && this.planSegments && activePlan) {
-        if (activePlanId === "quick-start") {
-          // Quick Start: Check if duration OR repetitions changed
-          const firstSegment = this.planSegments[0];
-          // Calculate expected segment count for Quick Start
-          const expectedSegments = this.restTime > 0 ? this.repetitions * 2 - 1 : this.repetitions;
-          const durationChanged = firstSegment && firstSegment.duration !== this.duration;
-          const repetitionsChanged = this.planSegments.length !== expectedSegments;
-
-          if (durationChanged || repetitionsChanged) {
-            // Settings have changed, regenerate Quick Start plan
-            const quickStart = createQuickStartPlan({
-              duration: this.duration,
-              alertTime: this.alertTime,
-              repetitions: this.repetitions,
-              restTime: this.restTime
-            });
-            this.loadPlanSegments(quickStart.segments);
-            console.log("[Timer] Regenerated Quick Start plan - settings changed");
-          }
-        } else if (activePlan.mode === "preset" || activePlan.mode === "custom") {
-          // Preset/Custom: Check if repetitions changed (compare total segments)
-          const expectedSegments = activePlan.segments.length * this.repetitions;
-          if (this.planSegments.length !== expectedSegments) {
-            // Repetitions changed, reload segments with new repetitions
-            this.loadPlanSegments(activePlan.segments, this.repetitions);
-            console.log(`[Timer] Reloaded ${activePlan.mode} plan with ${this.repetitions} repetitions`);
-          }
-        }
-      }
+      // Paused while an end-of-interval sound was playing: finish that transition
+      const resumingTransition = this.pendingTransition;
+      this.pendingTransition = false;
 
       // Track if this is a fresh start or resume
       // Fresh start if currentTime is 0 OR if we're at the end of segments
       const isAtEnd = this.isSegmentMode && this.currentSegmentIndex >= this.planSegments?.length;
-      const isFreshStart = !this.currentTime || isAtEnd;
+      const isFreshStart = !resumingTransition && (!this.currentTime || isAtEnd);
 
       // Initialize timer if starting fresh
       if (isFreshStart) {
+        this.readSettingsFromInputs(activePlan);
+        this.rebuildActivePlanSegments(activePlanId, activePlan);
+        this.cancelPendingTransition();
+
         // Clear all CSS state classes from previous run
         removeClass(this.timerDisplay, "alert");
         removeClass(this.timerDisplay, "resting");
@@ -467,10 +578,16 @@ export class Timer {
 
       this.isRunning = true;
       this.updateDisplay(); // Update display immediately to show full duration
-      this.interval = setInterval(() => this.tick(), 1000);
+      // Never leave an older interval running (it could not be cleared later)
+      clearInterval(this.interval);
+      if (resumingTransition) {
+        // Replays the end-of-interval sound, then moves on to the next interval
+        this.handleTimerComplete();
+      } else {
+        this.interval = setInterval(() => this.tick(), 1000);
+      }
       this.startBtn.textContent = "PAUSE";
       addClass(this.settings, "hidden");
-      addClass(this.youtubeSection, "hidden");
       removeClass(this.timerDisplay, "hidden");
 
       // Prevent body scrolling on mobile when timer is active
@@ -505,6 +622,9 @@ export class Timer {
     } else {
       this.pause();
     }
+
+    // Pulse running screen: ring, phase label, next-up, page state classes
+    updateRunView(this);
   }
 
   /**
@@ -512,6 +632,14 @@ export class Timer {
    */
   pause() {
     clearInterval(this.interval);
+
+    // Paused while an end-of-interval sound plays: drop its callback and finish
+    // the transition on resume (otherwise resume saw time 0 and restarted the workout)
+    if (this.transitionInProgress) {
+      this.pendingTransition = true;
+    }
+    this.cancelPendingTransition();
+
     this.isRunning = false;
     this.startBtn.textContent = "RESUME";
 
@@ -541,6 +669,9 @@ export class Timer {
       currentRep: this.currentRep,
       timeRemaining: this.currentTime,
     });
+
+    // Pulse running screen: ring, phase label, next-up, page state classes
+    updateRunView(this);
   }
 
   /**
@@ -548,10 +679,12 @@ export class Timer {
    */
   stop() {
     clearInterval(this.interval);
+    this.cancelPendingTransition();
+    this.pendingTransition = false;
+    this.isFinishing = false;
     this.isRunning = false;
     this.startBtn.textContent = "START";
     removeClass(this.settings, "hidden");
-    removeClass(this.youtubeSection, "hidden");
     addClass(this.timerDisplay, "hidden");
 
     // Clear timestamps
@@ -580,6 +713,9 @@ export class Timer {
       this.youtube.setVolume(this.normalVolume);
     }
     this.isAlertActive = false;
+
+    // Pulse running screen: ring, phase label, next-up, page state classes
+    updateRunView(this);
   }
 
   /**
@@ -634,6 +770,9 @@ export class Timer {
       wasRunning,
       currentRep,
     });
+
+    // Pulse running screen: ring, phase label, next-up, page state classes
+    updateRunView(this);
   }
 
   /**
@@ -665,6 +804,9 @@ export class Timer {
     addClass(this.timerDisplay, "hidden");
 
     // Keep YouTube music playing (don't stop it)
+
+    // Pulse running screen: ring, phase label, next-up, page state classes
+    updateRunView(this);
   }
 
   /**
@@ -742,6 +884,9 @@ export class Timer {
     }
 
     this.transitionInProgress = true;
+    // Callbacks below only act if no pause/new timer/reset happened since
+    const token = ++this.transitionToken;
+    const isStale = () => token !== this.transitionToken;
     const completeStart = performance.now();
 
     // Pause the interval while sound plays
@@ -780,6 +925,7 @@ export class Timer {
 
         // Play appropriate sound based on current segment's soundCue
         this.playSegmentSound(soundCue, () => {
+          if (isStale()) return;
           if (!this.isRunning) {
             this.transitionInProgress = false;
             return;
@@ -820,8 +966,10 @@ export class Timer {
         }
 
         this.repCounter.textContent = "✓ Complete!";
+        this.isFinishing = true;
 
         this.audio.playFinalComplete(() => {
+          if (isStale()) return;
           this.stop();
           this.transitionInProgress = false;
 
@@ -843,6 +991,7 @@ export class Timer {
 
       // Play whistle, then start next rep when it finishes
       this.audio.playRestEnd(() => {
+        if (isStale()) return;
         // Check if timer was paused/stopped during sound playback
         if (!this.isRunning) {
           if (this.debugMode) {
@@ -892,6 +1041,7 @@ export class Timer {
 
       // Play bell, then start rest when it finishes
       this.audio.playComplete(() => {
+        if (isStale()) return;
         // Check if timer was paused/stopped during sound playback
         if (!this.isRunning) {
           if (this.debugMode) {
@@ -964,12 +1114,14 @@ export class Timer {
       }
 
       this.repCounter.textContent = "✓ Complete!";
+      this.isFinishing = true;
 
       // Play three bells, then stop when finished
       const duration = this.duration;
       const repetitions = this.repetitions;
 
       this.audio.playFinalComplete(() => {
+        if (isStale()) return;
         // Always stop timer after final sound, regardless of pause state
         // (User might have paused, but workout is complete)
         this.stop();
@@ -1081,6 +1233,9 @@ export class Timer {
         removeClass(this.timerValue, "rest-mode");
       }
     }
+
+    // Pulse running screen: ring, phase label, next-up, page state classes
+    updateRunView(this);
   }
 
   /**

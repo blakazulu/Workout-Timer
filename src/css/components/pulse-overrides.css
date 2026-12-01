@@ -1,0 +1,132 @@
+@reference "../global.css";
+
+/* ============================================
+   PULSE OVERRIDES for the older panels
+   (plan selector, plan builder, music library, mood/genre pickers, music selection).
+   Their own stylesheets are large and glow-heavy; this layer flattens them onto the
+   Pulse surfaces without rewriting them. Loaded last.
+   ============================================ */
+
+:is(.plan-selector-popover, .plan-builder-popover, .music-library-popover, .mood-popover, .genre-popover, .music-selection-popover, .delete-confirmation-modal) {
+  background: var(--pulse-surface) !important;
+  border: 1px solid var(--pulse-line) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6) !important;
+  color: var(--pulse-text);
+  font-family: var(--font-family-base);
+}
+
+/* No neon: glows and gradient text are dropped inside these panels */
+:is(.plan-selector-popover, .plan-builder-popover, .music-library-popover, .mood-popover, .genre-popover, .music-selection-popover, .delete-confirmation-modal) * {
+  text-shadow: none !important;
+}
+
+:is(.plan-selector-popover, .plan-builder-popover, .music-library-popover, .mood-popover, .genre-popover, .music-selection-popover) :is(h2, h3, h4) {
+  background: none !important;
+  color: var(--pulse-text) !important;
+  font-family: var(--font-family-base) !important;
+  letter-spacing: 0 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+/* Headers and footers sit on the same surface, divided by a hairline */
+:is(.plan-selector-header, .plan-selector-footer, .plan-builder-header, .plan-builder-footer) {
+  background: var(--pulse-surface) !important;
+  border-color: var(--pulse-line) !important;
+  box-shadow: none !important;
+}
+
+/* Tabs: quiet segmented control */
+.plan-mode-tabs {
+  background: var(--pulse-bg) !important;
+  border-radius: var(--pulse-radius) !important;
+  gap: 4px !important;
+  padding: 4px !important;
+}
+
+.plan-mode-tab {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: var(--pulse-radius-sm) !important;
+  box-shadow: none !important;
+  color: var(--pulse-muted) !important;
+  letter-spacing: 0.02em !important;
+}
+
+.plan-mode-tab.active {
+  background: var(--pulse-surface-2) !important;
+  color: var(--pulse-text) !important;
+}
+
+.plan-mode-tab::before,
+.plan-mode-tab::after {
+  display: none !important;
+}
+
+.plan-mode-tab .plan-mode-icon {
+  filter: brightness(0) invert(1) !important;
+  opacity: 0.7;
+}
+
+.plan-mode-tab.active .plan-mode-icon {
+  opacity: 1;
+}
+
+/* Plan cards: flat surface, accent only for the active one */
+.plan-card {
+  background: var(--pulse-surface-2) !important;
+  border: 1px solid var(--pulse-line) !important;
+  border-radius: var(--pulse-radius-lg) !important;
+  box-shadow: none !important;
+}
+
+.plan-card::before,
+.plan-card::after {
+  display: none !important;
+}
+
+.plan-card.active-plan,
+.plan-card.active {
+  border-color: var(--pulse-work) !important;
+}
+
+.plan-card .plan-name {
+  background: none !important;
+  color: var(--pulse-text) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+.plan-card .plan-description {
+  color: var(--pulse-muted) !important;
+}
+
+.active-badge {
+  background: color-mix(in oklab, var(--pulse-work) 18%, transparent) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--pulse-work) !important;
+}
+
+/* Primary actions inside panels */
+:is(.create-custom-plan-btn, .plan-builder-save-btn, .btn-delete) {
+  background: var(--pulse-work) !important;
+  border: 0 !important;
+  border-radius: var(--pulse-radius) !important;
+  box-shadow: none !important;
+  color: var(--pulse-work-ink) !important;
+}
+
+:is(.create-custom-plan-btn, .plan-builder-save-btn) .svg-icon {
+  filter: brightness(0) !important;
+}
+
+.btn-delete {
+  background: var(--pulse-danger) !important;
+  color: #2a0a10 !important;
+}
+
+/* Close buttons */
+:is(.plan-selector-close, .music-library-close, .mood-popover-close, .genre-popover-close, .music-selection-close) {
+  background: var(--pulse-surface-2) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}

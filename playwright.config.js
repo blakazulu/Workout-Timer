@@ -21,8 +21,8 @@ export default defineConfig({
   // Retry on CI only
   retries: process.env.CI ? 2 : 0,
 
-  // Opt out of parallel tests on CI
-  workers: process.env.CI ? 1 : undefined,
+  // Opt out of parallel tests on CI; locally at most 6 (global CPU budget)
+  workers: process.env.CI ? 1 : 6,
 
   // Reporter to use
   reporter: [
@@ -43,8 +43,9 @@ export default defineConfig({
     // Screenshot on failure
     screenshot: 'only-on-failure',
 
-    // Video on failure
-    video: 'retain-on-failure',
+    // Video on failure in CI only: retain-on-failure still records every test
+    // (one ffmpeg per test), so it stays off locally to keep CPU down
+    video: process.env.CI ? 'retain-on-failure' : 'off',
 
     // Viewport size
     viewport: { width: 1280, height: 720 },

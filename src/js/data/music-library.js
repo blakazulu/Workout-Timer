@@ -7,6 +7,7 @@
 
 // Import the song data
 import songData from "./workout_music.json";
+import {extractVideoId} from "../utils/youtube-search.js";
 
 /**
  * Get playlists for a mood
@@ -105,10 +106,12 @@ export function getAllSongs() {
 
 /**
  * Get a random song from all available music
+ * @param {string[]} [excludeVideoIds=[]] - Video IDs to skip (e.g. songs that just failed to embed)
  * @returns {Object|null} Random song object or null if no songs available
  */
-export function getRandomSong() {
-  const allSongs = getAllSongs();
+export function getRandomSong(excludeVideoIds = []) {
+  const exclude = new Set(Array.isArray(excludeVideoIds) ? excludeVideoIds : []);
+  const allSongs = getAllSongs().filter(song => !exclude.has(extractVideoId(song.url)));
   if (allSongs.length === 0) return null;
 
   const randomIndex = Math.floor(Math.random() * allSongs.length);

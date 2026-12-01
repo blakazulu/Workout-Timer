@@ -1,8 +1,19 @@
 <!-- App Footer Controls -->
-<div class="app-footer">
+<footer class="app-footer">
   <div class="controls">
+    <div class="control-slot control-slot-end">
+      <button aria-label="Hold to end workout" class="btn btn-reset hidden" id="resetBtn">
+        <svg aria-hidden="true" fill="currentColor" height="20" viewBox="0 0 24 24" width="20"><rect height="12" rx="2" width="12" x="6" y="6"/></svg>
+      </button>
+      <span class="control-caption">Hold to end</span>
+    </div>
     <button class="btn btn-start" id="startBtn">START</button>
-    <button class="btn btn-reset hidden" id="resetBtn">NEW TIMER</button>
+    <div class="control-slot control-slot-music">
+      <button aria-label="Music" class="btn btn-music" id="runMusicBtn" popovertarget="musicSheet">
+        <svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="22"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      </button>
+      <span class="control-caption">Music</span>
+    </div>
     <button class="btn btn-clear-all hidden" id="clearAllBtn">CLEAR ALL</button>
   </div>
-</div>
+</footer>

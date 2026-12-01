@@ -132,7 +132,7 @@ test.describe("Plan Presets Module - Specific Presets", () => {
     });
 
     expect(preset).toBeDefined();
-    expect(preset.description).toContain("15");
+    expect(preset.description).toContain("introduction to high-intensity");
     expect(preset.segments.length).toBeGreaterThan(0);
   });
 
@@ -153,7 +153,8 @@ test.describe("Plan Presets Module - Specific Presets", () => {
     });
 
     expect(preset).toBeDefined();
-    expect(preset.description).toContain("20:10");
+    // Description states the 20s work / 10s rest protocol
+    expect(preset.description).toContain("20s max effort / 10s rest");
   });
 
   test("should have Boxing Rounds preset", async ({page}) => {
