@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Genre and mood tags are now flat Pulse cards instead of red and teal hexagons. Each genre keeps its own icon colour.
 - The Quick Start plan card and the plan builder's Add Segment button use the Pulse surfaces and sentence case.
 
+### Fixed
+
+- The local Netlify CLI state folder is no longer picked up by git.
+
 ### Removed
 
 - Unused background animations from the old theme (floating orbs, grid drift, light sweeps, scanlines).

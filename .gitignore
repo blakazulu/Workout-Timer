@@ -33,3 +33,6 @@ playwright/.cache/
 
 # PWA dev build artifacts
 dev-dist/
+
+# Netlify CLI local state
+.netlify/
